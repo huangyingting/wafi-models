@@ -1,0 +1,25 @@
+{
+  "base_model": "microsoft/deberta-v3-xsmall",
+  "elapsed_sec": 2024.25,
+  "temperature": 0.7331,
+  "threshold_fpr_0.1pct": 0.27877,
+  "threshold_fpr_0.5pct": 0.0147,
+  "locked_holdout": {
+    "total": 106445,
+    "roc_auc": 0.99907,
+    "recall_at_0.1pct_val_fpr": 98.79,
+    "fpr_at_0.1pct_val_fpr": 0.235,
+    "hb_fpr_at_0.1pct_val_fpr": 0.354,
+    "recall_at_0.5pct_val_fpr": 99.25,
+    "fpr_at_0.5pct_val_fpr": 0.836
+  },
+  "eval_temporal": {
+    "total": 815,
+    "roc_auc": 0.98271,
+    "recall_at_0.1pct_val_fpr": 88.27,
+    "fpr_at_0.1pct_val_fpr": 1.538,
+    "hb_fpr_at_0.1pct_val_fpr": 3.448,
+    "recall_at_0.5pct_val_fpr": 94.8,
+    "fpr_at_0.5pct_val_fpr": 6.154
+  }
+}

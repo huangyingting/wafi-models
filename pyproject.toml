@@ -1,0 +1,38 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "wafi-models"
+version = "1.0.0"
+description = "Model training, knowledge distillation, calibration, and SafeTensors export for WaFi security engines."
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = [
+    "datasets>=3.0",
+    "huggingface-hub>=0.25",
+    "numpy>=1.26",
+    "protobuf>=4.25",
+    "pyarrow>=16.0",
+    "pyyaml>=6.0",
+    "safetensors>=0.4",
+    "scikit-learn>=1.5",
+    "sentencepiece>=0.2",
+    "torch>=2.3",
+    "transformers>=4.45",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.0",
+]
+
+[project.scripts]
+wafi-ml = "wafi_models.cli:main"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/wafi_models"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"

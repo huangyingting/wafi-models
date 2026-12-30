@@ -1,0 +1,336 @@
+"""DeBERTa-v3 multi-task Teacher trainer, Super-Hard Negative Miner & `wafi-guard` exporter."""
+
+from __future__ import annotations
+
+import hashlib
+import json
+import subprocess
+import time
+from pathlib import Path
+from typing import Any, Dict, List, Optional, Tuple
+
+import numpy as np
+import torch
+import torch.nn as nn
+import torch.nn.functional as F
+from torch.utils.data import DataLoader, Dataset
+from transformers import (
+    AutoConfig,
+    AutoModelForSequenceClassification,
+    AutoTokenizer,
+    get_cosine_schedule_with_warmup,
+)
+
+from wafi_models.common.calibration import (
+    calibrate_fpr_thresholds,
+    fit_temperature_2class,
+    softmax_pos_prob,
+)
+from wafi_models.common.data import load_ml_split
+from wafi_models.common.metrics import evaluate_predictions
+
+
+NUM_SEMANTIC_LANGS = 13
+
+
+class _ValueDataset(Dataset):
+    def __init__(self, rows: List[Dict[str, Any]], tokenizer: Any, max_len: int = 256) -> None:
+        self.rows = rows
+        self.tokenizer = tokenizer
+        self.max_len = max_len
+
+    def __len__(self) -> int:
+        return len(self.rows)
+
+    def __getitem__(self, idx: int) -> Dict[str, Any]:
+        r = self.rows[idx]
+        enc = self.tokenizer(
+            r["model_input"],
+            truncation=True,
+            max_length=self.max_len,
+            return_attention_mask=True,
+        )
+        m = int(r.get("lang_mask", 0))
+        return {
+            "input_ids": enc["input_ids"],
+            "attention_mask": enc["attention_mask"],
+            "label": int(r["label"]),
+            "weight": float(r.get("sample_weight", 1.0)),
+            "lang_vec": [(m >> b) & 1 for b in range(NUM_SEMANTIC_LANGS)],
+        }
+
+
+def _collate(batch: List[Dict[str, Any]], pad_id: int) -> Dict[str, torch.Tensor]:
+    max_l = max(len(x["input_ids"]) for x in batch)
+    ids = torch.full((len(batch), max_l), pad_id, dtype=torch.long)
+    attn = torch.zeros((len(batch), max_l), dtype=torch.long)
+    for i, x in enumerate(batch):
+        n = len(x["input_ids"])
+        ids[i, :n] = torch.tensor(x["input_ids"], dtype=torch.long)
+        attn[i, :n] = torch.tensor(x["attention_mask"], dtype=torch.long)
+    return {
+        "input_ids": ids,
+        "attention_mask": attn,
+        "label": torch.tensor([x["label"] for x in batch], dtype=torch.long),
+        "weight": torch.tensor([x["weight"] for x in batch], dtype=torch.float32),
+        "lang_vec": torch.tensor([x["lang_vec"] for x in batch], dtype=torch.float32),
+    }
+
+
+class MultiTaskDebertaTeacher(nn.Module):
+    """Standard DeBERTa-v3 SequenceClassification + auxiliary 13-language head during training."""
+
+    def __init__(self, base_clf: nn.Module, hidden_size: int) -> None:
+        super().__init__()
+        self.base = base_clf
+        self.lang_head = nn.Linear(hidden_size, NUM_SEMANTIC_LANGS)
+
+    def forward(
+        self, input_ids: torch.Tensor, attention_mask: torch.Tensor
+    ) -> Tuple[torch.Tensor, torch.Tensor]:
+        out = self.base(
+            input_ids=input_ids,
+            attention_mask=attention_mask,
+            output_hidden_states=True,
+        )
+        return out.logits, self.lang_head(out.hidden_states[-1][:, 0, :])
+
+
+@torch.no_grad()
+def predict_teacher_logits(
+    model: MultiTaskDebertaTeacher,
+    rows: List[Dict[str, Any]],
+    tokenizer: Any,
+    *,
+    device: torch.device,
+    max_len: int,
+    batch_size: int,
+) -> Tuple[np.ndarray, np.ndarray]:
+    model.eval()
+    pad_id = tokenizer.pad_token_id or 0
+    dl = DataLoader(
+        _ValueDataset(rows, tokenizer, max_len=max_len),
+        batch_size=batch_size,
+        shuffle=False,
+        num_workers=4,
+        collate_fn=lambda b: _collate(b, pad_id),
+    )
+    bin_list: List[np.ndarray] = []
+    lang_list: List[np.ndarray] = []
+    for batch in dl:
+        lg, llg = model(
+            batch["input_ids"].to(device, non_blocking=True),
+            batch["attention_mask"].to(device, non_blocking=True),
+        )
+        bin_list.append(lg.float().cpu().numpy())
+        lang_list.append(llg.float().cpu().numpy())
+    return np.concatenate(bin_list, axis=0), np.concatenate(lang_list, axis=0)
+
+
+def _iter_benign_values_zst(zst_path: Path, max_requests: int, max_vals: int, seen: set[str]) -> List[Dict[str, Any]]:
+    """Standalone lightweight extractor over `train/benign_full.jsonl.zst` for Super-Hard Negative Mining."""
+    import re
+
+    anon_re = re.compile(r"\b[a-z]_[0-9a-f]{8,}\b")
+    proc = subprocess.Popen(["zstd", "-dc", str(zst_path)], stdout=subprocess.PIPE, stderr=subprocess.DEVNULL)
+    assert proc.stdout is not None
+    out: List[Dict[str, Any]] = []
+    try:
+        for idx, line in enumerate(proc.stdout):
+            if idx >= max_requests or len(out) >= max_vals:
+                break
+            rec = json.loads(line)
+            if rec.get("is_large_binary"):
+                continue
+            method = str(rec.get("method") or "GET").upper()
+            uri = str(rec.get("uri") or "/")
+            cands: List[Tuple[str, str]] = []
+            if "?" in uri:
+                for p in uri.split("?", 1)[1].split("&")[:32]:
+                    v = p.split("=", 1)[1] if "=" in p else p
+                    cands.append(("query", v))
+            body = str(rec.get("body") or "")
+            if body:
+                cands.append(("raw_body", body[:1536]))
+            for k, v in rec.get("headers") or ():
+                if k.lower() == "cookie":
+                    for cp in v.split(";")[:16]:
+                        cv = cp.split("=", 1)[1].strip() if "=" in cp else cp.strip()
+                        cands.append(("cookie", cv))
+            for surf, val in cands:
+                if len(val) < 4 or len(val) > 2048:
+                    continue
+                clean_v = anon_re.sub("<ANON>", val).encode("utf-8", "replace").decode("utf-8")
+                vsha = hashlib.sha256(clean_v.encode("utf-8")).hexdigest()
+                if vsha in seen:
+                    continue
+                seen.add(vsha)
+                out.append(
+                    {
+                        "model_input": f"[SLOT:{surf.upper()}] [METHOD:{method}] {clean_v}",
+                        "label": 0,
+                        "sample_weight": 2.5,
+                        "lang_mask": 0,
+                        "is_hard_benign": True,
+                        "value": clean_v,
+                        "value_sha256": vsha,
+                    }
+                )
+                if len(out) >= max_vals:
+                    break
+    finally:
+        proc.stdout.close()
+        if proc.poll() is None:
+            proc.terminate()
+        proc.wait()
+    return out
+
+
+def run_train_teacher(cfg: Dict[str, Any], *, repo_root: Path) -> Dict[str, Any]:
+    t0 = time.monotonic()
+    device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
+    if device.type == "cuda":
+        torch.backends.cuda.matmul.allow_tf32 = True
+        torch.backends.cudnn.allow_tf32 = True
+        torch.set_float32_matmul_precision("high")
+
+    local_dir = (repo_root / cfg["local_data_dir"]).resolve() if cfg.get("local_data_dir") else None
+    hf_repo = cfg.get("dataset_repo")
+    data_dir = local_dir if (local_dir and local_dir.is_dir()) else None
+
+    train_rows = load_ml_split(data_dir=data_dir, hf_repo=hf_repo, split="train")
+    val_rows = load_ml_split(data_dir=data_dir, hf_repo=hf_repo, split="val")
+    hold_rows = load_ml_split(data_dir=data_dir, hf_repo=hf_repo, split="locked_holdout")
+    temp_rows = load_ml_split(data_dir=data_dir, hf_repo=hf_repo, split="eval_temporal")
+
+    base_model = str(cfg["base_model"])
+    max_len = int(cfg.get("max_len", 256))
+    batch_size = int(cfg.get("batch_size", 128))
+    epochs = int(cfg.get("epochs", 3))
+    lr = float(cfg.get("learning_rate", 3e-5))
+    focal_gamma = float(cfg.get("focal_gamma", 1.5))
+    aux_w = float(cfg.get("aux_lang_weight", 0.30))
+
+    tokenizer = AutoTokenizer.from_pretrained(base_model, use_fast=True)
+    mcfg = AutoConfig.from_pretrained(
+        base_model,
+        num_labels=2,
+        id2label={0: "BENIGN", 1: "ATTACK"},
+        label2id={"BENIGN": 0, "ATTACK": 1},
+    )
+    # Force FP32 master weights (DeBERTa-v3 checkpoint is stored in fp16 which causes NaNs without GradScaler)
+    base_clf = AutoModelForSequenceClassification.from_pretrained(
+        base_model, config=mcfg, dtype=torch.float32
+    )
+    model = MultiTaskDebertaTeacher(base_clf, mcfg.hidden_size).to(device)
+    pad_id = tokenizer.pad_token_id or 0
+
+    def _train_loop(rows_in: List[Dict[str, Any]], n_epochs: int, loop_lr: float, tag: str) -> None:
+        dl = DataLoader(
+            _ValueDataset(rows_in, tokenizer, max_len=max_len),
+            batch_size=batch_size,
+            shuffle=True,
+            num_workers=4,
+            pin_memory=(device.type == "cuda"),
+            collate_fn=lambda b: _collate(b, pad_id),
+        )
+        opt = torch.optim.AdamW(model.parameters(), lr=loop_lr, weight_decay=float(cfg.get("weight_decay", 0.01)))
+        sched = get_cosine_schedule_with_warmup(opt, int(len(dl) * n_epochs * 0.06), len(dl) * n_epochs)
+        for ep in range(1, n_epochs + 1):
+            model.train()
+            rl = 0.0
+            for step, batch in enumerate(dl, 1):
+                ids = batch["input_ids"].to(device, non_blocking=True)
+                attn = batch["attention_mask"].to(device, non_blocking=True)
+                y = batch["label"].to(device, non_blocking=True)
+                w = batch["weight"].to(device, non_blocking=True)
+                lv = batch["lang_vec"].to(device, non_blocking=True)
+
+                opt.zero_grad(set_to_none=True)
+                logits, lang_logits = model(ids, attn)
+                ce = F.cross_entropy(logits.float(), y, reduction="none")
+                pt = torch.exp(-ce).clamp(max=1.0 - 1e-6)
+                loss = (((1.0 - pt) ** focal_gamma) * ce * w).mean() + aux_w * F.binary_cross_entropy_with_logits(
+                    lang_logits.float(), lv
+                )
+                if not torch.isfinite(loss):
+                    raise RuntimeError(f"Non-finite loss at {tag} epoch {ep} step {step}")
+                loss.backward()
+                torch.nn.utils.clip_grad_norm_(model.parameters(), 1.0)
+                opt.step()
+                sched.step()
+                rl += float(loss.item())
+                if step in (10, 50) or step % 200 == 0 or step == len(dl):
+                    print(f"[{tag}] epoch {ep}/{n_epochs} step {step}/{len(dl)} loss={rl / step:.4f}", flush=True)
+
+    _train_loop(train_rows, epochs, lr, "teacher")
+
+    # Round-2 Super-Hard Negative Mining
+    mine_cfg = cfg.get("hard_negative_mining") or {}
+    mined_count = 0
+    if mine_cfg.get("enabled") and mine_cfg.get("benign_zst"):
+        bz = (repo_root / mine_cfg["benign_zst"]).resolve()
+        if bz.is_file():
+            seen = {r.get("value_sha256", "") for r in train_rows}
+            cands = _iter_benign_values_zst(bz, int(mine_cfg.get("max_requests", 120000)), 80000, seen)
+            if cands:
+                clg, _ = predict_teacher_logits(model, cands, tokenizer, device=device, max_len=max_len, batch_size=batch_size * 2)
+                cpr = softmax_pos_prob(clg, 1.0)
+                mined = [r for r, p in zip(cands, cpr) if p >= float(mine_cfg.get("score_threshold", 0.25))]
+                mined_count = len(mined)
+                print(f"[mine] found {mined_count:,} super-hard negatives out of {len(cands):,}", flush=True)
+                if mined and int(mine_cfg.get("epochs", 1)) > 0:
+                    rng = np.random.default_rng(20261230)
+                    r_n = min(len(train_rows), max(mined_count * 4, 24000))
+                    r2 = [train_rows[int(i)] for i in rng.choice(len(train_rows), size=r_n, replace=False)] + mined
+                    _train_loop(r2, int(mine_cfg.get("epochs", 1)), lr * float(mine_cfg.get("lr_scale", 0.3)), "mine-r2")
+                    train_rows = train_rows + mined
+
+    # Val-only calibration
+    val_lg, _ = predict_teacher_logits(model, val_rows, tokenizer, device=device, max_len=max_len, batch_size=batch_size * 2)
+    val_y = np.array([int(r["label"]) for r in val_rows], dtype=np.int32)
+    cal_t = fit_temperature_2class(val_lg, val_y)
+    val_p = softmax_pos_prob(val_lg, cal_t)
+    thrs = calibrate_fpr_thresholds(val_p, val_y)
+
+    # Export soft logits for Student distillation
+    exp_cfg = cfg.get("export") or {}
+    if exp_cfg.get("teacher_logits_path"):
+        lp = (repo_root / exp_cfg["teacher_logits_path"]).resolve()
+        lp.parent.mkdir(parents=True, exist_ok=True)
+        t_bin, t_lang = predict_teacher_logits(model, train_rows, tokenizer, device=device, max_len=max_len, batch_size=batch_size * 2)
+        np.savez_compressed(
+            lp,
+            train_bin_logits=t_bin,
+            train_lang_logits=t_lang,
+            temperature=np.array([cal_t], dtype=np.float32),
+            mined_count=np.array([mined_count], dtype=np.int32),
+        )
+        if mined_count > 0:
+            lp.with_suffix(".mined.jsonl").write_text(
+                "\n".join(json.dumps(r, ensure_ascii=False) for r in train_rows[-mined_count:]) + "\n", "utf-8"
+            )
+
+    hold_lg, _ = predict_teacher_logits(model, hold_rows, tokenizer, device=device, max_len=max_len, batch_size=batch_size * 2)
+    temp_lg, _ = predict_teacher_logits(model, temp_rows, tokenizer, device=device, max_len=max_len, batch_size=batch_size * 2)
+
+    out_dir = (repo_root / cfg["output_dir"]).resolve()
+    out_dir.mkdir(parents=True, exist_ok=True)
+    model.base.save_pretrained(out_dir, safe_serialization=True)
+    tokenizer.save_pretrained(out_dir)
+
+    summary = {
+        "model_family": cfg.get("model_family", "waf_attack"),
+        "role": "teacher",
+        "base_model": base_model,
+        "dataset_snapshot_id": cfg.get("dataset_snapshot_id", "unknown"),
+        "elapsed_sec": round(time.monotonic() - t0, 2),
+        "mined_super_hard_negatives": mined_count,
+        "temperature": round(cal_t, 5),
+        "thresholds": {k: round(v, 5) for k, v in thrs.items()},
+        "val": evaluate_predictions("val", val_rows, val_p, thrs, include_error_samples=False),
+        "locked_holdout": evaluate_predictions("locked_holdout", hold_rows, softmax_pos_prob(hold_lg, cal_t), thrs),
+        "eval_temporal": evaluate_predictions("eval_temporal", temp_rows, softmax_pos_prob(temp_lg, cal_t), thrs),
+    }
+    (out_dir / "wafi_eval_summary.json").write_text(json.dumps(summary, indent=2) + "\n", "utf-8")
+    return summary

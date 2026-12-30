@@ -1,0 +1,23 @@
+# Virtual environments & caches
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+*.egg-info/
+dist/
+build/
+
+# Large model checkpoints & training artifacts (published to HuggingFace Model Hub, never Git)
+checkpoints/
+*.safetensors
+*.pt
+*.pth
+*.bin
+*.onnx
+*.npz
+*.parquet
+*.jsonl.zst
+
+# Keep versioned configs, docs, and lightweight evaluation JSON/Markdown reports
+!configs/**
+!reports/**

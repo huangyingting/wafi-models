@@ -1,0 +1,78 @@
+{
+  "student": {
+    "wafi_cve_pocs": {
+      "attacks": 35,
+      "benign": 6,
+      "tpr_at_0.1pct_val_fpr": 68.57,
+      "fpr_at_0.1pct_val_fpr": 0.0,
+      "tpr_at_0.5pct_val_fpr": 80.0,
+      "fpr_at_0.5pct_val_fpr": 33.33,
+      "elapsed_sec": 0.2
+    },
+    "httpparams": {
+      "attacks": 2500,
+      "benign": 2500,
+      "tpr_at_0.1pct_val_fpr": 80.88,
+      "fpr_at_0.1pct_val_fpr": 0.04,
+      "tpr_at_0.5pct_val_fpr": 96.8,
+      "fpr_at_0.5pct_val_fpr": 0.52,
+      "elapsed_sec": 0.71
+    },
+    "blazehttp": {
+      "attacks": 658,
+      "benign": 4342,
+      "tpr_at_0.1pct_val_fpr": 75.53,
+      "fpr_at_0.1pct_val_fpr": 0.35,
+      "tpr_at_0.5pct_val_fpr": 85.41,
+      "fpr_at_0.5pct_val_fpr": 3.04,
+      "elapsed_sec": 3.97
+    },
+    "eval_temporal_cves": {
+      "attacks": 1007,
+      "benign": 0,
+      "tpr_at_0.1pct_val_fpr": 68.22,
+      "fpr_at_0.1pct_val_fpr": 0.0,
+      "tpr_at_0.5pct_val_fpr": 80.54,
+      "fpr_at_0.5pct_val_fpr": 0.0,
+      "elapsed_sec": 0.25
+    }
+  },
+  "teacher": {
+    "wafi_cve_pocs": {
+      "attacks": 35,
+      "benign": 6,
+      "tpr_at_0.1pct_val_fpr": 82.86,
+      "fpr_at_0.1pct_val_fpr": 16.67,
+      "tpr_at_0.5pct_val_fpr": 85.71,
+      "fpr_at_0.5pct_val_fpr": 16.67,
+      "elapsed_sec": 0.24
+    },
+    "httpparams": {
+      "attacks": 2500,
+      "benign": 2500,
+      "tpr_at_0.1pct_val_fpr": 97.36,
+      "fpr_at_0.1pct_val_fpr": 0.24,
+      "tpr_at_0.5pct_val_fpr": 98.68,
+      "fpr_at_0.5pct_val_fpr": 1.08,
+      "elapsed_sec": 12.26
+    },
+    "blazehttp": {
+      "attacks": 658,
+      "benign": 4342,
+      "tpr_at_0.1pct_val_fpr": 81.0,
+      "fpr_at_0.1pct_val_fpr": 2.58,
+      "tpr_at_0.5pct_val_fpr": 87.39,
+      "fpr_at_0.5pct_val_fpr": 6.36,
+      "elapsed_sec": 42.01
+    },
+    "eval_temporal_cves": {
+      "attacks": 1007,
+      "benign": 0,
+      "tpr_at_0.1pct_val_fpr": 79.94,
+      "fpr_at_0.1pct_val_fpr": 0.0,
+      "tpr_at_0.5pct_val_fpr": 86.2,
+      "fpr_at_0.5pct_val_fpr": 0.0,
+      "elapsed_sec": 2.91
+    }
+  }
+}
