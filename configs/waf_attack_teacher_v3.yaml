@@ -1,0 +1,49 @@
+# WaFi Attack Detector — Teacher Recipe v3
+# Trained on purified `wafi-datasets v2.1` with:
+#   - `wafi-semantic` complementary residual hard-example weighting
+#   - 8 underrepresented tail-language boost
+#   - Smooth calibration (`label_smoothing: 0.015`)
+#   - Benign long-doc chunk slicing for zero multi-window 8 KiB FP inflation
+#   - Bounded URL + HTML + JSON `\uXXXX` + dual-view B64/Hex normalization
+model_family: waf_attack
+role: teacher
+version: v3
+dataset_repo: huangyingting/wafi-datasets
+dataset_snapshot_id: 20261230_v2.1
+local_data_dir: ../wafi-datasets/artifacts/03_ml/semantic_cascade_v1
+output_dir: checkpoints/wafi-attack-teacher-v3
+
+base_model: microsoft/deberta-v3-xsmall
+dtype: float32          # FP32 master weights + TF32 Tensor Cores
+decode_normalize: true
+max_len: 384
+epochs: 3
+batch_size: 96
+learning_rate: 3.0e-5
+weight_decay: 0.01
+focal_gamma: 1.5
+label_smoothing: 0.015
+aux_lang_weight: 0.30
+benign_chunk_aug_ratio: 0.04
+
+residual_weighting:
+  verdicts_path: checkpoints/wafi_semantic_residual_v2_1.json
+  missed_attack_mult: 2.2
+  fp_benign_mult: 2.5
+
+tail_lang_boost:
+  langs: [deser, ssrf, code, lookup, ldap, xpath, template, nosql]
+  multiplier: 1.35
+
+hard_negative_mining:
+  enabled: true
+  benign_zst: ../wafi-datasets/artifacts/02_splits/train/benign_full.jsonl.zst
+  max_requests: 150000
+  max_candidates: 100000
+  score_threshold: 0.20
+  epochs: 1
+  lr_scale: 0.30
+
+export:
+  teacher_logits_path: checkpoints/wafi-attack-teacher-v3/teacher_logits.npz
+  wafi_guard_compatible: true

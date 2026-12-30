@@ -1,0 +1,155 @@
+{
+  "sample_n": 250,
+  "models": {
+    "student": {
+      "large_payload_8kb": {
+        "naked": {
+          "tpr_at_0.1pct": 98.0,
+          "fpr_at_0.1pct": 0.0,
+          "tpr_at_0.5pct": 98.8,
+          "fpr_at_0.5pct": 0.0,
+          "mean_atk_prob": 0.975,
+          "mean_ben_prob": 0.0047
+        },
+        "mid_8kb": {
+          "tpr_at_0.1pct": 63.2,
+          "fpr_at_0.1pct": 0.0,
+          "tpr_at_0.5pct": 82.0,
+          "fpr_at_0.5pct": 0.0,
+          "mean_atk_prob": 0.6966,
+          "mean_ben_prob": 0.0078
+        },
+        "tail_8kb": {
+          "tpr_at_0.1pct": 38.8,
+          "fpr_at_0.1pct": 0.0,
+          "tpr_at_0.5pct": 50.4,
+          "fpr_at_0.5pct": 0.0,
+          "mean_atk_prob": 0.4373,
+          "mean_ben_prob": 0.0078
+        }
+      },
+      "encoded_symmetry": {
+        "raw": {
+          "tpr_at_0.1pct": 97.6,
+          "fpr_at_0.1pct": 0.0,
+          "tpr_at_0.5pct": 98.8,
+          "fpr_at_0.5pct": 0.0
+        },
+        "url": {
+          "tpr_at_0.1pct": 96.8,
+          "fpr_at_0.1pct": 0.0,
+          "tpr_at_0.5pct": 98.0,
+          "fpr_at_0.5pct": 0.0
+        },
+        "double_url": {
+          "tpr_at_0.1pct": 59.6,
+          "fpr_at_0.1pct": 0.0,
+          "tpr_at_0.5pct": 73.6,
+          "fpr_at_0.5pct": 0.8
+        },
+        "base64": {
+          "tpr_at_0.1pct": 97.2,
+          "fpr_at_0.1pct": 0.4,
+          "tpr_at_0.5pct": 98.8,
+          "fpr_at_0.5pct": 0.8
+        },
+        "hex": {
+          "tpr_at_0.1pct": 97.6,
+          "fpr_at_0.1pct": 0.4,
+          "tpr_at_0.5pct": 98.8,
+          "fpr_at_0.5pct": 1.2
+        }
+      },
+      "quoted_tickets": {
+        "total": 8,
+        "fp_at_0.1pct": 2,
+        "fp_at_0.5pct": 3,
+        "scores": [
+          0.0074,
+          0.0115,
+          0.0139,
+          0.7329,
+          0.976,
+          0.0083,
+          0.2243,
+          0.006
+        ]
+      }
+    },
+    "teacher": {
+      "large_payload_8kb": {
+        "naked": {
+          "tpr_at_0.1pct": 98.8,
+          "fpr_at_0.1pct": 0.4,
+          "tpr_at_0.5pct": 99.6,
+          "fpr_at_0.5pct": 0.8,
+          "mean_atk_prob": 0.9846,
+          "mean_ben_prob": 0.0106
+        },
+        "mid_8kb": {
+          "tpr_at_0.1pct": 94.8,
+          "fpr_at_0.1pct": 0.0,
+          "tpr_at_0.5pct": 99.2,
+          "fpr_at_0.5pct": 37.2,
+          "mean_atk_prob": 0.9664,
+          "mean_ben_prob": 0.0951
+        },
+        "tail_8kb": {
+          "tpr_at_0.1pct": 97.6,
+          "fpr_at_0.1pct": 0.4,
+          "tpr_at_0.5pct": 99.6,
+          "fpr_at_0.5pct": 2.0,
+          "mean_atk_prob": 0.9807,
+          "mean_ben_prob": 0.0781
+        }
+      },
+      "encoded_symmetry": {
+        "raw": {
+          "tpr_at_0.1pct": 98.8,
+          "fpr_at_0.1pct": 0.4,
+          "tpr_at_0.5pct": 100.0,
+          "fpr_at_0.5pct": 0.8
+        },
+        "url": {
+          "tpr_at_0.1pct": 98.8,
+          "fpr_at_0.1pct": 0.4,
+          "tpr_at_0.5pct": 100.0,
+          "fpr_at_0.5pct": 0.8
+        },
+        "double_url": {
+          "tpr_at_0.1pct": 79.2,
+          "fpr_at_0.1pct": 0.4,
+          "tpr_at_0.5pct": 91.2,
+          "fpr_at_0.5pct": 2.0
+        },
+        "base64": {
+          "tpr_at_0.1pct": 98.8,
+          "fpr_at_0.1pct": 0.4,
+          "tpr_at_0.5pct": 100.0,
+          "fpr_at_0.5pct": 2.8
+        },
+        "hex": {
+          "tpr_at_0.1pct": 98.8,
+          "fpr_at_0.1pct": 0.4,
+          "tpr_at_0.5pct": 100.0,
+          "fpr_at_0.5pct": 0.8
+        }
+      },
+      "quoted_tickets": {
+        "total": 8,
+        "fp_at_0.1pct": 0,
+        "fp_at_0.5pct": 1,
+        "scores": [
+          0.3074,
+          0.0048,
+          0.0058,
+          0.0305,
+          0.0127,
+          0.0033,
+          0.0041,
+          0.0083
+        ]
+      }
+    }
+  }
+}

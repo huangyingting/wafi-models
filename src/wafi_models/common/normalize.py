@@ -19,8 +19,16 @@ from typing import Tuple
 
 _SLOT_PREFIX_RE = re.compile(r"^(\[SLOT:[A-Z0-9_]+\]\s+\[METHOD:[A-Z]+\]\s+)")
 _PIPE_PREFIX_RE = re.compile(r"^([A-Z0-9_]+\|[A-Z]+\|)")
+_JSON_UESC_RE = re.compile(r"\\u00([2-7][0-9a-fA-F])")
 _B64_CAND_RE = re.compile(r"(?<![A-Za-z0-9+/=_-])([A-Za-z0-9+/_-]{12,512}={0,2})(?![A-Za-z0-9+/=_-])")
 _HEX_CAND_RE = re.compile(r"(?<![0-9a-fA-F])([0-9a-fA-F]{12,512})(?![0-9a-fA-F])")
+
+
+def _decode_json_ascii_unicode(s: str) -> str:
+    """Decode printable ASCII JSON `\\u00XX` escapes (e.g. `\\u007b\\u007b` -> `{{`)."""
+    if "\\u00" not in s and "\\U00" not in s:
+        return s
+    return _JSON_UESC_RE.sub(lambda m: chr(int(m.group(1), 16)), s)
 
 
 def split_model_prefix(text: str) -> Tuple[str, str]:
@@ -103,6 +111,8 @@ def normalize_payload_value(value: str, *, plus_as_space: bool = False, max_char
     # Bounded HTML entity decoding (&lt;, &#x3c;, &#60;, etc.)
     if "&" in s and ";" in s:
         s = html.unescape(s)
+    # Bounded JSON ASCII Unicode escape decoding (\u007b -> {, \u003c -> <, etc.)
+    s = _decode_json_ascii_unicode(s)
 
     # Dual-view inline Base64 / Hex decode (never drops raw text; appends decoded view so both
     # encoded attacks AND encoded benign phrases become transparent!)
@@ -154,6 +164,7 @@ def extract_decoded_views(model_input: str) -> list[str]:
         s = dec
     if "&" in s and ";" in s:
         s = html.unescape(s)
+    s = _decode_json_ascii_unicode(s)
 
     views = [prefix + s]
     scan_slice = s[:4096]

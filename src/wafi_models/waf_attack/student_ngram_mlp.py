@@ -121,17 +121,40 @@ class HashedNgramDataset(Dataset):
         min_ngram: int = 3,
         max_ngram: int = 5,
         decode_normalize: bool = False,
+        train_window_align_bytes: int = 0,
     ) -> None:
-        self.ngrams = [
-            extract_hashed_ngrams(
-                normalize_for_ml(r["model_input"]) if decode_normalize else r["model_input"],
-                num_buckets,
-                max_bytes,
-                min_ngram=min_ngram,
-                max_ngram=max_ngram,
+        ngrams_list: List[np.ndarray] = []
+        for idx, r in enumerate(rows):
+            text = normalize_for_ml(r["model_input"]) if decode_normalize else r["model_input"]
+            # Optional window-aligned cropping for long training strings so Student learns
+            # the exact 256B focused window scale used at inference on 8 KiB payloads!
+            if train_window_align_bytes > 0 and len(text.encode("utf-8", "replace")) > max(384, train_window_align_bytes):
+                ws = split_windows_model_input(
+                    text,
+                    max_bytes=train_window_align_bytes,
+                    overlap_bytes=min(96, train_window_align_bytes // 3),
+                    max_windows=24,
+                )
+                # For wrapped attacks (`#wrap:`), pick the window carrying the embedded exploit
+                # (head/mid/tail based on record id or last window); for long benign, deterministic slice.
+                if int(r["label"]) == 1 and "#wrap:" in str(r.get("record_id") or ""):
+                    # Score windows by syntax density so the cropped training window contains the payload!
+                    def _syn(w: str) -> int:
+                        _, b = split_model_prefix(w)
+                        return sum(1 for c in b if c in "'\"<>;|`${}\\()=[]%?")
+                    text = max(ws, key=_syn)
+                else:
+                    text = ws[idx % len(ws)]
+            ngrams_list.append(
+                extract_hashed_ngrams(
+                    text,
+                    num_buckets,
+                    max_bytes,
+                    min_ngram=min_ngram,
+                    max_ngram=max_ngram,
+                )
             )
-            for r in rows
-        ]
+        self.ngrams = ngrams_list
         self.labels = np.array([int(r["label"]) for r in rows], dtype=np.float32)
         self.weights = np.array([float(r.get("sample_weight", 1.0)) for r in rows], dtype=np.float32)
         self.lang_vecs = np.array(
@@ -297,6 +320,31 @@ def run_distill_student(cfg: Dict[str, Any], *, repo_root: Path) -> Dict[str, An
     min_ng, max_ng = int(ngram_range[0]), int(ngram_range[1])
     use_ln = bool(arch.get("use_layer_norm", False))
     decode_norm = bool(arch.get("decode_normalize", False))
+    train_win_align = int(tr.get("train_window_align_bytes", 0))
+
+    # Optional complementary residual & tail-language weighting (mirrors Teacher v3)
+    res_cfg = cfg.get("residual_weighting") or {}
+    if res_cfg.get("verdicts_path"):
+        vp = (repo_root / res_cfg["verdicts_path"]).resolve()
+        if vp.is_file():
+            rdoc = json.loads(vp.read_text("utf-8"))
+            missed_shas = set(rdoc.get("missed_attack_value_shas") or [])
+            fp_shas = set(rdoc.get("fp_benign_value_shas") or [])
+            m_atk = float(res_cfg.get("missed_attack_mult", 2.2))
+            m_ben = float(res_cfg.get("fp_benign_mult", 2.5))
+            for r in train_rows:
+                vsha = str(r.get("value_sha256") or "")
+                if int(r["label"]) == 1 and vsha in missed_shas:
+                    r["sample_weight"] = float(r.get("sample_weight", 1.0)) * m_atk
+                elif int(r["label"]) == 0 and vsha in fp_shas:
+                    r["sample_weight"] = float(r.get("sample_weight", 1.0)) * m_ben
+    tail_cfg = cfg.get("tail_lang_boost") or {}
+    tail_langs = {str(x).lower() for x in (tail_cfg.get("langs") or [])}
+    tail_mult = float(tail_cfg.get("multiplier", 1.0))
+    if tail_langs and tail_mult > 1.0:
+        for r in train_rows:
+            if int(r["label"]) == 1 and any(str(lg).lower() in tail_langs for lg in (r.get("langs") or ())):
+                r["sample_weight"] = float(r.get("sample_weight", 1.0)) * tail_mult
 
     t_bin = t_lang = None
     tl_cfg = cfg.get("teacher_logits_path")
@@ -308,18 +356,21 @@ def run_distill_student(cfg: Dict[str, Any], *, repo_root: Path) -> Dict[str, An
             t_lang = npz["train_lang_logits"].astype(np.float32)
             mp = tl_path.with_suffix(".mined.jsonl")
             if mp.is_file():
-                train_rows = train_rows + [
-                    json.loads(ln) for ln in mp.read_text("utf-8").splitlines() if ln.strip()
-                ]
+                with mp.open("r", encoding="utf-8", newline="\n") as mf:
+                    train_rows = train_rows + [json.loads(ln) for ln in mf if ln.strip()]
+            assert len(t_bin) == len(train_rows), (
+                f"Teacher logits length {len(t_bin)} != train_rows {len(train_rows)}"
+            )
 
     print(
         f"[student] rows={len(train_rows):,} buckets={num_buckets} dim={embed_dim}/{hidden_dim} "
-        f"ngrams=[{min_ng},{max_ng}] ln={use_ln} decode_norm={decode_norm}",
+        f"ngrams=[{min_ng},{max_ng}] ln={use_ln} decode_norm={decode_norm} win_align={train_win_align}",
         flush=True,
     )
     train_ds = HashedNgramDataset(
         train_rows, num_buckets, max_bytes, t_bin, t_lang,
         min_ngram=min_ng, max_ngram=max_ng, decode_normalize=decode_norm,
+        train_window_align_bytes=train_win_align,
     )
     val_ds = HashedNgramDataset(
         val_rows, num_buckets, max_bytes,

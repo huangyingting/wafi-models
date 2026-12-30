@@ -45,29 +45,35 @@ uv run wafi-ml baseline \
   --data-dir ../wafi-datasets/artifacts/03_ml/semantic_cascade_v1 \
   --out reports/waf_attack_tfidf_v1.json
 
-# 3. Train DeBERTa-v3 Teacher + Super-Hard Negative Mining + export soft logits (GPU)
-uv run wafi-ml train-teacher --config configs/waf_attack_teacher_v2.yaml
+# 3. (Optional) Generate wafi-semantic residual verdicts for complementary hard-example weighting
+uv run wafi-ml tag-residual \
+  --data-dir ../wafi-datasets/artifacts/03_ml/semantic_cascade_v1 \
+  --wafi-bin /path/to/wafi-gateway \
+  --out checkpoints/wafi_semantic_residual_v2_1.json
 
-# 4. Distill into <150 us pure-Rust Student (~8 MiB f16 / ~4.1 MiB int8 safetensors)
-uv run wafi-ml distill-student --config configs/waf_attack_student_v2.yaml
+# 4. Train DeBERTa-v3 Teacher + Super-Hard Negative Mining + export soft logits (GPU)
+uv run wafi-ml train-teacher --config configs/waf_attack_teacher_v3.yaml
 
-# 5. Zero-shot Track A OOD + Two-Tier Cascade evaluation
+# 5. Distill into <150 us pure-Rust Student (~8 MiB f16 / ~4.1 MiB int8 safetensors)
+uv run wafi-ml distill-student --config configs/waf_attack_student_v3.yaml
+
+# 6. Zero-shot Track A OOD + Two-Tier Cascade evaluation
 uv run wafi-ml eval-ood \
-  --student-dir checkpoints/wafi-attack-student-v2 \
-  --teacher-dir checkpoints/wafi-attack-teacher-v2 \
+  --student-dir checkpoints/wafi-attack-student-v3 \
+  --teacher-dir checkpoints/wafi-attack-teacher-v3 \
   --datasets-repo ../wafi-datasets \
   --raw-root /path/to/testdata \
-  --out reports/waf_attack_ood_v2.json
+  --out reports/waf_attack_ood_v3.json
 
-# 6. JEV-inspired Stress Suite (8 KiB large-payload, URL/B64/Hex symmetry & quoted tickets)
+# 7. JEV-inspired Stress Suite (8 KiB large-payload, URL/B64/Hex/Unicode symmetry & quoted tickets)
 uv run wafi-ml eval-stress \
   --data-dir ../wafi-datasets/artifacts/03_ml/semantic_cascade_v1 \
-  --student-dir checkpoints/wafi-attack-student-v2 \
-  --teacher-dir checkpoints/wafi-attack-teacher-v2 \
-  --out reports/waf_attack_stress_v2.json
+  --student-dir checkpoints/wafi-attack-student-v3 \
+  --teacher-dir checkpoints/wafi-attack-teacher-v3 \
+  --out reports/waf_attack_stress_v3.json
 
-# 7. Publish trained weights to HuggingFace Model Hub (private by default; add --public to publish openly)
+# 8. Publish trained weights to HuggingFace Model Hub (private by default; add --public to publish openly)
 uv run wafi-ml publish-hf \
-  --model-dir checkpoints/wafi-attack-student-v2 \
+  --model-dir checkpoints/wafi-attack-student-v3 \
   --repo-id huangyingting/wafi-attack-student
 ```

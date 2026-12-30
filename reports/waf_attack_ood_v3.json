@@ -1,0 +1,186 @@
+{
+  "student": {
+    "wafi_cve_pocs": {
+      "attacks": 35,
+      "benign": 6,
+      "tpr_at_0.1pct_val_fpr": 77.14,
+      "fpr_at_0.1pct_val_fpr": 0.0,
+      "tpr_at_0.5pct_val_fpr": 85.71,
+      "fpr_at_0.5pct_val_fpr": 16.67,
+      "per_surface_tpr_at_0.1pct": 71.43,
+      "per_surface_fpr_at_0.1pct": 0.0,
+      "elapsed_sec": 0.2
+    },
+    "httpparams": {
+      "attacks": 2500,
+      "benign": 2500,
+      "tpr_at_0.1pct_val_fpr": 73.36,
+      "fpr_at_0.1pct_val_fpr": 0.0,
+      "tpr_at_0.5pct_val_fpr": 85.6,
+      "fpr_at_0.5pct_val_fpr": 0.2,
+      "per_surface_tpr_at_0.1pct": 70.72,
+      "per_surface_fpr_at_0.1pct": 0.0,
+      "elapsed_sec": 0.79
+    },
+    "blazehttp": {
+      "attacks": 658,
+      "benign": 4342,
+      "tpr_at_0.1pct_val_fpr": 79.94,
+      "fpr_at_0.1pct_val_fpr": 0.83,
+      "tpr_at_0.5pct_val_fpr": 85.56,
+      "fpr_at_0.5pct_val_fpr": 4.19,
+      "per_surface_tpr_at_0.1pct": 81.91,
+      "per_surface_fpr_at_0.1pct": 0.78,
+      "elapsed_sec": 5.05
+    },
+    "eval_temporal_cves": {
+      "attacks": 1007,
+      "benign": 0,
+      "tpr_at_0.1pct_val_fpr": 77.06,
+      "fpr_at_0.1pct_val_fpr": 0.0,
+      "tpr_at_0.5pct_val_fpr": 82.13,
+      "fpr_at_0.5pct_val_fpr": 0.0,
+      "per_surface_tpr_at_0.1pct": 75.17,
+      "per_surface_fpr_at_0.1pct": 0.0,
+      "elapsed_sec": 0.33
+    }
+  },
+  "teacher": {
+    "wafi_cve_pocs": {
+      "attacks": 35,
+      "benign": 6,
+      "tpr_at_0.1pct_val_fpr": 80.0,
+      "fpr_at_0.1pct_val_fpr": 0.0,
+      "tpr_at_0.5pct_val_fpr": 85.71,
+      "fpr_at_0.5pct_val_fpr": 0.0,
+      "per_surface_tpr_at_0.1pct": 65.71,
+      "per_surface_fpr_at_0.1pct": 16.67,
+      "elapsed_sec": 0.24
+    },
+    "httpparams": {
+      "attacks": 2500,
+      "benign": 2500,
+      "tpr_at_0.1pct_val_fpr": 99.08,
+      "fpr_at_0.1pct_val_fpr": 0.0,
+      "tpr_at_0.5pct_val_fpr": 99.72,
+      "fpr_at_0.5pct_val_fpr": 0.28,
+      "per_surface_tpr_at_0.1pct": 99.36,
+      "per_surface_fpr_at_0.1pct": 0.0,
+      "elapsed_sec": 6.8
+    },
+    "blazehttp": {
+      "attacks": 658,
+      "benign": 4342,
+      "tpr_at_0.1pct_val_fpr": 84.95,
+      "fpr_at_0.1pct_val_fpr": 0.88,
+      "tpr_at_0.5pct_val_fpr": 90.73,
+      "fpr_at_0.5pct_val_fpr": 7.05,
+      "per_surface_tpr_at_0.1pct": 85.71,
+      "per_surface_fpr_at_0.1pct": 1.29,
+      "elapsed_sec": 76.39
+    },
+    "eval_temporal_cves": {
+      "attacks": 1007,
+      "benign": 0,
+      "tpr_at_0.1pct_val_fpr": 73.98,
+      "fpr_at_0.1pct_val_fpr": 0.0,
+      "tpr_at_0.5pct_val_fpr": 85.8,
+      "fpr_at_0.5pct_val_fpr": 0.0,
+      "per_surface_tpr_at_0.1pct": 66.83,
+      "per_surface_fpr_at_0.1pct": 0.0,
+      "elapsed_sec": 4.94
+    }
+  },
+  "cascade_strict": {
+    "wafi_cve_pocs": {
+      "gray_zone": [
+        0.2044,
+        0.92
+      ],
+      "teacher_threshold": 0.85905,
+      "tpr_pct": 80.0,
+      "fpr_pct": 0.0,
+      "escalated_requests_pct": 21.95,
+      "escalated_values_pct": 7.09
+    },
+    "httpparams": {
+      "gray_zone": [
+        0.2044,
+        0.92
+      ],
+      "teacher_threshold": 0.85905,
+      "tpr_pct": 85.48,
+      "fpr_pct": 0.0,
+      "escalated_requests_pct": 12.08,
+      "escalated_values_pct": 4.03
+    },
+    "blazehttp": {
+      "gray_zone": [
+        0.2044,
+        0.92
+      ],
+      "teacher_threshold": 0.85905,
+      "tpr_pct": 80.7,
+      "fpr_pct": 0.71,
+      "escalated_requests_pct": 6.9,
+      "escalated_values_pct": 1.02
+    },
+    "eval_temporal_cves": {
+      "gray_zone": [
+        0.2044,
+        0.92
+      ],
+      "teacher_threshold": 0.85905,
+      "tpr_pct": 74.98,
+      "fpr_pct": 0.0,
+      "escalated_requests_pct": 21.25,
+      "escalated_values_pct": 7.46
+    }
+  },
+  "cascade_balanced": {
+    "wafi_cve_pocs": {
+      "gray_zone": [
+        0.0978,
+        0.9
+      ],
+      "teacher_threshold": 0.07593,
+      "tpr_pct": 82.86,
+      "fpr_pct": 0.0,
+      "escalated_requests_pct": 24.39,
+      "escalated_values_pct": 8.66
+    },
+    "httpparams": {
+      "gray_zone": [
+        0.0978,
+        0.9
+      ],
+      "teacher_threshold": 0.07593,
+      "tpr_pct": 89.8,
+      "fpr_pct": 0.0,
+      "escalated_requests_pct": 67.96,
+      "escalated_values_pct": 22.89
+    },
+    "blazehttp": {
+      "gray_zone": [
+        0.0978,
+        0.9
+      ],
+      "teacher_threshold": 0.07593,
+      "tpr_pct": 84.35,
+      "fpr_pct": 3.27,
+      "escalated_requests_pct": 14.24,
+      "escalated_values_pct": 2.37
+    },
+    "eval_temporal_cves": {
+      "gray_zone": [
+        0.0978,
+        0.9
+      ],
+      "teacher_threshold": 0.07593,
+      "tpr_pct": 82.22,
+      "fpr_pct": 0.0,
+      "escalated_requests_pct": 24.83,
+      "escalated_values_pct": 8.32
+    }
+  }
+}

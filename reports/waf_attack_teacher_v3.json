@@ -1,0 +1,575 @@
+{
+  "model_family": "waf_attack",
+  "role": "teacher",
+  "base_model": "microsoft/deberta-v3-xsmall",
+  "dataset_snapshot_id": "20261230_v2.1",
+  "decode_normalize": true,
+  "max_len": 384,
+  "label_smoothing": 0.015,
+  "residual_boosted_attacks": 5106,
+  "residual_boosted_benign": 751,
+  "benign_chunk_aug_rows": 9348,
+  "elapsed_sec": 3746.3,
+  "mined_super_hard_negatives": 97,
+  "temperature": 0.95374,
+  "thresholds": {
+    "fpr_0.1pct": 0.85905,
+    "fpr_0.5pct": 0.07593,
+    "fpr_1.0pct": 0.03204
+  },
+  "per_surface_thresholds": {
+    "body_arg": {
+      "fpr_0.1pct": 0.99362,
+      "fpr_0.5pct": 0.27172,
+      "fpr_1.0pct": 0.08774
+    },
+    "cookie": {
+      "fpr_0.1pct": 0.06811,
+      "fpr_0.5pct": 0.01904,
+      "fpr_1.0pct": 0.00838
+    },
+    "header": {
+      "fpr_0.1pct": 0.15058,
+      "fpr_0.5pct": 0.00912,
+      "fpr_1.0pct": 0.00614
+    },
+    "query": {
+      "fpr_0.1pct": 0.77454,
+      "fpr_0.5pct": 0.15562,
+      "fpr_1.0pct": 0.03908
+    },
+    "raw_body": {
+      "fpr_0.1pct": 0.03927,
+      "fpr_0.5pct": 0.00657,
+      "fpr_1.0pct": 0.00531
+    },
+    "uri_path": {
+      "fpr_0.1pct": 0.06327,
+      "fpr_0.5pct": 0.0106,
+      "fpr_1.0pct": 0.00852
+    }
+  },
+  "val": {
+    "split": "val",
+    "total": 52093,
+    "attacks": 21501,
+    "benign": 30592,
+    "benign_hard": 12592,
+    "roc_auc": 0.99872,
+    "pr_auc": 0.99863,
+    "at_thresholds": {
+      "fpr_0.1pct": {
+        "threshold": 0.85905,
+        "recall_pct": 96.89,
+        "fpr_pct": 0.101,
+        "hard_benign_fpr_pct": 0.222
+      },
+      "fpr_0.5pct": {
+        "threshold": 0.07593,
+        "recall_pct": 98.88,
+        "fpr_pct": 0.5,
+        "hard_benign_fpr_pct": 0.508
+      },
+      "fpr_1.0pct": {
+        "threshold": 0.03204,
+        "recall_pct": 99.04,
+        "fpr_pct": 1.0,
+        "hard_benign_fpr_pct": 0.715
+      }
+    },
+    "per_lang_recall_at_0.5pct_fpr": {
+      "code": {
+        "total": 360,
+        "recall_pct": 91.94
+      },
+      "deser": {
+        "total": 232,
+        "recall_pct": 90.95
+      },
+      "ldap": {
+        "total": 125,
+        "recall_pct": 100.0
+      },
+      "lookup": {
+        "total": 482,
+        "recall_pct": 94.81
+      },
+      "nosql": {
+        "total": 134,
+        "recall_pct": 99.25
+      },
+      "path": {
+        "total": 3307,
+        "recall_pct": 97.79
+      },
+      "shell": {
+        "total": 2393,
+        "recall_pct": 95.99
+      },
+      "sql": {
+        "total": 10767,
+        "recall_pct": 99.78
+      },
+      "ssrf": {
+        "total": 393,
+        "recall_pct": 93.64
+      },
+      "template": {
+        "total": 365,
+        "recall_pct": 92.88
+      },
+      "xml": {
+        "total": 338,
+        "recall_pct": 100.0
+      },
+      "xpath": {
+        "total": 116,
+        "recall_pct": 100.0
+      },
+      "xss": {
+        "total": 4371,
+        "recall_pct": 99.93
+      }
+    }
+  },
+  "locked_holdout": {
+    "split": "locked_holdout",
+    "total": 83578,
+    "attacks": 40736,
+    "benign": 42842,
+    "benign_hard": 18842,
+    "roc_auc": 0.99867,
+    "pr_auc": 0.99894,
+    "at_thresholds": {
+      "fpr_0.1pct": {
+        "threshold": 0.85905,
+        "recall_pct": 97.66,
+        "fpr_pct": 0.096,
+        "hard_benign_fpr_pct": 0.17
+      },
+      "fpr_0.5pct": {
+        "threshold": 0.07593,
+        "recall_pct": 99.27,
+        "fpr_pct": 0.481,
+        "hard_benign_fpr_pct": 0.531
+      },
+      "fpr_1.0pct": {
+        "threshold": 0.03204,
+        "recall_pct": 99.4,
+        "fpr_pct": 0.962,
+        "hard_benign_fpr_pct": 0.748
+      }
+    },
+    "per_lang_recall_at_0.5pct_fpr": {
+      "code": {
+        "total": 580,
+        "recall_pct": 95.17
+      },
+      "deser": {
+        "total": 462,
+        "recall_pct": 91.34
+      },
+      "ldap": {
+        "total": 254,
+        "recall_pct": 99.21
+      },
+      "lookup": {
+        "total": 576,
+        "recall_pct": 94.44
+      },
+      "nosql": {
+        "total": 294,
+        "recall_pct": 99.66
+      },
+      "path": {
+        "total": 6561,
+        "recall_pct": 99.53
+      },
+      "shell": {
+        "total": 3732,
+        "recall_pct": 96.46
+      },
+      "sql": {
+        "total": 20810,
+        "recall_pct": 99.73
+      },
+      "ssrf": {
+        "total": 435,
+        "recall_pct": 98.39
+      },
+      "template": {
+        "total": 619,
+        "recall_pct": 95.96
+      },
+      "xml": {
+        "total": 525,
+        "recall_pct": 99.43
+      },
+      "xpath": {
+        "total": 238,
+        "recall_pct": 99.58
+      },
+      "xss": {
+        "total": 9245,
+        "recall_pct": 99.66
+      }
+    },
+    "top_false_positives": [
+      {
+        "score": 0.9964,
+        "source": "openappsec_legit",
+        "surface": "body_arg",
+        "value": "<html><head></head><body onload=\"document._l();\"></body></html>"
+      },
+      {
+        "score": 0.9948,
+        "source": "openappsec_legit",
+        "surface": "body_arg",
+        "value": "6556/huffpost.desktop/.*/.*/top&.*"
+      },
+      {
+        "score": 0.9942,
+        "source": "openappsec_legit",
+        "surface": "body_arg",
+        "value": "select%20*%20from%20x%20where%20a%20%3D%20'%7B%22bp%22%3A%7B%22_a1s%22%3A%22d%3DAQABBFUzjWYCEDLPXTNwNtHFzhasMyhVB3AFEgEBAQGEjmaXZtxV0iMA_eMA"
+      },
+      {
+        "score": 0.994,
+        "source": "openappsec_legit",
+        "surface": "body_arg",
+        "value": "select%20*%20from%20x%20where%20a%20%3D%20'%7B%22bp%22%3A%7B%22_a1s%22%3A%22d%3DAQABBFUzjWYCEDLPXTNwNtHFzhasMyhVB3AFEgEBAQGEjmaXZtxV0iMA_eMA"
+      },
+      {
+        "score": 0.9937,
+        "source": "openappsec_legit",
+        "surface": "body_arg",
+        "value": "select%20*%20from%20x%20where%20a%20%3D%20'%7B%22bp%22%3A%7B%22_a1s%22%3A%22d%3DAQABBFUzjWYCEDLPXTNwNtHFzhasMyhVB3AFEgEBAQGEjmaXZtxV0iMA_eMA"
+      },
+      {
+        "score": 0.9933,
+        "source": "openappsec_legit",
+        "surface": "body_arg",
+        "value": "select%20*%20from%20x%20where%20a%20%3D%20'%7B%22bp%22%3A%7B%22_a1s%22%3A%22d%3DAQABBFUzjWYCEDLPXTNwNtHFzhasMyhVB3AFEgEBAQGEjmaXZtxV0iMA_eMA"
+      },
+      {
+        "score": 0.993,
+        "source": "openappsec_legit",
+        "surface": "body_arg",
+        "value": "select%20*%20from%20x%20where%20a%20%3D%20'%7B%22bp%22%3A%7B%22_a1s%22%3A%22d%3DAQABBFUzjWYCEDLPXTNwNtHFzhasMyhVB3AFEgEBAQGEjmaXZtxV0iMA_eMA"
+      },
+      {
+        "score": 0.9929,
+        "source": "openappsec_legit",
+        "surface": "body_arg",
+        "value": "select%20*%20from%20x%20where%20a%20%3D%20'%7B%22bp%22%3A%7B%22_a1s%22%3A%22d%3DAQABBFUzjWYCEDLPXTNwNtHFzhasMyhVB3AFEgEBAQGEjmaXZtxV0iMA_eMA"
+      },
+      {
+        "score": 0.9925,
+        "source": "openappsec_legit",
+        "surface": "body_arg",
+        "value": "select%20*%20from%20x%20where%20a%20%3D%20'%7B%22bp%22%3A%7B%22_a1s%22%3A%22d%3DAQABBFUzjWYCEDLPXTNwNtHFzhasMyhVB3AFEgEBAQGEjmaXZtxV0iMA_eMA"
+      },
+      {
+        "score": 0.9925,
+        "source": "openappsec_legit",
+        "surface": "body_arg",
+        "value": "select%20*%20from%20x%20where%20a%20%3D%20'%7B%22bp%22%3A%7B%22_a1s%22%3A%22d%3DAQABBFUzjWYCEDLPXTNwNtHFzhasMyhVB3AFEgEBAQGEjmaXZtxV0iMA_eMA"
+      }
+    ],
+    "top_missed_attacks": [
+      {
+        "score": 0.0022,
+        "source": "nuclei_cves",
+        "langs": [
+          "xss"
+        ],
+        "surface": "raw_body",
+        "value": "{\"Header\":{\"context\":{\"_jsns\":\"urn:zimbra\",\"userAgent\":{\"name\":\"ZimbraWebClient - FF128 (Linux)\",\"version\":\"8.7.11_GA_1854\"},\"session\":{\"_co"
+      },
+      {
+        "score": 0.0025,
+        "source": "modsec30d",
+        "langs": [
+          "sql"
+        ],
+        "surface": "header",
+        "value": "https://<ANON>.hu/index.php?option=com_content%27nvOpzp;%20AND%201=1%20OR%20(%3C%27%22%3EiKO)),&view=article%27nvOpzp;%20AND%201=1%20OR%20(%"
+      },
+      {
+        "score": 0.0025,
+        "source": "wamm",
+        "langs": [
+          "shell"
+        ],
+        "surface": "uri_path",
+        "value": "/activityi;src=5290727;type=allpa0;cat=nyti-0;ord=1;num=6283771650166;npa=0;auiddc=899999079.1750666550;u17=https%3A%2F%2Fwww.nytimes.com%2F"
+      },
+      {
+        "score": 0.0025,
+        "source": "wamm",
+        "langs": [
+          "ssrf"
+        ],
+        "surface": "raw_body",
+        "value": "{\"context\":{\"client\":{\"hl\":\"en\",\"gl\":\"EG\",\"clientName\":56,\"clientVersion\":\"1.20250629.21.00\",\"configInfo\":{\"appInstallData\":\"CKuykMMGEPW6zxw"
+      },
+      {
+        "score": 0.0025,
+        "source": "wamm",
+        "langs": [
+          "xss"
+        ],
+        "surface": "body_arg",
+        "value": "https://images-na.ssl-images-amazon.com/images/I/51f0fTxBUzL._RC%7C71ce4eJrwgL.js,01QvReFeJyL.js,01VfhmbHmKL.js,71K5yasBgCL.js,01cZ21lATAL.j"
+      },
+      {
+        "score": 0.0026,
+        "source": "wamm",
+        "langs": [
+          "path"
+        ],
+        "surface": "body_arg",
+        "value": "https://images-na.ssl-images-amazon.com/images/I/514I0Eu-jKL._RC%7C71ce4eJrwgL.js,01QvReFeJyL.js,01VfhmbHmKL.js,71K5yasBgCL.js,01cZ21lATAL.j"
+      },
+      {
+        "score": 0.0026,
+        "source": "wamm",
+        "langs": [
+          "ssrf"
+        ],
+        "surface": "raw_body",
+        "value": "{\"context\":{\"client\":{\"hl\":\"en\",\"gl\":\"EG\",\"clientName\":56,\"clientVersion\":\"1.20250629.21.00\",\"configInfo\":{\"appInstallData\":\"CKuykMMGEKuXgBM"
+      },
+      {
+        "score": 0.0026,
+        "source": "wamm",
+        "langs": [
+          "shell"
+        ],
+        "surface": "header",
+        "value": "https://www.amazon.com/Acer-Swift-Copilot-WUXGA-SF14-51T-75AF/dp/B0DGTYK4ZN/ref=sr_1_1_sspa?crid=1S4GMST3MLHLB&dib=eyJ2IjoiMSJ9.1JRuaYCbS_J_"
+      },
+      {
+        "score": 0.0026,
+        "source": "wamm",
+        "langs": [
+          "shell"
+        ],
+        "surface": "header",
+        "value": "https://www.amazon.com/Acer-Swift-Copilot-WUXGA-SF14-51T-75AF/dp/B0DGTYK4ZN/ref=sr_1_1_sspa?crid=1S4GMST3MLHLB&dib=eyJ2IjoiMSJ9.1JRuaYCbS_J_"
+      },
+      {
+        "score": 0.0026,
+        "source": "wamm",
+        "langs": [
+          "shell"
+        ],
+        "surface": "header",
+        "value": "https://www.amazon.com/Acer-Swift-Copilot-WUXGA-SF14-51T-75AF/dp/B0DGTYK4ZN/ref=sr_1_1_sspa?crid=1S4GMST3MLHLB&dib=eyJ2IjoiMSJ9.1JRuaYCbS_J_"
+      }
+    ]
+  },
+  "eval_temporal": {
+    "split": "eval_temporal",
+    "total": 878,
+    "attacks": 749,
+    "benign": 129,
+    "benign_hard": 54,
+    "roc_auc": 0.98463,
+    "pr_auc": 0.99747,
+    "at_thresholds": {
+      "fpr_0.1pct": {
+        "threshold": 0.85905,
+        "recall_pct": 79.57,
+        "fpr_pct": 0.0,
+        "hard_benign_fpr_pct": 0.0
+      },
+      "fpr_0.5pct": {
+        "threshold": 0.07593,
+        "recall_pct": 89.59,
+        "fpr_pct": 0.775,
+        "hard_benign_fpr_pct": 0.0
+      },
+      "fpr_1.0pct": {
+        "threshold": 0.03204,
+        "recall_pct": 91.05,
+        "fpr_pct": 1.55,
+        "hard_benign_fpr_pct": 0.0
+      }
+    },
+    "per_lang_recall_at_0.5pct_fpr": {
+      "code": {
+        "total": 228,
+        "recall_pct": 84.21
+      },
+      "deser": {
+        "total": 230,
+        "recall_pct": 82.61
+      },
+      "ldap": {
+        "total": 6,
+        "recall_pct": 100.0
+      },
+      "lookup": {
+        "total": 210,
+        "recall_pct": 85.24
+      },
+      "nosql": {
+        "total": 7,
+        "recall_pct": 100.0
+      },
+      "path": {
+        "total": 193,
+        "recall_pct": 94.82
+      },
+      "shell": {
+        "total": 237,
+        "recall_pct": 83.97
+      },
+      "sql": {
+        "total": 133,
+        "recall_pct": 95.49
+      },
+      "ssrf": {
+        "total": 59,
+        "recall_pct": 88.14
+      },
+      "template": {
+        "total": 225,
+        "recall_pct": 84.0
+      },
+      "xml": {
+        "total": 20,
+        "recall_pct": 80.0
+      },
+      "xpath": {
+        "total": 6,
+        "recall_pct": 100.0
+      },
+      "xss": {
+        "total": 112,
+        "recall_pct": 97.32
+      }
+    },
+    "top_false_positives": [
+      {
+        "score": 0.196,
+        "source": "wafi_hard_benign",
+        "surface": "body_arg",
+        "value": "uesc"
+      }
+    ],
+    "top_missed_attacks": [
+      {
+        "score": 0.0026,
+        "source": "nuclei_cves",
+        "langs": [
+          "deser"
+        ],
+        "surface": "body_arg",
+        "value": "{\"name\":\"gvc859\",\"third_party_scorer_data\":{\"module\":\"mlflow.genai.scorers.trulens.tok_a32ed8a2.artifacts.sc_gvc859\",\"class\":\"Trigger\",\"metr"
+      },
+      {
+        "score": 0.0026,
+        "source": "nuclei_cves",
+        "langs": [
+          "shell",
+          "code",
+          "lookup",
+          "template",
+          "deser"
+        ],
+        "surface": "raw_body",
+        "value": "{\"deviceType\":{\"type\":81},\"owner\":{\"id\":tok_5e7b1936},\"macAddress\":\"02:00:00:00:00:01\"}\n"
+      },
+      {
+        "score": 0.0028,
+        "source": "nuclei_cves",
+        "langs": [
+          "shell",
+          "code",
+          "lookup",
+          "template",
+          "deser"
+        ],
+        "surface": "body_arg",
+        "value": "%5B%7B%22field%22%3A%22form-field-file%22%2C%22file%22%3A%7B%22file%22%3A%22tok_507d4fe7%22%2C%22url%22%3A%22http%3A%2F%2Ftarget.example.com"
+      },
+      {
+        "score": 0.0028,
+        "source": "nuclei_cves",
+        "langs": [
+          "sql"
+        ],
+        "surface": "body_arg",
+        "value": "%7B%22bn_label_nature%22%3A%22nuclei_zqeul2xg%22%2C%22bn_template%22%3A%22%22%2C%22bn_description%22%3A%22%22%2C%22bn_condition%22%3A%22%22%"
+      },
+      {
+        "score": 0.0028,
+        "source": "nuclei_cves",
+        "langs": [
+          "shell",
+          "code",
+          "lookup",
+          "template",
+          "deser"
+        ],
+        "surface": "query",
+        "value": "%7B%22type%22:%22web%22,%22password%22:%22%20%22,%22attributeCollection%22:%7B%22action%22:%22getserverextensions%22,%22returnVariable%22:%2"
+      },
+      {
+        "score": 0.003,
+        "source": "nuclei_cves",
+        "langs": [
+          "deser"
+        ],
+        "surface": "raw_body",
+        "value": "<soap:Envelope xmlns:soap=\"http://schemas.xmlsoap.org/soap/envelope/\" xmlns:xsi=\"http://www.w3.org/2001/XMLSchema-instance\" xmlns:xsd=\"http:"
+      },
+      {
+        "score": 0.0031,
+        "source": "nuclei_cves",
+        "langs": [
+          "template"
+        ],
+        "surface": "raw_body",
+        "value": "{\"id\":tok_da50e9c3,\"name\":\"a1b2c3d4\",\"description\":\"\",\"steps\":[{\"id\":tok_bef491d2,\"name\":\"\",\"instruction\":\"\\u007b\\u007b(969545*938219)|int\\u"
+      },
+      {
+        "score": 0.0035,
+        "source": "nuclei_cves",
+        "langs": [
+          "shell",
+          "code",
+          "lookup",
+          "template",
+          "deser"
+        ],
+        "surface": "uri_path",
+        "value": "/@id/__vite-browser-external:nucleishukkhcgnn%60"
+      },
+      {
+        "score": 0.0035,
+        "source": "nuclei_cves",
+        "langs": [
+          "shell",
+          "code",
+          "lookup",
+          "template",
+          "deser"
+        ],
+        "surface": "body_arg",
+        "value": "craft\\behaviors\\FieldLayoutBehavior"
+      },
+      {
+        "score": 0.0036,
+        "source": "nuclei_cves",
+        "langs": [
+          "deser"
+        ],
+        "surface": "body_arg",
+        "value": "League\\Flysystem\\UrlGeneration\\ShardedPrefixPublicUrlGenerator"
+      }
+    ]
+  }
+}

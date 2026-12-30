@@ -232,10 +232,81 @@ def run_train_teacher(cfg: Dict[str, Any], *, repo_root: Path) -> Dict[str, Any]
     epochs = int(cfg.get("epochs", 3))
     lr = float(cfg.get("learning_rate", 3e-5))
     focal_gamma = float(cfg.get("focal_gamma", 1.5))
+    label_smoothing = float(cfg.get("label_smoothing", 0.0))
     aux_w = float(cfg.get("aux_lang_weight", 0.30))
+
+    # Optional complementary residual weighting (upweight `wafi-semantic` missed attacks & FPs!)
+    res_cfg = cfg.get("residual_weighting") or {}
+    res_boosted_atk = res_boosted_ben = 0
+    if res_cfg.get("verdicts_path"):
+        vp = (repo_root / res_cfg["verdicts_path"]).resolve()
+        if vp.is_file():
+            rdoc = json.loads(vp.read_text("utf-8"))
+            missed_shas = set(rdoc.get("missed_attack_value_shas") or [])
+            fp_shas = set(rdoc.get("fp_benign_value_shas") or [])
+            m_atk = float(res_cfg.get("missed_attack_mult", 2.2))
+            m_ben = float(res_cfg.get("fp_benign_mult", 2.5))
+            for r in train_rows:
+                vsha = str(r.get("value_sha256") or "")
+                if int(r["label"]) == 1 and vsha in missed_shas:
+                    r["sample_weight"] = float(r.get("sample_weight", 1.0)) * m_atk
+                    res_boosted_atk += 1
+                elif int(r["label"]) == 0 and vsha in fp_shas:
+                    r["sample_weight"] = float(r.get("sample_weight", 1.0)) * m_ben
+                    res_boosted_ben += 1
+            print(
+                f"[teacher] residual weighting applied from {vp.name}: "
+                f"boosted_attacks={res_boosted_atk:,} (x{m_atk}), boosted_benign={res_boosted_ben:,} (x{m_ben})",
+                flush=True,
+            )
+
+    # Optional underrepresented tail-language boost (deser/ssrf/code/lookup/ldap/xpath/template/nosql)
+    tail_cfg = cfg.get("tail_lang_boost") or {}
+    tail_langs = {str(x).lower() for x in (tail_cfg.get("langs") or [])}
+    tail_mult = float(tail_cfg.get("multiplier", 1.0))
+    if tail_langs and tail_mult > 1.0:
+        tb_n = 0
+        for r in train_rows:
+            if int(r["label"]) == 1 and any(str(lg).lower() in tail_langs for lg in (r.get("langs") or ())):
+                r["sample_weight"] = float(r.get("sample_weight", 1.0)) * tail_mult
+                tb_n += 1
+        print(f"[teacher] tail-language boost x{tail_mult} applied to {tb_n:,} attack rows", flush=True)
+
+    # Optional benign long-doc random slice augmentation (eliminates multi-window max FP inflation on 8 KiB benign!)
+    chunk_ratio = float(cfg.get("benign_chunk_aug_ratio", 0.0))
+    extra_aug_rows: List[Dict[str, Any]] = []
+    if chunk_ratio > 0.0:
+        rng_c = np.random.default_rng(20261231)
+        long_ben = [r for r in train_rows if int(r["label"]) == 0 and len(str(r.get("value") or "")) >= 420]
+        n_chunks = min(len(long_ben), max(0, int(len(train_rows) * chunk_ratio)))
+        if n_chunks > 0:
+            idxs = rng_c.choice(len(long_ben), size=n_chunks, replace=False)
+            for idx in idxs:
+                base = long_ben[int(idx)]
+                val_s = str(base["value"])
+                win_sz = int(rng_c.integers(180, min(420, len(val_s))))
+                start_i = int(rng_c.integers(0, max(1, len(val_s) - win_sz)))
+                sub_val = val_s[start_i : start_i + win_sz]
+                surf_u = str(base.get("surface") or "body_arg").upper()
+                meth_u = str(base.get("method") or "POST").upper()
+                extra_aug_rows.append(
+                    {
+                        "model_input": f"[SLOT:{surf_u}] [METHOD:{meth_u}] {sub_val}",
+                        "label": 0,
+                        "sample_weight": float(base.get("sample_weight", 1.2)),
+                        "lang_mask": 0,
+                        "is_hard_benign": bool(base.get("is_hard_benign", False)),
+                        "surface": str(base.get("surface") or "body_arg"),
+                        "value": sub_val,
+                        "value_sha256": hashlib.sha256(sub_val.encode("utf-8", "replace")).hexdigest(),
+                    }
+                )
+            train_rows = train_rows + extra_aug_rows
+            print(f"[teacher] added {len(extra_aug_rows):,} benign mid/tail slice rows for multi-window invariance", flush=True)
+
     print(
         f"[teacher] model={base_model} max_len={max_len} batch={batch_size} "
-        f"epochs={epochs} decode_norm={decode_norm} train={len(train_rows):,}",
+        f"epochs={epochs} decode_norm={decode_norm} ls={label_smoothing} train={len(train_rows):,}",
         flush=True,
     )
 
@@ -276,8 +347,13 @@ def run_train_teacher(cfg: Dict[str, Any], *, repo_root: Path) -> Dict[str, Any]
 
                 opt.zero_grad(set_to_none=True)
                 logits, lang_logits = model(ids, attn)
-                ce = F.cross_entropy(logits.float(), y, reduction="none")
-                pt = torch.exp(-ce).clamp(max=1.0 - 1e-6)
+                ce_raw = F.cross_entropy(logits.float(), y, reduction="none")
+                pt = torch.exp(-ce_raw).clamp(max=1.0 - 1e-6)
+                ce = (
+                    F.cross_entropy(logits.float(), y, reduction="none", label_smoothing=label_smoothing)
+                    if label_smoothing > 0.0
+                    else ce_raw
+                )
                 loss = (((1.0 - pt) ** focal_gamma) * ce * w).mean() + aux_w * F.binary_cross_entropy_with_logits(
                     lang_logits.float(), lv
                 )
@@ -342,16 +418,18 @@ def run_train_teacher(cfg: Dict[str, Any], *, repo_root: Path) -> Dict[str, Any]
             model, train_rows, tokenizer, device=device, max_len=max_len,
             batch_size=batch_size * 2, decode_normalize=decode_norm,
         )
+        total_extra = len(extra_aug_rows) + mined_count
         np.savez_compressed(
             lp,
             train_bin_logits=t_bin,
             train_lang_logits=t_lang,
             temperature=np.array([cal_t], dtype=np.float32),
             mined_count=np.array([mined_count], dtype=np.int32),
+            extra_count=np.array([total_extra], dtype=np.int32),
         )
-        if mined_count > 0:
+        if total_extra > 0:
             lp.with_suffix(".mined.jsonl").write_text(
-                "\n".join(json.dumps(r, ensure_ascii=False) for r in train_rows[-mined_count:]) + "\n", "utf-8"
+                "\n".join(json.dumps(r, ensure_ascii=True) for r in train_rows[-total_extra:]) + "\n", "utf-8"
             )
 
     hold_lg, _ = predict_teacher_logits(
@@ -375,6 +453,10 @@ def run_train_teacher(cfg: Dict[str, Any], *, repo_root: Path) -> Dict[str, Any]
         "dataset_snapshot_id": cfg.get("dataset_snapshot_id", "unknown"),
         "decode_normalize": decode_norm,
         "max_len": max_len,
+        "label_smoothing": label_smoothing,
+        "residual_boosted_attacks": res_boosted_atk,
+        "residual_boosted_benign": res_boosted_ben,
+        "benign_chunk_aug_rows": len(extra_aug_rows),
         "elapsed_sec": round(time.monotonic() - t0, 2),
         "mined_super_hard_negatives": mined_count,
         "temperature": round(cal_t, 5),

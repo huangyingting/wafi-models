@@ -1,0 +1,594 @@
+{
+  "architecture": "wafi_hashed_ngram_mlp_v2",
+  "dataset_snapshot_id": "20261230_v2.1",
+  "distilled_from_teacher": true,
+  "decode_normalize": true,
+  "hash_fn": "fnv1a_32",
+  "ngram_range": [
+    2,
+    5
+  ],
+  "max_bytes": 1024,
+  "overlap_bytes": 256,
+  "max_windows": 16,
+  "num_buckets": 65536,
+  "embed_dim": 64,
+  "hidden_dim": 96,
+  "use_layer_norm": true,
+  "num_lang_heads": 13,
+  "weights_file": "student_model.safetensors",
+  "weights_mib": 8.02,
+  "weights_int8_file": "student_model_int8.safetensors",
+  "weights_int8_mib": 4.14,
+  "int8_parity_holdout": {
+    "max_prob_delta": 0.00918,
+    "mean_prob_delta": 7.1e-05
+  },
+  "temperature": 1.24526,
+  "thresholds": {
+    "fpr_0.1pct": 0.70564,
+    "fpr_0.5pct": 0.20443,
+    "fpr_1.0pct": 0.09777
+  },
+  "per_surface_thresholds": {
+    "body_arg": {
+      "fpr_0.1pct": 0.873,
+      "fpr_0.5pct": 0.52784,
+      "fpr_1.0pct": 0.21246
+    },
+    "cookie": {
+      "fpr_0.1pct": 0.28007,
+      "fpr_0.5pct": 0.07523,
+      "fpr_1.0pct": 0.04047
+    },
+    "header": {
+      "fpr_0.1pct": 0.21103,
+      "fpr_0.5pct": 0.09309,
+      "fpr_1.0pct": 0.02949
+    },
+    "query": {
+      "fpr_0.1pct": 0.7731,
+      "fpr_0.5pct": 0.23162,
+      "fpr_1.0pct": 0.14286
+    },
+    "raw_body": {
+      "fpr_0.1pct": 0.87323,
+      "fpr_0.5pct": 0.2167,
+      "fpr_1.0pct": 0.10962
+    },
+    "uri_path": {
+      "fpr_0.1pct": 0.19909,
+      "fpr_0.5pct": 0.04375,
+      "fpr_1.0pct": 0.02518
+    }
+  },
+  "elapsed_sec": 341.91,
+  "val": {
+    "split": "val",
+    "total": 52093,
+    "attacks": 21501,
+    "benign": 30592,
+    "benign_hard": 12592,
+    "roc_auc": 0.99297,
+    "pr_auc": 0.99331,
+    "at_thresholds": {
+      "fpr_0.1pct": {
+        "threshold": 0.70564,
+        "recall_pct": 93.14,
+        "fpr_pct": 0.101,
+        "hard_benign_fpr_pct": 0.159
+      },
+      "fpr_0.5pct": {
+        "threshold": 0.20443,
+        "recall_pct": 95.37,
+        "fpr_pct": 0.5,
+        "hard_benign_fpr_pct": 0.476
+      },
+      "fpr_1.0pct": {
+        "threshold": 0.09777,
+        "recall_pct": 96.02,
+        "fpr_pct": 1.0,
+        "hard_benign_fpr_pct": 0.786
+      }
+    },
+    "per_lang_recall_at_0.5pct_fpr": {
+      "code": {
+        "total": 360,
+        "recall_pct": 77.78
+      },
+      "deser": {
+        "total": 232,
+        "recall_pct": 92.67
+      },
+      "ldap": {
+        "total": 125,
+        "recall_pct": 96.8
+      },
+      "lookup": {
+        "total": 482,
+        "recall_pct": 84.02
+      },
+      "nosql": {
+        "total": 134,
+        "recall_pct": 98.51
+      },
+      "path": {
+        "total": 3307,
+        "recall_pct": 96.98
+      },
+      "shell": {
+        "total": 2393,
+        "recall_pct": 78.14
+      },
+      "sql": {
+        "total": 10767,
+        "recall_pct": 97.56
+      },
+      "ssrf": {
+        "total": 393,
+        "recall_pct": 79.9
+      },
+      "template": {
+        "total": 365,
+        "recall_pct": 78.08
+      },
+      "xml": {
+        "total": 338,
+        "recall_pct": 98.82
+      },
+      "xpath": {
+        "total": 116,
+        "recall_pct": 97.41
+      },
+      "xss": {
+        "total": 4371,
+        "recall_pct": 99.61
+      }
+    }
+  },
+  "locked_holdout": {
+    "split": "locked_holdout",
+    "total": 83578,
+    "attacks": 40736,
+    "benign": 42842,
+    "benign_hard": 18842,
+    "roc_auc": 0.99664,
+    "pr_auc": 0.99748,
+    "at_thresholds": {
+      "fpr_0.1pct": {
+        "threshold": 0.70564,
+        "recall_pct": 96.12,
+        "fpr_pct": 0.084,
+        "hard_benign_fpr_pct": 0.122
+      },
+      "fpr_0.5pct": {
+        "threshold": 0.20443,
+        "recall_pct": 97.62,
+        "fpr_pct": 0.434,
+        "hard_benign_fpr_pct": 0.361
+      },
+      "fpr_1.0pct": {
+        "threshold": 0.09777,
+        "recall_pct": 98.1,
+        "fpr_pct": 1.053,
+        "hard_benign_fpr_pct": 0.77
+      }
+    },
+    "per_lang_recall_at_0.5pct_fpr": {
+      "code": {
+        "total": 580,
+        "recall_pct": 87.41
+      },
+      "deser": {
+        "total": 462,
+        "recall_pct": 93.07
+      },
+      "ldap": {
+        "total": 254,
+        "recall_pct": 96.85
+      },
+      "lookup": {
+        "total": 576,
+        "recall_pct": 87.33
+      },
+      "nosql": {
+        "total": 294,
+        "recall_pct": 97.28
+      },
+      "path": {
+        "total": 6561,
+        "recall_pct": 99.04
+      },
+      "shell": {
+        "total": 3732,
+        "recall_pct": 84.86
+      },
+      "sql": {
+        "total": 20810,
+        "recall_pct": 98.98
+      },
+      "ssrf": {
+        "total": 435,
+        "recall_pct": 90.34
+      },
+      "template": {
+        "total": 619,
+        "recall_pct": 88.21
+      },
+      "xml": {
+        "total": 525,
+        "recall_pct": 96.38
+      },
+      "xpath": {
+        "total": 238,
+        "recall_pct": 97.06
+      },
+      "xss": {
+        "total": 9245,
+        "recall_pct": 99.42
+      }
+    },
+    "top_false_positives": [
+      {
+        "score": 0.9824,
+        "source": "openappsec_legit",
+        "surface": "body_arg",
+        "value": "<html><head></head><body onload=\"document._l();\"></body></html>"
+      },
+      {
+        "score": 0.9671,
+        "source": "wamm",
+        "surface": "header",
+        "value": "https://login.yahoo.com/account/create?.intl=us&.lang=en-US&src=ym&specId=yidregsimplified&activity=header-signup&pspid=1197806870&.done=htt"
+      },
+      {
+        "score": 0.9611,
+        "source": "wamm",
+        "surface": "uri_path",
+        "value": "/uu/api/res/1.2/tJI.Qtgc3Q8yqVc_RTtgFw--~B/Zmk9c3RyaW07aD0yMjY7dz00MDE7c209MTthcHBpZD15dGFjaHlvbg--/https://media.zenfs.com/en/the_independe"
+      },
+      {
+        "score": 0.9586,
+        "source": "wamm",
+        "surface": "header",
+        "value": "https://login.yahoo.com/account/create?.intl=us&.lang=en-US&src=ym&specId=yidregsimplified&activity=header-signup&pspid=1197806870&.done=htt"
+      },
+      {
+        "score": 0.9568,
+        "source": "openappsec_legit",
+        "surface": "body_arg",
+        "value": "http://9.0.0.0"
+      },
+      {
+        "score": 0.955,
+        "source": "openappsec_legit",
+        "surface": "body_arg",
+        "value": "<ANON>"
+      },
+      {
+        "score": 0.9478,
+        "source": "openappsec_legit",
+        "surface": "body_arg",
+        "value": "<HEAD 166"
+      },
+      {
+        "score": 0.9363,
+        "source": "openappsec_legit",
+        "surface": "body_arg",
+        "value": "<!DOCTYPE html>"
+      },
+      {
+        "score": 0.9361,
+        "source": "crs_regression",
+        "surface": "body_arg",
+        "value": "'1' not regexp '1'"
+      },
+      {
+        "score": 0.9235,
+        "source": "openappsec_legit",
+        "surface": "uri_path",
+        "value": "/wp-admin/admin-ajax.php"
+      }
+    ],
+    "top_missed_attacks": [
+      {
+        "score": 0.0097,
+        "source": "wamm",
+        "langs": [
+          "sql"
+        ],
+        "surface": "header",
+        "value": "https://5ac9d2eadd0208fc70e15ab00a161201.safeframe.googlesyndication.com/46965948' or 2055=2055--"
+      },
+      {
+        "score": 0.0098,
+        "source": "wamm",
+        "langs": [
+          "sql"
+        ],
+        "surface": "header",
+        "value": "https://5ac9d2eadd0208fc70e15ab00a161201.safeframe.googlesyndication.com/17546856' or 2781=2783--"
+      },
+      {
+        "score": 0.01,
+        "source": "wamm",
+        "langs": [
+          "shell"
+        ],
+        "surface": "header",
+        "value": "dt=1750669198441&flash=0&frm=eq81fezy07phzr49rhczfdjq0h6fu6wak2803n2auyj.oastify.com&u_tz=180&u_his=6&u_h=1080&u_w=1920&u_ah=1040&u_aw=1920&"
+      },
+      {
+        "score": 0.01,
+        "source": "wamm",
+        "langs": [
+          "shell"
+        ],
+        "surface": "uri_path",
+        "value": "/activityi;src=5290727;type=allpa0;cat=nyti-0;ord=1;num=6283771650166;npa=0;auiddc=899999079.1750666550;u17=https%3A%2F%2Fwww.nytimes.com%2F"
+      },
+      {
+        "score": 0.0101,
+        "source": "wamm",
+        "langs": [
+          "shell"
+        ],
+        "surface": "header",
+        "value": "dt=1750669198441&flash=0&frm=2&u_tz=180&u_his=6&u_h=1080&u_w=1920&u_ah=1040&u_aw=1920&u_cd=24&bc=31&bih=-12245933&biw=-12245933&brdim=-8%2C-"
+      },
+      {
+        "score": 0.0102,
+        "source": "wamm",
+        "langs": [
+          "shell"
+        ],
+        "surface": "header",
+        "value": "dt=1750669198441&flash=0&frm=2&u_tz=180&u_his=6&u_h=1080&u_w=1920&u_ah=1040&u_aw=907wp99ta2zc9me41cmup8tlacga4165uxivdic5atz.oastify.com&u_c"
+      },
+      {
+        "score": 0.0102,
+        "source": "wamm",
+        "langs": [
+          "shell"
+        ],
+        "surface": "cookie",
+        "value": "uid%3d0%26lastRequest%3d1750666541683%26activeDays%3d[0%252c0%252c0%252c0%252c0%252c0%252c0%252c0%252c0%252c0%252c0%252c0%252c%25220%257cech"
+      },
+      {
+        "score": 0.0103,
+        "source": "wamm",
+        "langs": [
+          "shell"
+        ],
+        "surface": "header",
+        "value": "dt=1750669184519&flash=0&frm=2&u_tz=180&u_his=5&u_h=1080&u_w=1920&u_ah=1040&u_aw=1920&u_cd=24%7cecho%20u7yaennjj9%20i91jfb52te%7c%7ca%20%23'"
+      },
+      {
+        "score": 0.0103,
+        "source": "wamm",
+        "langs": [
+          "ssrf"
+        ],
+        "surface": "header",
+        "value": "dt=1750669198441&flash=0&frm=2&u_tz=p5vahqgeki0hmi6ohb90bdxj4aa4yvzwnobm695wykn.oastify.com&u_his=6&u_h=1080&u_w=1920&u_ah=1040&u_aw=1920&u_"
+      },
+      {
+        "score": 0.0104,
+        "source": "wamm",
+        "langs": [
+          "shell"
+        ],
+        "surface": "header",
+        "value": "dt=1750669198441&flash=0&frm=2&u_tz=180&u_his=6&u_h=1080&u_w=1920&u_ah=1040&u_aw=1920&u_cd=24&bc=31&bih=4inr74rosxh7rhwzj74p73bgs7y5mwo0cs0q"
+      }
+    ]
+  },
+  "eval_temporal": {
+    "split": "eval_temporal",
+    "total": 878,
+    "attacks": 749,
+    "benign": 129,
+    "benign_hard": 54,
+    "roc_auc": 0.97761,
+    "pr_auc": 0.99633,
+    "at_thresholds": {
+      "fpr_0.1pct": {
+        "threshold": 0.70564,
+        "recall_pct": 81.98,
+        "fpr_pct": 0.0,
+        "hard_benign_fpr_pct": 0.0
+      },
+      "fpr_0.5pct": {
+        "threshold": 0.20443,
+        "recall_pct": 88.12,
+        "fpr_pct": 0.0,
+        "hard_benign_fpr_pct": 0.0
+      },
+      "fpr_1.0pct": {
+        "threshold": 0.09777,
+        "recall_pct": 90.52,
+        "fpr_pct": 0.775,
+        "hard_benign_fpr_pct": 1.852
+      }
+    },
+    "per_lang_recall_at_0.5pct_fpr": {
+      "code": {
+        "total": 228,
+        "recall_pct": 84.65
+      },
+      "deser": {
+        "total": 230,
+        "recall_pct": 83.04
+      },
+      "ldap": {
+        "total": 6,
+        "recall_pct": 83.33
+      },
+      "lookup": {
+        "total": 210,
+        "recall_pct": 85.24
+      },
+      "nosql": {
+        "total": 7,
+        "recall_pct": 85.71
+      },
+      "path": {
+        "total": 193,
+        "recall_pct": 89.64
+      },
+      "shell": {
+        "total": 237,
+        "recall_pct": 83.97
+      },
+      "sql": {
+        "total": 133,
+        "recall_pct": 90.23
+      },
+      "ssrf": {
+        "total": 59,
+        "recall_pct": 86.44
+      },
+      "template": {
+        "total": 225,
+        "recall_pct": 84.0
+      },
+      "xml": {
+        "total": 20,
+        "recall_pct": 95.0
+      },
+      "xpath": {
+        "total": 6,
+        "recall_pct": 83.33
+      },
+      "xss": {
+        "total": 112,
+        "recall_pct": 96.43
+      }
+    },
+    "top_false_positives": [],
+    "top_missed_attacks": [
+      {
+        "score": 0.0095,
+        "source": "nuclei_cves",
+        "langs": [
+          "template"
+        ],
+        "surface": "raw_body",
+        "value": "{\"id\":tok_da50e9c3,\"name\":\"a1b2c3d4\",\"description\":\"\",\"steps\":[{\"id\":tok_bef491d2,\"name\":\"\",\"instruction\":\"\\u007b\\u007b(969545*938219)|int\\u"
+      },
+      {
+        "score": 0.0105,
+        "source": "nuclei_cves",
+        "langs": [
+          "shell",
+          "code",
+          "lookup",
+          "template",
+          "deser"
+        ],
+        "surface": "query",
+        "value": "%7B%22type%22:%22web%22,%22password%22:%22%20%22,%22attributeCollection%22:%7B%22action%22:%22getserverextensions%22,%22returnVariable%22:%2"
+      },
+      {
+        "score": 0.0107,
+        "source": "nuclei_cves",
+        "langs": [
+          "path"
+        ],
+        "surface": "raw_body",
+        "value": "{\"operationName\":\"Login\",\"variables\":{\"credentials\":{\"Type\":\"Sqlite3\",\"Hostname\":\"\",\"Database\":\"../etc/secret.db\",\"Username\":\"\",\"Password\":\""
+      },
+      {
+        "score": 0.0109,
+        "source": "nuclei_cves",
+        "langs": [
+          "shell",
+          "code",
+          "lookup",
+          "template",
+          "deser"
+        ],
+        "surface": "body_arg",
+        "value": "%3Ctimeline%3E%0ADateFormat%3Dyyyy%0AImageSize%3Dwidth%3A200+height%3A100%0APeriod%3Dfrom%3A2000+till%3A2010%0APlotArea%3Dwidth%3A150+height"
+      },
+      {
+        "score": 0.0111,
+        "source": "nuclei_cves",
+        "langs": [
+          "path"
+        ],
+        "surface": "uri_path",
+        "value": "/assets/images/%2e%2e/%2e%2e/vendor/symfony/error-handler/Resources/assets/images/symfony-logo.svg"
+      },
+      {
+        "score": 0.0114,
+        "source": "nuclei_cves",
+        "langs": [
+          "shell",
+          "code",
+          "lookup",
+          "template",
+          "deser"
+        ],
+        "surface": "uri_path",
+        "value": "/@id/__vite-browser-external:nucleishukkhcgnn%60"
+      },
+      {
+        "score": 0.0119,
+        "source": "nuclei_cves",
+        "langs": [
+          "deser"
+        ],
+        "surface": "body_arg",
+        "value": "{\"name\":\"gvc859\",\"third_party_scorer_data\":{\"module\":\"mlflow.genai.scorers.trulens.tok_a32ed8a2.artifacts.sc_gvc859\",\"class\":\"Trigger\",\"metr"
+      },
+      {
+        "score": 0.0121,
+        "source": "nuclei_cves",
+        "langs": [
+          "shell",
+          "code",
+          "lookup",
+          "template",
+          "deser"
+        ],
+        "surface": "query",
+        "value": "extensions|general"
+      },
+      {
+        "score": 0.0123,
+        "source": "nuclei_cves",
+        "langs": [
+          "shell",
+          "code",
+          "lookup",
+          "template",
+          "deser"
+        ],
+        "surface": "raw_body",
+        "value": "4:000052:C:\\ColdFusion2023\\cfusion\\wwwroot\\CFIDE\\fphrydtj.txt000005:WRITE000001:0000008:fphrydtj\n"
+      },
+      {
+        "score": 0.0126,
+        "source": "nuclei_cves",
+        "langs": [
+          "sql",
+          "lookup",
+          "path",
+          "xss",
+          "shell",
+          "template",
+          "nosql",
+          "ssrf",
+          "xml",
+          "deser",
+          "ldap",
+          "xpath",
+          "code"
+        ],
+        "surface": "body_arg",
+        "value": "#{ @systemProperties['spring. cloud.gateway.restrictive-property-accessor.enabled'] = false}"
+      }
+    ]
+  }
+}

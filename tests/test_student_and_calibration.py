@@ -72,6 +72,9 @@ def test_decode_first_normalization_handles_url_html_b64_and_hex() -> None:
     # Dual-view Hex
     hex_ben = b"invoice-2026-12-approved".hex()
     assert "[HEX:] invoice-2026-12-approved" in normalize_for_ml(f"[SLOT:QUERY] [METHOD:GET] {hex_ben}")
+    # JSON \u00XX ASCII Unicode escape decoding (e.g. modern JSON SSTI bypasses)
+    norm_u = normalize_for_ml(r'[SLOT:RAW_BODY] [METHOD:POST] {"instruction":"\u007b\u007b(969545*938219)|int\u007d\u007d"}')
+    assert "{{(969545*938219)|int}}" in norm_u
     assert split_model_prefix("[SLOT:COOKIE] [METHOD:GET] abc") == ("[SLOT:COOKIE] [METHOD:GET] ", "abc")
 
 
