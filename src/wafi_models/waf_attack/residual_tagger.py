@@ -144,63 +144,33 @@ def run_tag_residual(
                 [str(wafi_gateway_bin), "keys", "--file", str(keys_f), "create", "--name", "bench"],
                 check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
             )
-            sem_conf = work / "semantic.conf"
-            sem_conf.write_text(
-                "SecRuleEngine On\n"
-                "SecRequestBodyAccess On\n"
-                "SecRule REQUEST_URI|ARGS|REQUEST_HEADERS:X-Probe|REQUEST_COOKIES|REQUEST_BODY "
-                '"@detectSemantic medium decode" "id:990001,phase:2,t:none,deny,status:403"\n',
-                "utf-8",
-            )
-
             sec_toml = work / "security-block.toml"
             sec_toml.write_text('[defaults]\nwaf = { mode = "block" }\n', "utf-8")
-
-            def _write_toml(with_name: bool, use_semantic_key: bool, use_sec_policy: bool) -> None:
-                name_line = 'name = "bench"\n' if with_name else ""
-                waf_body = "semantic = true\n" if use_semantic_key else f'rules = ["{sem_conf}"]\n'
-                mode_line = "" if use_sec_policy else 'mode = "block"\n'
-                sec_block = f'\n[security]\npolicy_file = "{sec_toml}"\n' if use_sec_policy else ""
-                toml_f.write_text(
-                    f'listen = "127.0.0.1:{listen_port}"\n'
-                    f'admin_listen = "127.0.0.1:{admin_port}"\n'
-                    f'admin_token_file = "{tok_f}"\n'
-                    f'keys_file = "{keys_f}"\n'
-                    f"max_body_bytes = 16777216\n\n"
-                    f"[edge]\n"
-                    f"requests_per_minute_per_ip = 1000000000\n"
-                    f"max_connections = 1000000\n"
-                    f"max_connections_per_ip = 1000000\n\n"
-                    f"[waf]\n"
-                    f"{mode_line}"
-                    f"{waf_body}"
-                    f"{sec_block}\n"
-                    f"[[sites]]\n"
-                    f"{name_line}"
-                    f'kind = "proxy"\n'
-                    f'upstreams = ["http://127.0.0.1:{backend_port}"]\n',
-                    "utf-8",
-                )
-
             toml_f = work / "wafi.toml"
-            ok_cfg = False
-            for with_name, use_sem, use_sec in (
-                (True, True, True),
-                (True, True, False),
-                (False, True, False),
-                (True, False, False),
-                (False, False, False),
-            ):
-                _write_toml(with_name=with_name, use_semantic_key=use_sem, use_sec_policy=use_sec)
-                chk = subprocess.run(
-                    [str(wafi_gateway_bin), "check", "--config", str(toml_f)],
-                    stdout=subprocess.DEVNULL, stderr=subprocess.PIPE,
-                )
-                if chk.returncode == 0:
-                    ok_cfg = True
-                    break
-            if not ok_cfg:
-                raise RuntimeError(f"wafi-gateway rejected all config schemas: {chk.stderr.decode('utf-8', 'replace')}")
+            toml_f.write_text(
+                f'listen = "127.0.0.1:{listen_port}"\n'
+                f'admin_listen = "127.0.0.1:{admin_port}"\n'
+                f'admin_token_file = "{tok_f}"\n'
+                f'keys_file = "{keys_f}"\n'
+                f"max_body_bytes = 16777216\n\n"
+                f"[edge]\n"
+                f"requests_per_minute_per_ip = 1000000000\n"
+                f"max_connections = 1000000\n"
+                f"max_connections_per_ip = 1000000\n\n"
+                f"[waf]\n"
+                f"semantic = true\n\n"
+                f"[security]\n"
+                f'policy_file = "{sec_toml}"\n\n'
+                f"[[sites]]\n"
+                f'name = "bench"\n'
+                f'kind = "proxy"\n'
+                f'upstreams = ["http://127.0.0.1:{backend_port}"]\n',
+                "utf-8",
+            )
+            subprocess.run(
+                [str(wafi_gateway_bin), "check", "--config", str(toml_f)],
+                check=True, stdout=subprocess.DEVNULL,
+            )
             gw_proc = subprocess.Popen(
                 [str(wafi_gateway_bin), "serve", "--config", str(toml_f)],
                 stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
