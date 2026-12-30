@@ -11,12 +11,13 @@ Part of WaFi's 3-repository architecture:
 
 ## Architecture & Engineering Docs (深入浅出指南)
 
-New to ML / LLMs or want the full engineering story behind WaFi's AI security cascade? Start here:
+Zero ML/LLM background required — start at [**`docs/README.md`**](docs/README.md) or read in order:
 
-1. [**01. 整体思路：为什么 WaFi 要做“三层安检门”？**](docs/01-overview-and-architecture.md) — 机场安检类比、三层漏斗架构、与 `ApiContract` 权限边界及三仓分工
-2. [**02. 技术细节：怎么把 AI 训得既准又快、还不“作弊”？**](docs/02-data-and-training-deep-dive.md) — 数据防作弊、DeBERTa 教授训练、难负样本挖掘、6 MiB 徒弟蒸馏、温度校准与纯 Rust 实测成绩单
-3. [**03. 行业启发（读 Harness JEV 评测报告）与后续产品构想**](docs/03-lessons-from-jev-and-future-ideas.md) — 7 条直接启发（先解码再打分、8 KB 大负载双测、引用攻击误报、AI Agent 意图偏离与工具护栏）
-4. [**04. 下一步行动计划（P0 → P3 落地路线图）**](docs/04-roadmap.md) — 从纯 Rust Student 内核接入网关到 `v1.3` 数据升级与 Agent 防火墙落地
+1. [**01. 整体架构：为什么 WaFi 要做“三层安检门”？**](docs/01-architecture.md) — 三层漏斗、连续分 + 13 语言、与 `ApiContract` 边界及三仓分工
+2. [**02. 数据工程：144 万条原始 HTTP 流量是如何去噪防作弊的？**](docs/02-data-engineering.md) — 8 种真实毒噪声、Issue #2 精确 `3:5` 配平（`AUC=0.5000`）与四重防泄题（`v1.0 → v2.1`）
+3. [**03. 算法与训练原理：零公式看懂 7 大核心技术**](docs/03-algorithms-and-training.md) — 双视图解码、DeBERTa、Focal + 平滑、残差互补 + 难负挖掘、蒸馏 + `4.14 MiB int8`、256B 尾锚滑窗与温度/分通道校准
+4. [**04. 三次迭代复盘（`v1 → v2 → v3`）与 10 条黄金踩坑经验**](docs/04-iterations-and-lessons.md) — 全实证对比表（全 13 门语言 `91.3%–99.7%`）、诚实权衡、`wafi-guard` 实测与 10 条避坑铁律
+5. [**05. 行业启发（Harness JEV）、统一评测框架与 P0–P3 路线图**](docs/05-industry-insights-and-roadmap.md) — JEV 7 条启发对照、安全 + 性能统一评测体系与 P0–P3 演进计划
 
 See also: [MODEL_CARD.md](MODEL_CARD.md) · [CONVENTIONS.md](CONVENTIONS.md) · [reports/README.md](reports/README.md)
 
