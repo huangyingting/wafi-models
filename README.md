@@ -1,10 +1,10 @@
 # WaFi Models
 
-Private model-training, knowledge-distillation, calibration, and SafeTensors export repository for WaFi.
+Model-training, knowledge-distillation, calibration, and SafeTensors export repository for WaFi.
 
 Part of WaFi's 3-repository architecture:
 1. **`huangyingting/wafi-datasets`** (`public`) — Reproducible dataset pipeline & fair multi-WAF benchmark suite
-2. **`huangyingting/wafi-models`** (`private`, this repo) — GPU training, Teacher→Student distillation, calibration & model cards
+2. **`huangyingting/wafi-models`** (`public`, this repo) — GPU training, Teacher→Student distillation, calibration & model cards
 3. **`huangyingting/wafi`** (`private`) — Pure-Rust zero-dependency SIMD gateway & inference runtime (`crates/wafi-guard`)
 
 ---
@@ -46,9 +46,8 @@ uv run wafi-ml eval-ood \
   --raw-root /path/to/testdata \
   --out reports/waf_attack_ood_v1.json
 
-# 6. Publish trained weights to private HuggingFace Model Hub
+# 6. Publish trained weights to HuggingFace Model Hub (private by default; add --public to publish openly)
 uv run wafi-ml publish-hf \
   --model-dir checkpoints/wafi-attack-student-v1 \
-  --repo-id huangyingting/wafi-attack-student \
-  --private
+  --repo-id huangyingting/wafi-attack-student
 ```
