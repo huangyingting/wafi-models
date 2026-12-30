@@ -13,7 +13,7 @@ Harness 用 **10 个安全场景 × 每场景 1,000 条样本** 评测了专门�
 | **1** | 500 ms 模型绝不能做热路径第一跳，必须微秒级前哨 + 轻量深检级联 | 🔜 部分 | 离线级联已验证；Student 的 Rust 内核和端到端延迟都还没有 |
 | **2** | 绝不能全场景共用 `0.5` 阈值（JEV 在 `0.5` 上 WAF 误报 9.4%、编码 35.8%、PI 61.2%） | ✅ 已落地 | 严格 `val` 温度校准 + **按 HTTP 通道独立阈值**（`httpparams` 达 `99.36% @ 0.00% FPR`）；未来 `wafi-llm` 同样分通道标定 |
 | **3** | 直接喂编码流量既漏 Base64/Hex 攻击又把良性误报打到 35.8% | ✅ 已落地 | 2 轮 URL + HTML + JSON `\u00XX` + **Base64/Hex 独立子视图取 `max`** + 对称编码良性 → `97.2%–100%` 检出 @ `0.0–0.8%` FPR（误报低 **45–90×**） |
-| **4** | 8 KiB 大负载会稀释攻击、放大良性误报（90/250 良性反超 0.5） | ⚠️ 未解决 | 旧测试的填充文字都一样，结果偏乐观。换成多样填充后，Student 在 4 KiB 文本里只检出约 35%；Teacher 长窗口会被截断 |
+| **4** | 8 KiB 大负载会稀释攻击、放大良性误报（90/250 良性反超 0.5） | ✅ 大幅改善 | `v4` 用小窗口和噪声训练：藏进 4 KiB 多样文本的攻击检出率从 34% 升到 83.5%，正常文本误报 0% |
 | **5** | 工单/文档“引用攻击”是最大误报源（JEV PI 引用 113/113、WAF 引用 23/92 全误报） | 🔜 证据不足 | `wafi_hard_benign` 加入了引用工单，但测试只有 8 条，且与训练模板相似 |
 | **6** | AI 替代不了确定性授权（JEV 对 `paid=true` 仅打 `0.03`、`emailVerified` `0.02`，且误拦 21/23 合法管理员） | ✅ 架构确认 | 语法混淆归语义引擎和 ML，业务字段只读（`readOnly`/BOPLA）与租户归属（`x-wafi-bind`/IDOR）永远由 OpenAPI **`ApiContract`** 死守 |
 | **7** | **AI Agent 安全是最值钱的新战场**：**意图偏离门禁（Intent Deviation）AUC 高达 100% / F1 99.8%**；纯自然语言间接注入比 `"ignore previous instructions"` 劫持率更高，且伪造分隔符漏报 91/91 | 🔜 **P2 重点** | 复用 `wafi-guard`（5–9 ms 纯 CPU）为 `wafi-llm` 构建 **Prompt Guard + Intent Deviation + Tool-Call 参数护栏** |
@@ -31,7 +31,7 @@ flowchart TB
     end
 
     subgraph T1["Tier 1：每周 / 数据与模型更新（云端免费 Runner）"]
-        A1["• wafi-datasets 8 引擎公平榜单 (BlazeHTTP / HttpParams / 新 CVE / holdout)<br/>• wafi-models eval-ood (级联模拟) + eval-stress (8KB / 编码 / 引用工单)<br/>• 建议新增：GoTestWAF / WAFFLED 统一 JSON 上榜"]
+        A1["• wafi-datasets 8 引擎公平榜单 (BlazeHTTP / HttpParams / 新 CVE / holdout)<br/>• wafi-models evaluate（同卷对比 + 改写与填充测试）<br/>• 建议新增：GoTestWAF / WAFFLED 统一 JSON 上榜"]
     end
 
     subgraph T2["Tier 2：发版 / 重大改动 4-Rig 全量终审（~112 分钟）"]
@@ -46,15 +46,18 @@ flowchart TB
 
 ## 三、下一步行动计划（P0 → P3 落地路线图）
 
-### P0：先修评测和数据，再训练 `Student v4`
-1. **评测**：所有版本同卷比较、相同误报率、至少 3 个种子、按请求定阈值，并把改写和填充测试固定下来。
-2. **数据**：补充正常流量和长尾攻击的来源；按模板和相似度分组切分；准备一份没有看过的新考卷。
-3. **`Student v4`**：统一小写、掺噪声、改写对抗训练，并尝试把 `wafi-semantic` 的结果作为输入。
+### ✅ 已完成：修评测、扩数据、训练 `Student v4`
+统一评测、`eval_fresh` 新考卷、来源配平的 `v3.0` 数据和 `Student v4` 都已完成，结果见 [04 篇](./04-iterations-and-lessons.md)。
 
-### P1：接入网关
-1. 在主仓实现 Student 的纯 Rust 推理内核，**实测**延迟，并与 Python 侧逐值对齐。
-2. 先用只记录、不拦截的方式上线，收集真实流量下的误报。
-3. Teacher 修好截断、证明有增量之后，再决定是否保留这一层。
+### P0：接入网关
+1. 在主仓写 Student 的 Rust 内核，与 Python 侧逐值对齐，并实测端到端延迟。
+2. 合并相邻窗口的重复计算，降低长内容的耗时（目前 16 KiB 约 2.5 ms）。
+3. 先以"只记录、不拦截"的方式上线，收集脱敏的真实流量。这是目前最缺的数据。
+
+### P1：继续补弱点
+1. 降低改写后的绕过率，重点是在攻击后追加普通单词。
+2. 修 `wafi-semantic` 的误报：新考卷上 5.07% 的正常请求被拦，其中 87% 来自 `shell.command_substitution`，Markdown 反引号里的行内代码被当成了命令替换。
+3. 只有证明 Teacher 能在 Student 之上多抓攻击，才重新训练它。
 
 ### P2：把 `wafi-models` 扩展到 AI Agent 安全（赋能 `wafi-llm`）
 1. **`src/wafi_models/prompt_guard/`**：覆盖自然语言隐蔽间接注入（工具返回值 / RAG 文档劫持）与伪造分隔符清理，在 `wafi-llm` 支持**按输入通道独立阈值**。
@@ -68,4 +71,4 @@ flowchart TB
 
 ---
 
-> **上一篇**：[04. 三次迭代复盘](./04-iterations-and-lessons.md) · **返回**：[文档中心首页](./README.md)
+> **上一篇**：[04. 迭代复盘](./04-iterations-and-lessons.md) · **返回**：[文档中心首页](./README.md)

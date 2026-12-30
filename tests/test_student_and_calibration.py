@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import numpy as np
 import torch
+from safetensors.torch import load_file
 
 from wafi_models.common.calibration import (
     calibrate_fpr_thresholds,
@@ -15,43 +16,84 @@ from wafi_models.common.calibration import (
     softmax_pos_prob,
 )
 from wafi_models.common.metrics import evaluate_predictions
-from wafi_models.common.normalize import normalize_for_ml, split_model_prefix
-from wafi_models.waf_attack.student_ngram_mlp import (
-    FNV_OFFSET,
-    FNV_PRIME,
-    NUM_LANGS,
-    WafiAttackStudent,
-    extract_hashed_ngrams,
-    split_windows_model_input,
-)
+from wafi_models.common.normalize import normalize_for_ml, split_model_prefix, strip_inline_comments
+from wafi_models.waf_attack.features import FeatureSpec, featurize, hash_ngrams, split_windows, value_windows
+from wafi_models.waf_attack.mutate import TEST_MUTATORS, TEST_WORDS, NoiseSource, evasion_rate
+from wafi_models.waf_attack.student_ngram_mlp import BagStore, WafiAttackStudent, _score_store, export_student
 
 
-def test_fnv1a_3gram_reference_vector() -> None:
-    # Exact byte-level check to lock Python <-> Rust parity for `abc`
-    h = FNV_OFFSET
-    for b in b"abc":
-        h = ((h ^ b) * FNV_PRIME) & 0xFFFFFFFF
-    expected = h & 65535
-    ng = extract_hashed_ngrams("abc", num_buckets=65536)
-    assert list(ng) == [expected]
+def test_ngram_hash_matches_a_plain_fnv1a_loop() -> None:
+    def reference(data: bytes, spec: FeatureSpec) -> list[int]:
+        out = []
+        for n in range(spec.min_ngram, spec.max_ngram + 1):
+            for i in range(len(data) - n + 1):
+                h = 2166136261
+                for byte in data[i : i + n]:
+                    h = ((h ^ byte) * 16777619) & 0xFFFFFFFF
+                out.append(h & (spec.num_buckets - 1))
+        return sorted(out) or [0]
+
+    spec = FeatureSpec(lowercase=False)
+    for text in ("", "a", "ab", "1' OR 1=1--", "用户 O'Connor <b>"):
+        assert sorted(hash_ngrams(text.encode(), spec).tolist()) == reference(text.encode(), spec)
+    folded = FeatureSpec(lowercase=True)
+    assert hash_ngrams(b"SeLeCt 1", folded).tolist() == hash_ngrams(b"select 1", folded).tolist()
 
 
-def test_extract_hashed_ngrams_handles_short_and_empty() -> None:
-    assert list(extract_hashed_ngrams("", num_buckets=1024)) == [0]
-    assert list(extract_hashed_ngrams("ab", num_buckets=1024)) == [0]
-    ng = extract_hashed_ngrams("select 1", num_buckets=1024)
-    assert len(ng) > 0
-    assert int(ng.min()) >= 0 and int(ng.max()) < 1024
+def test_windows_cover_every_byte_of_a_16_kib_value() -> None:
+    spec = FeatureSpec()
+    body = bytes(i % 251 for i in range(16384))
+    windows = split_windows(body, spec)
+    assert len(windows) <= spec.max_windows and windows[-1] == body[-spec.window_bytes :]
+    covered, stride = 0, spec.window_bytes - spec.window_overlap
+    for i, w in enumerate(windows[:-1]):
+        assert w == body[i * stride : i * stride + spec.window_bytes]
+        covered = i * stride + spec.window_bytes
+    assert covered >= len(body) - spec.window_bytes
 
 
-def test_sliding_windows_preserve_slot_prefix_and_cover_tail_payload() -> None:
-    payload = "UNION SELECT password FROM users--"
-    for prefix in ("BODY_JSON|POST|", "[SLOT:BODY_ARG] [METHOD:POST] "):
-        long_val = prefix + ("ordinary catalog item description " * 300) + payload
-        windows = split_windows_model_input(long_val, max_bytes=256, overlap_bytes=64, max_windows=16)
-        assert len(windows) == 16
-        assert all(w.startswith(prefix) for w in windows)
-        assert any(payload in w for w in windows)
+def test_a_value_scores_as_its_worst_window() -> None:
+    torch.manual_seed(0)
+    spec = FeatureSpec()
+    model = WafiAttackStudent(spec.num_buckets, 16, 8)
+    prefix = "[SLOT:BODY_ARG] [METHOD:POST] "
+    texts = [prefix + "short", prefix + "x y z " * 300, prefix + "1' or 1=1--"]
+    scores = _score_store(model, BagStore(featurize(texts, spec), torch.device("cpu")))
+    for text, score in zip(texts, scores):
+        singles = [
+            _score_store(model, BagStore([(b := hash_ngrams(w, spec), np.array([len(b)]), np.array([1]))], torch.device("cpu")))[0]
+            for w in value_windows(text, spec)
+        ]
+        assert np.isclose(score, max(singles), atol=1e-5)
+
+
+def test_comments_and_blanks_do_not_hide_a_payload() -> None:
+    assert strip_inline_comments("un/**/ion/*x*/select /*!50000from*/ t") == "un ion select from t"
+    assert strip_inline_comments("a /* open") is None and strip_inline_comments("plain") is None
+    spec = FeatureSpec()
+    prefix = "[SLOT:QUERY] [METHOD:GET] "
+    assert b"1 union select 2" in value_windows(prefix + "1/*a*/union\t\n select/**/2", spec)
+
+
+def test_words_after_a_payload_leave_one_window_untouched() -> None:
+    spec, prefix = FeatureSpec(), "[SLOT:BODY_ARG] [METHOD:POST] "
+    payload = "1' or 1=1 -- "
+    windows = value_windows(prefix + payload + "harmless words " * 40, spec)
+    assert max(len(w) for w in windows) == spec.window_bytes
+    assert sum(payload.encode() in w for w in windows) == 1
+
+
+def test_training_noise_never_uses_the_words_reserved_for_testing() -> None:
+    noise = NoiseSource([f"{w} harmless filler" for w in TEST_WORDS for _ in range(9)])
+    assert noise.words == ["filler", "harmless"]
+
+
+def test_evasion_rate_counts_only_values_detected_before_the_rewrite() -> None:
+    def score(values: list[str]) -> list[float]:
+        return [1.0 if "select" in v else 0.0 for v in values]
+
+    result = evasion_rate(["select 1", "hello"], score, 0.5, TEST_MUTATORS["case"])
+    assert result["detected_before"] == 1 and result["evaded_pct"] == 100.0
 
 
 def test_decode_first_normalization_handles_url_html_b64_and_hex() -> None:
@@ -78,21 +120,6 @@ def test_decode_first_normalization_handles_url_html_b64_and_hex() -> None:
     assert split_model_prefix("[SLOT:COOKIE] [METHOD:GET] abc") == ("[SLOT:COOKIE] [METHOD:GET] ", "abc")
 
 
-def test_student_v2_2to5grams_and_layernorm_forward() -> None:
-    model = WafiAttackStudent(num_buckets=256, embed_dim=16, hidden_dim=32, use_layer_norm=True).eval()
-    ng2 = extract_hashed_ngrams("--", num_buckets=256, min_ngram=2, max_ngram=5)
-    assert len(ng2) == 1 and int(ng2[0]) != 0
-    ngs = [
-        extract_hashed_ngrams("[SLOT:QUERY] [METHOD:GET] ' OR 1=1--", 256, min_ngram=2, max_ngram=5),
-        extract_hashed_ngrams("[SLOT:QUERY] [METHOD:GET] hello world", 256, min_ngram=2, max_ngram=5),
-    ]
-    idx = torch.from_numpy(np.concatenate(ngs))
-    off = torch.tensor([0, len(ngs[0])], dtype=torch.long)
-    bin_lg, lang_lg = model(idx, off)
-    assert bin_lg.shape == (2,) and lang_lg.shape == (2, NUM_LANGS)
-    assert torch.isfinite(bin_lg).all() and torch.isfinite(lang_lg).all()
-
-
 def test_per_surface_threshold_calibration_falls_back_on_small_surfaces() -> None:
     rng = np.random.default_rng(7)
     rows = [{"surface": "query"} for _ in range(300)] + [{"surface": "cookie"} for _ in range(20)]
@@ -104,15 +131,18 @@ def test_per_surface_threshold_calibration_falls_back_on_small_surfaces() -> Non
     assert s_thrs["cookie"]["fpr_0.1pct"] == round(g_thrs["fpr_0.1pct"], 5)
 
 
-def test_student_forward_shapes_and_f16_roundtrip() -> None:
-    model = WafiAttackStudent(num_buckets=256, embed_dim=16, hidden_dim=32).eval()
-    ngs = [extract_hashed_ngrams("QUERY|GET|' OR 1=1--", 256), extract_hashed_ngrams("QUERY|GET|hello world", 256)]
-    idx = torch.from_numpy(np.concatenate(ngs))
-    off = torch.tensor([0, len(ngs[0])], dtype=torch.long)
-    bin_lg, lang_lg = model(idx, off)
-    assert bin_lg.shape == (2,)
-    assert lang_lg.shape == (2, NUM_LANGS)
-    assert torch.isfinite(bin_lg).all() and torch.isfinite(lang_lg).all()
+def test_exported_int8_weights_score_like_the_trained_model(tmp_path) -> None:
+    torch.manual_seed(0)
+    spec, device = FeatureSpec(num_buckets=1024), torch.device("cpu")
+    model = WafiAttackStudent(1024, 16, 8)
+    store = BagStore(featurize(["[SLOT:QUERY] [METHOD:GET] 1' or 1=1--", "[SLOT:QUERY] [METHOD:GET] hello"], spec), device)
+    before = _score_store(model, store)
+    export_student(model, tmp_path)
+    state = {k: v.float() for k, v in load_file(tmp_path / "student_model_int8.safetensors").items()}
+    state["emb.weight"] *= state.pop("emb.scale").unsqueeze(1)
+    model.load_state_dict(state)
+    assert np.allclose(before, _score_store(model, store), atol=0.02)
+    assert before.shape == (2,)
 
 
 def test_temperature_scaling_and_fpr_threshold_calibration() -> None:

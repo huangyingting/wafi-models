@@ -145,6 +145,26 @@ def normalize_for_ml(model_input: str) -> str:
     return prefix + norm
 
 
+def strip_inline_comments(text: str) -> str | None:
+    """`un/**/ion` -> `un ion` and `/*!50000select*/` -> `select`; None when nothing changes.
+
+    One linear scan. An unterminated comment is kept as text.
+    """
+    if "/*" not in text:
+        return None
+    out: list[str] = []
+    pos = 0
+    while (start := text.find("/*", pos)) != -1:
+        end = text.find("*/", start + 2)
+        if end == -1:
+            break
+        out.append(text[pos:start])
+        inner = text[start + 2 : end]
+        out.append(inner[1:].lstrip("0123456789") if inner.startswith("!") else " ")
+        pos = end + 2
+    return "".join(out) + text[pos:] if pos else None
+
+
 def extract_decoded_views(model_input: str) -> list[str]:
     """Return `[normalized_main_view, *independent_decoded_subviews]`.
 
@@ -167,6 +187,8 @@ def extract_decoded_views(model_input: str) -> list[str]:
     s = _decode_json_ascii_unicode(s)
 
     views = [prefix + s]
+    if (plain := strip_inline_comments(s)) is not None:
+        views.append(prefix + plain)
     scan_slice = s[:4096]
     sub_count = 0
     for m in _B64_CAND_RE.finditer(scan_slice):

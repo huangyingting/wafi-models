@@ -1,69 +1,84 @@
-# WaFi Model Card — `wafi-attack` family
-
-> **Correction (2026-12-30).** Earlier versions of this card overstated `v3`. The three versions have since been
-> re-scored on the same requests at the same false-positive rate. See
-> [docs/04](docs/04-iterations-and-lessons.md) for every corrected claim.
+# WaFi Model Card — `wafi-attack-student-v4`
 
 ## Intended use
 
 Scores single HTTP field values as attack or benign, as a **supplement** to WaFi's deterministic `wafi-semantic`
-engine. **Do not use the Student as the only blocking control:** simple rewrites evade it (see Limitations).
+engine. **Do not use it as the only blocking control:** automated rewrites still evade it in about a third of cases.
 
-| Tier | Model | Size | CPU latency |
-| --- | --- | --- | --- |
-| 2a | `wafi-attack-student-v3` (byte 2–5-gram hashing + LayerNorm MLP) | `4.14 MiB` `int8` / `8.02 MiB` `f16` | `< 150 µs` is a design target, **not measured** (no Rust kernel yet) |
-| 2b | `wafi-attack-teacher-v3` (`DeBERTa-v3-xsmall`, 384 tokens) | `~44–88 MiB` | `5.1–9.4 ms` measured in `wafi-guard` on short inputs (18–40 tokens, 4 threads) |
+| Property | Value |
+| --- | --- |
+| Input | One field value (query, form or JSON leaf, path, header, cookie), up to 16 KiB |
+| Method | Lowercased byte 2–5-grams hashed into 65,536 buckets, sum + max pooling, small MLP; maximum over 128-byte windows |
+| Output | Attack probability and 13 attack-language scores |
+| Size | `4.16 MiB` (`int8`), `8.03 MiB` (`f16`) |
+| Speed | 4.0 µs for 40 bytes, 8.3 µs for 128 bytes, 0.61 ms for 4 KiB, 2.5 ms for 16 KiB |
+| Weights | Not published |
 
-Weights are not published.
+Speed was measured with a single-core C reference kernel (SSE2 only, warm cache, AMD EPYC 9V84, decoding excluded). The
+Rust kernel for the gateway is not written yet.
 
 ## Training data
 
-[`huangyingting/wafi-datasets`](https://huggingface.co/datasets/huangyingting/wafi-datasets) snapshot
-`20261230_v2.1`, profile `semantic_cascade_v1`, split salt `wafi-split-v2`.
-
-- Exact value overlap with the external benchmarks (`blazehttp`, `httpparams`, `csic2010`, `wafi_cve_pocs`) is zero.
-- Field-position AUC is `0.5000`; length-only AUC is `0.6064` (`train`) and `0.5503` (`locked_holdout`).
-- `locked_holdout` is **no longer blind**: its errors guided the `v2.1` cleaning. In a sample of 1,500 holdout
-  attacks, 82% have a near-duplicate in `train` (5-character shingle Jaccard ≥ 0.5).
+[`wafi-datasets`](https://github.com/huangyingting/wafi-datasets) `v3.0`: 237,088 values (88,908 attack, 148,180 benign)
+from 13 attack and 14 benign sources. The largest benign source holds 38%. Thresholds and model choices use `val` only.
 
 ## Results
 
-### Request level: same requests, threshold set at 0.5% FPR on `blazehttp` benign traffic
+Mean of three seeds. Thresholds allow the stated false-positive rate on 33,612 benign `val` **requests**.
+`eval_fresh` contains sources that never enter training: honeypot captures (Aug–Oct 2025 and Oct–Dec 2026), afrog and Vulhub
+proofs of concept, chat prompts and Kubernetes documentation.
 
-| Model | `blazehttp` TPR [95% CI] | `httpparams` TPR | 2025–2026 CVE TPR |
-| --- | ---: | ---: | ---: |
-| Student `v3` | 69.6% [66.1–72.9] | 65.5% | 70.1% |
-| Teacher `v3` | 80.9% [77.8–83.7] | 98.1% | 67.5% |
-| TF-IDF + logistic regression | 75.4% [72.0–78.3] | 60.4% | 69.4% |
-| `wafi-semantic` alone (own operating point, `blazehttp` FPR 0.23%) | 90.0% | 96.8% | 73.0% |
-
-### Gain on top of `wafi-semantic`, at 0.1% additional FPR
-
-| Suite | `wafi-semantic` | + Student `v3` | + Teacher `v3` | + TF-IDF |
+| Suite | Budget | Student `v3` | **Student `v4`** (min–max over seeds) | TF-IDF baseline |
 | --- | ---: | ---: | ---: | ---: |
-| `blazehttp` | 90.0% | 92.2% | 92.2% | 91.6% |
-| 2025–2026 CVEs | 73.0% | 78.0% | 78.6% | 78.0% |
-| `httpparams` | 96.8% | 98.4% | 98.8% | 97.7% |
+| `eval_fresh` attacks (2,678) | 0.1% | 47.4% | **81.7%** (78.1–84.4) | 51.5% |
+| `eval_fresh` attacks | 0.5% | 70.9% | **85.7%** (84.4–86.7) | 78.6% |
+| 2025–2026 CVEs (1,007) | 0.1% | 23.7% | **60.8%** (59.0–62.6) | 49.7% |
+| 2025–2026 CVEs | 0.5% | 47.3% | 63.9% (62.6–65.0) | **65.3%** |
+| `blazehttp` (658) | 0.5% | 42.6% | **71.0%** (67.9–73.0) | 58.8% |
+| `httpparams` (2,500) | 0.5% | 49.3% | **71.1%** (65.6–75.0) | 28.0% |
 
-`wafi-semantic` counts any rejection (400, 403 or 413) as detected. The public leaderboard counts only WAF blocks, so its
-CVE figure is lower (61.97%).
+| Observed false positives at the 0.5% budget | `v3` | `v4` | TF-IDF |
+| --- | ---: | ---: | ---: |
+| `eval_fresh` benign (6,000) | 0.92% | 0.06% | 0.03% |
+| `blazehttp` benign (4,342) | 0.12% | 0.38% | 0.67% |
+| `locked_holdout` hard benign (5,000) | 0.36% | **2.30%** | 0.44% |
 
-### Value level (`locked_holdout`, thresholds calibrated on `val`)
+### Together with `wafi-semantic` (0.5% budget)
 
-| Model | ROC-AUC | Recall @ 0.1% / 0.5% `val` FPR |
+| Suite | Engine alone | + `v3` | + `v4` |
+| --- | ---: | ---: | ---: |
+| `eval_fresh` attacks | 82.0% | 85.9% | **92.3%** |
+| 2025–2026 CVEs | 73.0% | 76.6% | **79.0%** |
+| `httpparams` | 96.8% | 98.0% | **98.4%** |
+
+The engine counts as detecting when it answers 400, 403 or 413.
+
+### Evasion (0.5% budget, up to 80 automated tries per payload)
+
+| Rewrite of 200 SQL injections | `v3` evaded | `v4` evaded |
 | --- | ---: | ---: |
-| Student `v3` | `0.99664` | `96.12%` / `97.62%` |
-| Teacher `v3` | `0.99867` | `97.66%` / `99.27%` |
+| Random letter case | 97.5% | **0%** |
+| Comments between keywords | 17.8% | **0%** |
+| Ordinary words appended | 100% | **31.7%** |
+| Rewrites never used in training | 9.8% | 11.6% |
+| All combined | 100% | **33.8%** |
 
-These numbers are optimistic because of the near-duplicates described above. Raw reports: [`reports/`](reports/README.md).
+Hidden inside 4 KiB of varied benign text, attacks are detected in 83.5% of cases (`v3`: 34.0%).
+
+Full report: [`reports/waf_attack_evaluation_v4.json`](reports/waf_attack_evaluation_v4.json).
 
 ## Limitations
 
-- **Evasion.** With up to 80 automated tries per payload, random letter case evades Student `v3` on 86.5% of 275 SQL
-  injections, and appending ordinary words evades it on 99.3%. The rewritten SQL was not run against a database.
-- **Long values.** Inside 4 KiB of varied benign text, Student `v3` detects about 35% of attacks. 88% of the Teacher's
-  sampled long attack windows exceed 384 tokens and are truncated.
-- **Seed variance.** Retraining Student `v3` with other seeds moves `blazehttp` TPR at 0.1% FPR between 42% and 58%.
-- **Narrow sources.** About 88% of benign requests and 60% of attack requests come from one source each.
-- **Calibration.** Thresholds are set per value, so request-level false positives are higher than the nominal rate.
-- **"New CVE" suites** contain published 2025–2026 CVE templates, not zero-days.
+- **Evasion remains possible.** The rewrites were not executed against a database, so some may no longer work as attacks.
+- **Hard benign text.** False positives on `locked_holdout` hard-benign requests are 2.3%, above the 0.5% budget.
+- **Business-logic abuse is invisible.** Only 32% of the Vulhub requests are detected; many contain no attack syntax.
+- **No production traffic.** Public data with clear licences contains almost no real multi-site traffic. Run the model in
+  log-only mode on your own traffic before blocking.
+- **Label bias.** Attack fields and two honeypots are labelled with explicit patterns, so attacks that those patterns
+  miss are under-represented in both training and evaluation.
+- **`eval_fresh` was opened twice** while finalising `v4`. Model selection used `val` only.
+
+## Earlier versions
+
+`v1`–`v3` reports remain in [`reports/`](reports/README.md). Several claims published for `v3` were wrong; the
+corrections are listed in [docs/04](docs/04-iterations-and-lessons.md).

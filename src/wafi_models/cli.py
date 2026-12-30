@@ -1,4 +1,4 @@
-"""Unified `wafi-ml` CLI entrypoint for training, distillation, evaluation & HF Hub publishing."""
+"""Unified `wafi-ml` CLI entrypoint for training, evaluation & HF Hub publishing."""
 
 from __future__ import annotations
 
@@ -12,10 +12,9 @@ import yaml
 
 from wafi_models.common.hf_publish import publish_model_hf
 from wafi_models.waf_attack.baseline_tfidf import run_tfidf_baseline
-from wafi_models.waf_attack.eval_ood import run_eval_ood
-from wafi_models.waf_attack.eval_stress import run_eval_stress
+from wafi_models.waf_attack.evaluate import run_evaluate, summarize
 from wafi_models.waf_attack.residual_tagger import run_tag_residual
-from wafi_models.waf_attack.student_ngram_mlp import run_distill_student
+from wafi_models.waf_attack.student_ngram_mlp import run_train_student
 from wafi_models.waf_attack.teacher_deberta import run_train_teacher
 
 
@@ -58,38 +57,33 @@ def _cmd_train_teacher(args: argparse.Namespace) -> int:
     return 0
 
 
-def _cmd_distill_student(args: argparse.Namespace) -> int:
+def _cmd_train_student(args: argparse.Namespace) -> int:
     root = _find_root()
     cfg = yaml.safe_load(Path(args.config).read_text("utf-8"))
-    rep = run_distill_student(cfg, repo_root=root)
-    print(json.dumps({k: rep[k] for k in ("architecture", "weights_mib", "temperature", "thresholds")}, indent=2))
+    base_dir = cfg["output_dir"]
+    for seed in args.seeds or [int(cfg["training"].get("seed", 1))]:
+        cfg["training"]["seed"] = seed
+        cfg["output_dir"] = f"{base_dir}/seed{seed}"
+        rep = run_train_student(cfg, repo_root=root)
+        print(json.dumps({k: rep[k] for k in ("version", "seed", "weights_mib", "temperature", "thresholds")}))
     return 0
 
 
-def _cmd_eval_ood(args: argparse.Namespace) -> int:
-    res = run_eval_ood(
-        student_dir=args.student_dir,
-        teacher_dir=args.teacher_dir,
+def _cmd_evaluate(args: argparse.Namespace) -> int:
+    models = {}
+    for item in args.models:
+        name, _, dirs = item.partition("=")
+        found = [Path(d) for d in dirs.split(",")]
+        models[name] = [s for d in found for s in (sorted(d.glob("seed*")) or [d])]
+    rep = run_evaluate(
+        models,
         datasets_repo=args.datasets_repo,
         raw_root=args.raw_root,
-        full=args.full,
-        windowed_student=not args.no_window,
+        engine_verdicts=args.engine_verdicts,
+        engine=args.engine,
         out_path=args.out,
     )
-    print(json.dumps(res, indent=2))
-    return 0
-
-
-def _cmd_eval_stress(args: argparse.Namespace) -> int:
-    res = run_eval_stress(
-        data_dir=args.data_dir,
-        hf_repo=args.hf_repo,
-        student_dir=args.student_dir,
-        teacher_dir=args.teacher_dir,
-        sample_n=args.sample_n,
-        out_path=args.out,
-    )
-    print(json.dumps(res, indent=2))
+    print(summarize(rep))
     return 0
 
 
@@ -116,7 +110,7 @@ def _cmd_publish_hf(args: argparse.Namespace) -> int:
 
 
 def build_parser() -> argparse.ArgumentParser:
-    p = argparse.ArgumentParser(prog="wafi-ml", description="WaFi Models training & distillation CLI.")
+    p = argparse.ArgumentParser(prog="wafi-ml", description="WaFi Models training & evaluation CLI.")
     sub = p.add_subparsers(dest="command", required=True)
 
     sub.add_parser("status", help="Show GPU, PyTorch, and registered training configs").set_defaults(func=_cmd_status)
@@ -132,28 +126,19 @@ def build_parser() -> argparse.ArgumentParser:
     sp.add_argument("--config", required=True)
     sp.set_defaults(func=_cmd_train_teacher)
 
-    sp = sub.add_parser("distill-student", help="Distill microsecond Hashed N-gram MLP Student from YAML recipe")
+    sp = sub.add_parser("train-student", help="Train the hashed n-gram Student, once per seed")
     sp.add_argument("--config", required=True)
-    sp.set_defaults(func=_cmd_distill_student)
+    sp.add_argument("--seeds", type=int, nargs="*", help="Default: the seed in the config")
+    sp.set_defaults(func=_cmd_train_student)
 
-    sp = sub.add_parser("eval-ood", help="Zero-shot HTTP request-level Track A OOD benchmark & cascade evaluation")
-    sp.add_argument("--student-dir", type=Path, default=None)
-    sp.add_argument("--teacher-dir", type=Path, default=None)
-    sp.add_argument("--datasets-repo", type=Path, default=None)
-    sp.add_argument("--raw-root", type=Path, default=None)
-    sp.add_argument("--full", action="store_true")
-    sp.add_argument("--no-window", action="store_true")
+    sp = sub.add_parser("evaluate", help="Compare models on the same requests at the same false-positive budget")
+    sp.add_argument("--models", nargs="+", required=True, metavar="NAME=DIR[,DIR]", help="A DIR with seed*/ counts as one model")
+    sp.add_argument("--datasets-repo", type=Path, required=True)
+    sp.add_argument("--raw-root", type=Path, required=True)
+    sp.add_argument("--engine-verdicts", type=Path, help="Output of `wafi-ds benchmark replay --save-verdicts`")
+    sp.add_argument("--engine", default="wafi-semantic")
     sp.add_argument("--out", type=Path, default=None)
-    sp.set_defaults(func=_cmd_eval_ood)
-
-    sp = sub.add_parser("eval-stress", help="JEV-inspired 8 KiB large-payload, encoded-symmetry & quoted-ticket stress test")
-    sp.add_argument("--data-dir", type=Path, default=None)
-    sp.add_argument("--hf-repo", default=None)
-    sp.add_argument("--student-dir", type=Path, default=None)
-    sp.add_argument("--teacher-dir", type=Path, default=None)
-    sp.add_argument("--sample-n", type=int, default=200)
-    sp.add_argument("--out", type=Path, default=None)
-    sp.set_defaults(func=_cmd_eval_stress)
+    sp.set_defaults(func=_cmd_evaluate)
 
     sp = sub.add_parser("tag-residual", help="Probe train values via local wafi-gateway (`semantic=true`) for complementary residual weighting")
     sp.add_argument("--data-dir", type=Path, required=True)

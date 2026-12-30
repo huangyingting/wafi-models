@@ -7,7 +7,7 @@ import json
 import subprocess
 import time
 from pathlib import Path
-from typing import Any, Dict, List, Optional, Tuple
+from typing import Any, Dict, List, Optional, Sequence, Tuple
 
 import numpy as np
 import torch
@@ -29,7 +29,7 @@ from wafi_models.common.calibration import (
 )
 from wafi_models.common.data import load_ml_split
 from wafi_models.common.metrics import evaluate_predictions
-from wafi_models.common.normalize import normalize_for_ml
+from wafi_models.common.normalize import extract_decoded_views, normalize_for_ml
 
 
 NUM_SEMANTIC_LANGS = 13
@@ -468,3 +468,53 @@ def run_train_teacher(cfg: Dict[str, Any], *, repo_root: Path) -> Dict[str, Any]
     }
     (out_dir / "wafi_eval_summary.json").write_text(json.dumps(summary, indent=2) + "\n", "utf-8")
     return summary
+
+
+class TeacherScorer:
+    """Scores inputs with every token covered: long values are split into overlapping token windows, never truncated."""
+
+    def __init__(self, model_dir: Path, device: torch.device, *, overlap: int = 64, batch_tokens: int = 65536) -> None:
+        cfg = json.loads((model_dir / "wafi_eval_summary.json").read_text("utf-8"))
+        self.tokenizer = AutoTokenizer.from_pretrained(model_dir, use_fast=True)
+        self.model = AutoModelForSequenceClassification.from_pretrained(model_dir, dtype=torch.float32).to(device).eval()
+        self.temperature = float(cfg["temperature"])
+        self.max_len = int(cfg.get("max_len", 256))
+        self.decode = bool(cfg.get("decode_normalize", False))
+        self.device, self.overlap, self.batch_tokens = device, overlap, batch_tokens
+
+    def _windows(self, texts: Sequence[str]) -> Tuple[List[List[int]], List[int]]:
+        views, owners = [], []
+        for i, t in enumerate(texts):
+            for v in extract_decoded_views(t) if self.decode else [t]:
+                views.append(v)
+                owners.append(i)
+        body, step = self.max_len - 2, self.max_len - 2 - self.overlap
+        windows, window_owner = [], []
+        for ids, owner in zip(self.tokenizer(views, add_special_tokens=False)["input_ids"], owners):
+            starts = [0] if len(ids) <= body else [*range(0, len(ids) - body, step), len(ids) - body]
+            for s in starts:
+                windows.append([self.tokenizer.cls_token_id, *ids[s : s + body], self.tokenizer.sep_token_id])
+                window_owner.append(owner)
+        return windows, window_owner
+
+    @torch.no_grad()
+    def __call__(self, texts: Sequence[str]) -> np.ndarray:
+        out = np.zeros(len(texts), dtype=np.float32)
+        windows, owners = self._windows(texts)
+        order = sorted(range(len(windows)), key=lambda i: len(windows[i]))
+        pos = 0
+        while pos < len(order):
+            n = 1
+            while pos + n < len(order) and (n + 1) * len(windows[order[pos + n]]) <= self.batch_tokens:
+                n += 1
+            batch = order[pos : pos + n]
+            width = len(windows[batch[-1]])
+            ids = torch.full((n, width), self.tokenizer.pad_token_id, dtype=torch.long)
+            mask = torch.zeros((n, width), dtype=torch.long)
+            for row, i in enumerate(batch):
+                ids[row, : len(windows[i])] = torch.tensor(windows[i])
+                mask[row, : len(windows[i])] = 1
+            logits = self.model(input_ids=ids.to(self.device), attention_mask=mask.to(self.device)).logits
+            np.maximum.at(out, [owners[i] for i in batch], softmax_pos_prob(logits.float().cpu().numpy(), self.temperature))
+            pos += n
+        return out

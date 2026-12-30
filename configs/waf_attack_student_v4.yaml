@@ -1,0 +1,44 @@
+# WAF attack Student v4: lowercased byte 2-5-grams, sum+max pooling, noise-hidden training values.
+# Evidence for each choice: docs/04-iterations-and-lessons.md
+model_family: waf_attack
+role: student
+version: v4
+dataset_repo: huangyingting/wafi-datasets
+dataset_snapshot_id: 20261230_v3.0
+local_data_dir: ../wafi-datasets/artifacts/03_ml/semantic_cascade_v1
+output_dir: checkpoints/wafi-attack-student-v4
+
+features:
+  num_buckets: 65536
+  min_ngram: 2
+  max_ngram: 5
+  lowercase: true
+  keep_prefix: false
+  decode: true
+  fold_space: true
+  single_pass_bytes: 128
+  window_bytes: 128
+  window_overlap: 64
+  max_windows: 300
+
+model:
+  embed_dim: 64
+  hidden_dim: 96
+  init_std: 0.01
+
+augmentation:
+  noise_prob: 0.5
+  noise_max_chars: 260
+  long_noise_prob: 0.05
+  long_noise_max_chars: 4096
+  rewrite_prob: 0.3
+
+training:
+  seed: 1
+  epochs: 12
+  batch_size: 512
+  learning_rate: 4.0e-3
+  weight_decay: 1.0e-4
+  focal_gamma: 1.0
+  ngram_dropout: 0.4
+  workers: 12
