@@ -9,6 +9,19 @@ Part of WaFi's 3-repository architecture:
 
 ---
 
+## Architecture & Engineering Docs (深入浅出指南)
+
+New to ML / LLMs or want the full engineering story behind WaFi's AI security cascade? Start here:
+
+1. [**01. 整体思路：为什么 WaFi 要做“三层安检门”？**](docs/01-overview-and-architecture.md) — 机场安检类比、三层漏斗架构、与 `ApiContract` 权限边界及三仓分工
+2. [**02. 技术细节：怎么把 AI 训得既准又快、还不“作弊”？**](docs/02-data-and-training-deep-dive.md) — 数据防作弊、DeBERTa 教授训练、难负样本挖掘、6 MiB 徒弟蒸馏、温度校准与纯 Rust 实测成绩单
+3. [**03. 行业启发（读 Harness JEV 评测报告）与后续产品构想**](docs/03-lessons-from-jev-and-future-ideas.md) — 7 条直接启发（先解码再打分、8 KB 大负载双测、引用攻击误报、AI Agent 意图偏离与工具护栏）
+4. [**04. 下一步行动计划（P0 → P3 落地路线图）**](docs/04-roadmap.md) — 从纯 Rust Student 内核接入网关到 `v1.3` 数据升级与 Agent 防火墙落地
+
+See also: [MODEL_CARD.md](MODEL_CARD.md) · [CONVENTIONS.md](CONVENTIONS.md) · [reports/README.md](reports/README.md)
+
+---
+
 ## Model Families
 
 | Family | Module | Purpose | Target Runtime |
