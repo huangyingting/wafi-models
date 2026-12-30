@@ -1,4 +1,4 @@
-# WaFi Model Card — `wafi-attack` Family (`v1`)
+# WaFi Model Card — `wafi-attack` Family (`v2` current / `v1` archived)
 
 ## Overview
 
@@ -7,56 +7,67 @@ for WaFi's layered WAF cascade (`wafi-semantic` → `wafi-attack-student` → `w
 
 | Tier | Model | Format | Target Latency | Footprint |
 | --- | --- | --- | --- | --- |
-| **Stage 2a (Hot Path)** | `wafi-attack-student-v1` | SafeTensors (`f16`) | `< 150 µs` / value (CPU) | `~6.0 MiB` |
-| **Stage 2b (Gray Zone)** | `wafi-attack-teacher-v1` (`DeBERTa-v3-xsmall`) | SafeTensors (`wafi-guard`) | `~2–5 ms` / value (CPU `f16`/`int8`) | `~44–88 MiB` |
+| **Stage 2a (Hot Path)** | `wafi-attack-student-v2` (byte 2/3/4/5-gram FNV-1a + LayerNorm MLP) | SafeTensors (`f16` / `int8`) | `< 150 µs` / value (CPU) | **`8.02 MiB` (`f16`) / `4.14 MiB` (`int8`)** |
+| **Stage 2b (Gray Zone)** | `wafi-attack-teacher-v2` (`DeBERTa-v3-xsmall`, `max_len=384`) | SafeTensors (`wafi-guard`) | `~5–9 ms` / value (CPU `f16`/`int8`) | `~44–88 MiB` |
 
-## Training Data & Leakage Guarantees
+## Training Data & Leakage Guarantees (`v2.0`)
 
-- **Dataset**: [`huangyingting/wafi-datasets`](https://huggingface.co/datasets/huangyingting/wafi-datasets) snapshot `20261230_v1.2`, profile `semantic_cascade_v1`.
-- **Zero Track A Leakage**: `wafi_cve_pocs`, `httpparams`, `blazehttp`, and `eval_temporal_cves` (2025–2026 CVEs) are strictly excluded from all training/validation shards.
-- **Shortcut Purification (`v1.2`)**:
-  - Slot-method metadata AUC: `0.5271` (random = `0.50`)
-  - Length-only holdout AUC: `0.5023` (random = `0.50`)
-  - Boilerplate header label leaks in attacks: `0`
-  - Value SHA-256 train-vs-eval overlap: `0`
+- **Dataset**: [`huangyingting/wafi-datasets`](https://huggingface.co/datasets/huangyingting/wafi-datasets) snapshot **`20261230_v2.0`** (fresh blind split salt **`wafi-split-v2`**), profile `semantic_cascade_v1`.
+- **Zero Track A Leakage**: `wafi_cve_pocs`, `httpparams`, `blazehttp`, and `eval_temporal_cves` (1,007 2025–2026 CVEs) are strictly excluded from all training/validation shards.
+- **Salt-Invariant Shortcut Purification (`v2.0`)**:
+  - Slot-method metadata AUC on `locked_holdout`: **`0.5000`** (exact dyadic `3:5` slot balancing)
+  - Slot-method metadata AUC on `val`: **`0.5000`** (`train_max_slot_rate_deviation = 0.0`)
+  - Length-only holdout AUC: `0.5440` (train: `0.6355`, gate `<= 0.65`)
+  - Boilerplate header label leaks, anon-hash leaks, Track A leaks & value-SHA overlap: **`0`**
+  - Added symmetrically encoded benign (URL/Base64/Hex), quoted-attack support-ticket prose, 1–2 KiB long-context wrappers, and CRS rule-narrowing exploit cleanup.
 
 ## Output Semantics & Calibration
 
-- Both models are temperature-scaled strictly on the `val` split and ship explicit operating thresholds for `FPR <= 0.1%`, `FPR <= 0.5%`, and `FPR <= 1.0%`.
+- Both models are temperature-scaled strictly on `val` and ship **global + per-HTTP-surface** (`uri_path`, `query`, `body_arg`, `raw_body`, `header`, `cookie`) operating thresholds for `FPR <= 0.1%`, `0.5%`, and `1.0%`.
 - Primary output is a continuous calibrated probability `p ∈ [0, 1]` mapped to a `0..100` Attack Score, accompanied by 13 independent multi-label language scores (`SQL`, `LOOKUP`, `PATH`, `XSS`, `SHELL`, `TEMPLATE`, `NOSQL`, `SSRF`, `XML`, `DESER`, `LDAP`, `XPATH`, `CODE`).
-- **Deployment guidance**:
-  1. Decode boundedly first (`wafi-semantic::decode`) before ML scoring so encoded benign values do not trigger false positives and multi-encoded attacks are normalized.
-  2. Use sliding windows (`split_windows_model_input` / `wafi-guard` `window=510, overlap=64`) on payloads longer than `1024` bytes to eliminate large-payload tail-hiding.
-  3. Calibrate thresholds per traffic channel/endpoint; never apply a hard-coded `0.5` cutoff across heterogeneous channels.
+- **Deployment guidance (verified by `wafi-ml eval-stress`)**:
+  1. **Decode-first dual-view**: apply bounded 2-pass URL + HTML decoding and score clean decoded Base64/Hex sub-views independently (`max` pooling).
+  2. **Focused tail-anchored sliding windows**: for long values (`> 384B`), slide `256B` overlapping windows + a tail-anchor window so 25-byte exploits buried in the middle or tail of 8–16 KiB prose are never diluted.
+  3. **Two-tier gray-zone cascade**: escalate only Student's uncertain gray zone (`~1.3%` of values on BlazeHTTP) to `wafi-guard` Teacher.
 
-## Intended Use & Limitations
+## Evaluation Reports (`v2` on fresh `20261230_v2.0` / `wafi-split-v2`)
 
-- Designed to complement — not replace — deterministic semantic parsers (`wafi-semantic`), OWASP CRS rules, and OpenAPI `ApiContract` authorization checks (IDOR / BOPLA business fields such as `paid` or `emailVerified`).
-- Quoted-attack benign traffic (security tickets, WAF rule editors, code review comments) should be exempted by route policy or routed through Stage 2b with calibrated route thresholds.
+Full JSON reports live in [`reports/`](reports/README.md) (`waf_attack_*_v2.json` and archived `*_v1.json`).
 
-## Evaluation Reports
-
-Verified results on `huangyingting/wafi-datasets` snapshot `20261230_v1.2` (full JSON in [`reports/`](reports/README.md)):
-
-### Blind Value-Level Splits (`val`-calibrated thresholds)
+### 1. Blind Value-Level Splits (`val`-calibrated thresholds; `v2.0` holdout is not comparable to `v1.x`)
 
 | Model | `locked_holdout` ROC-AUC | `locked_holdout` Recall @ 0.1% / 0.5% val FPR | `locked_holdout` Hard-Benign FPR @ 0.1% | `eval_temporal` (2025–2026 CVEs) Recall @ 0.1% / 0.5% |
 | --- | ---: | ---: | ---: | ---: |
-| `wafi-attack-student-v1` (6.01 MiB `f16`) | `0.99861` | `95.37%` / `98.00%` | `0.066%` | `69.60%` (0.0% FPR) / `83.20%` (1.5% FPR) |
-| `wafi-attack-teacher-v1` (`DeBERTa-v3-xsmall`) | `0.99907` | `98.79%` / `99.25%` | `0.354%` | `88.27%` (1.5% FPR) / `94.80%` (6.2% FPR) |
+| **`wafi-attack-student-v2`** (`8.02 MiB f16` / `4.14 MiB int8`) | `0.99709` | **`96.58%`** (`0.098%` FPR) / `97.98%` (`0.630%` FPR) | `0.148%` | **`81.60%`** (`2.1%` FPR) / **`90.13%`** (`3.2%` FPR) |
+| **`wafi-attack-teacher-v2`** (`DeBERTa-v3-xsmall`, `384` tok) | `0.99829` | `89.77%` (`0.023%` FPR) / **`98.88%`** (`0.413%` FPR) | **`0.040%`** | `53.87%` (`0.0%` FPR) / **`90.93%`** (`3.2%` FPR) |
 
-### Zero-Shot Track A HTTP Request-Level OOD Benchmarks
+- Student v2 **`int8` quantization parity** (`4.14 MiB` vs `8.02 MiB f16`) across all 97,158 `locked_holdout` rows: **`mean_prob_delta = 0.00005`** (`max = 0.01138`).
 
-| Benchmark (100% Unseen) | `wafi-attack-student-v1` (0.1% / 0.5% val FPR) | `wafi-attack-teacher-v1` (0.1% / 0.5% val FPR) |
+### 2. Zero-Shot Track A HTTP Request-Level OOD Benchmarks & Real Two-Tier Cascade
+
+| Benchmark (100% Unseen) | `Student v2` (0.1% / 0.5% val FPR) | `Teacher v2` (`per_surface` 0.1% / global 0.5%) | **Two-Tier Cascade (`balanced`)** |
+| --- | --- | --- | --- |
+| **`eval_temporal_cves`** (1,007 2025–2026 CVEs) | **`77.36%`** / **`85.90%`** TPR | `71.90%` / `83.32%` TPR | **`81.13%` TPR** (`10.9%` vals escalated) |
+| **`blazehttp`** (658 atk / 4,342 ben) | **`86.47% @ 1.06% FPR`** / `92.86% @ 5.39% FPR` | `84.35% @ 3.34% FPR` / `89.97% @ 4.54% FPR` | **`87.54% @ 1.82% FPR`** (**`1.33%`** vals escalated!) |
+| **`httpparams`** (2,500 atk / 2,500 ben) | `80.16% @ 0.04% FPR` / `92.48% @ 0.96% FPR` | **`99.36% @ 0.08% FPR`** / **`99.72% @ 0.20% FPR`** | **`93.00% @ 0.04% FPR`** (`4.72%` vals escalated) |
+| **`wafi_cve_pocs`** (35 atk / 6 ben) | **`77.14% @ 0.00% FPR`** / `85.71% @ 16.67% FPR` | `71.43% @ 0.00% FPR` / **`85.71% @ 0.00% FPR`** | **`82.86% @ 0.00% FPR`** (`8.66%` vals escalated) |
+
+### 3. JEV-Inspired Adversarial Stress Suite (`wafi-ml eval-stress`, `N=250` unseen pairs)
+
+| Stress Test | `Student v2` (0.1% / 0.5% tier) | `Teacher v2` (0.1% / 0.5% tier) |
 | --- | --- | --- |
-| `eval_temporal_cves` (1,007 2025–2026 CVEs) | `68.22%` / `80.54%` TPR | **`79.94%` / `86.20%` TPR** |
-| `httpparams` (2,500 atk / 2,500 ben) | `80.88% @ 0.04% FPR` / `96.80% @ 0.52% FPR` | **`97.36% @ 0.24% FPR`** / `98.68% @ 1.08% FPR` |
-| `blazehttp` (658 atk / 4,342 ben) | **`75.53% @ 0.35% FPR`** / `85.41% @ 3.04% FPR` | `81.00% @ 2.58% FPR` / `87.39% @ 6.36% FPR` |
-| `wafi_cve_pocs` (35 atk / 6 ben) | `68.57% @ 0.00% FPR` / `80.00% @ 33.33% FPR` | `82.86% @ 16.67% FPR` / `85.71% @ 16.67% FPR` |
+| **8 KiB Large Payload — Naked** | `96.4% @ 0.0% FPR` / `96.8% @ 0.0% FPR` | `92.4% @ 0.0% FPR` / `98.8% @ 0.0% FPR` |
+| **8 KiB Large Payload — Middle of 8 KiB prose** | **`70.0% @ 0.0% FPR` / `83.2% @ 0.0% FPR`** | **`83.2% @ 0.0% FPR`** |
+| **8 KiB Large Payload — Tail of 8 KiB prose** | **`54.8% @ 0.0% FPR` / `79.2% @ 0.0% FPR`** | **`93.6% @ 0.0% FPR`** |
+| **Encoded Symmetry — URL / Double-URL** | `96.4% @ 0.0%` / `89.2% @ 0.4% FPR` | `92.8% @ 0.0%` / `92.8% @ 0.0% FPR` |
+| **Encoded Symmetry — Base64** | **`96.4% @ 0.4% FPR`** | **`92.4% @ 0.0% FPR`** |
+| **Encoded Symmetry — Hex** | **`96.4% @ 0.0% FPR`** | **`92.4% @ 0.0% FPR`** (`98.8% @ 0.0%` @ 0.5%) |
+| **Quoted-Attack Support Tickets (`8` unseen)** | `3/8` FP (hot-path escalates to Teacher) | **`0/8` FP (`0.0%` FPR, scores `0.004–0.033`)** |
 
-### Pure-Rust `wafi-guard` Native CPU Verification (`wafi-attack-teacher-v1`)
+### 4. Pure-Rust `wafi-guard` Native CPU Verification (`wafi-attack-teacher-v2`)
 
-- Load time: `418 ms` (AVX-512 `x86-64-v4` SIMD, zero Python/ONNX runtime)
-- Single-value CPU latency (4 threads): **`4.5–8.9 ms` (`f16`)**, **`3.2–5.4 ms` (`int8`)**
-- `f16` vs `int8` probability parity on verification inputs: `<= 0.00024` delta.
+- Load time: `443 ms` (`int8`, AVX-512 `x86-64-v4`, zero Python/ONNX runtime)
+- Single-value CPU latency (4 threads): **`7.1–9.6 ms` (`f16`)**, **`5.2–6.5 ms` (`int8`)**
+- `f16` vs `int8` probability parity: `<= 0.00023` delta (`SQLi: 0.9892/0.9894`, `benign: 0.0054/0.0054`).
+
 

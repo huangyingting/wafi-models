@@ -1,0 +1,599 @@
+{
+  "model_family": "waf_attack",
+  "role": "teacher",
+  "base_model": "microsoft/deberta-v3-xsmall",
+  "dataset_snapshot_id": "20261230_v2.0",
+  "decode_normalize": true,
+  "max_len": 384,
+  "elapsed_sec": 3633.81,
+  "mined_super_hard_negatives": 116,
+  "temperature": 0.91352,
+  "thresholds": {
+    "fpr_0.1pct": 0.98015,
+    "fpr_0.5pct": 0.03442,
+    "fpr_1.0pct": 0.0288
+  },
+  "per_surface_thresholds": {
+    "body_arg": {
+      "fpr_0.1pct": 0.98616,
+      "fpr_0.5pct": 0.98015,
+      "fpr_1.0pct": 0.03669
+    },
+    "cookie": {
+      "fpr_0.1pct": 0.04026,
+      "fpr_0.5pct": 0.03485,
+      "fpr_1.0pct": 0.03297
+    },
+    "header": {
+      "fpr_0.1pct": 0.02028,
+      "fpr_0.5pct": 0.00971,
+      "fpr_1.0pct": 0.00665
+    },
+    "query": {
+      "fpr_0.1pct": 0.3322,
+      "fpr_0.5pct": 0.03109,
+      "fpr_1.0pct": 0.02655
+    },
+    "raw_body": {
+      "fpr_0.1pct": 0.02628,
+      "fpr_0.5pct": 0.01563,
+      "fpr_1.0pct": 0.01414
+    },
+    "uri_path": {
+      "fpr_0.1pct": 0.01932,
+      "fpr_0.5pct": 0.01348,
+      "fpr_1.0pct": 0.00944
+    }
+  },
+  "val": {
+    "split": "val",
+    "total": 62385,
+    "attacks": 21475,
+    "benign": 40910,
+    "benign_hard": 22910,
+    "roc_auc": 0.99852,
+    "pr_auc": 0.99782,
+    "at_thresholds": {
+      "fpr_0.1pct": {
+        "threshold": 0.98015,
+        "recall_pct": 87.85,
+        "fpr_pct": 0.12,
+        "hard_benign_fpr_pct": 0.214
+      },
+      "fpr_0.5pct": {
+        "threshold": 0.03442,
+        "recall_pct": 98.74,
+        "fpr_pct": 0.501,
+        "hard_benign_fpr_pct": 0.711
+      },
+      "fpr_1.0pct": {
+        "threshold": 0.0288,
+        "recall_pct": 98.85,
+        "fpr_pct": 1.002,
+        "hard_benign_fpr_pct": 1.423
+      }
+    },
+    "per_lang_recall_at_0.5pct_fpr": {
+      "code": {
+        "total": 415,
+        "recall_pct": 87.95
+      },
+      "deser": {
+        "total": 273,
+        "recall_pct": 85.35
+      },
+      "ldap": {
+        "total": 165,
+        "recall_pct": 88.48
+      },
+      "lookup": {
+        "total": 528,
+        "recall_pct": 91.1
+      },
+      "nosql": {
+        "total": 175,
+        "recall_pct": 88.57
+      },
+      "path": {
+        "total": 3286,
+        "recall_pct": 97.05
+      },
+      "shell": {
+        "total": 2427,
+        "recall_pct": 95.51
+      },
+      "sql": {
+        "total": 10799,
+        "recall_pct": 99.56
+      },
+      "ssrf": {
+        "total": 442,
+        "recall_pct": 88.91
+      },
+      "template": {
+        "total": 412,
+        "recall_pct": 87.86
+      },
+      "xml": {
+        "total": 379,
+        "recall_pct": 94.72
+      },
+      "xpath": {
+        "total": 157,
+        "recall_pct": 87.9
+      },
+      "xss": {
+        "total": 4409,
+        "recall_pct": 99.43
+      }
+    }
+  },
+  "locked_holdout": {
+    "split": "locked_holdout",
+    "total": 97158,
+    "attacks": 40777,
+    "benign": 56381,
+    "benign_hard": 32381,
+    "roc_auc": 0.99829,
+    "pr_auc": 0.99828,
+    "at_thresholds": {
+      "fpr_0.1pct": {
+        "threshold": 0.98015,
+        "recall_pct": 89.77,
+        "fpr_pct": 0.023,
+        "hard_benign_fpr_pct": 0.04
+      },
+      "fpr_0.5pct": {
+        "threshold": 0.03442,
+        "recall_pct": 98.88,
+        "fpr_pct": 0.413,
+        "hard_benign_fpr_pct": 0.608
+      },
+      "fpr_1.0pct": {
+        "threshold": 0.0288,
+        "recall_pct": 98.97,
+        "fpr_pct": 0.725,
+        "hard_benign_fpr_pct": 1.102
+      }
+    },
+    "per_lang_recall_at_0.5pct_fpr": {
+      "code": {
+        "total": 696,
+        "recall_pct": 86.78
+      },
+      "deser": {
+        "total": 541,
+        "recall_pct": 82.99
+      },
+      "ldap": {
+        "total": 331,
+        "recall_pct": 87.01
+      },
+      "lookup": {
+        "total": 672,
+        "recall_pct": 86.61
+      },
+      "nosql": {
+        "total": 373,
+        "recall_pct": 88.2
+      },
+      "path": {
+        "total": 6550,
+        "recall_pct": 98.26
+      },
+      "shell": {
+        "total": 3811,
+        "recall_pct": 95.38
+      },
+      "sql": {
+        "total": 20873,
+        "recall_pct": 99.41
+      },
+      "ssrf": {
+        "total": 562,
+        "recall_pct": 85.94
+      },
+      "template": {
+        "total": 715,
+        "recall_pct": 87.83
+      },
+      "xml": {
+        "total": 604,
+        "recall_pct": 92.72
+      },
+      "xpath": {
+        "total": 317,
+        "recall_pct": 86.44
+      },
+      "xss": {
+        "total": 9330,
+        "recall_pct": 99.1
+      }
+    },
+    "top_false_positives": [
+      {
+        "score": 0.9951,
+        "source": "openappsec_legit",
+        "surface": "body_arg",
+        "value": "<html><head></head><body onload=\"document._l();\"></body></html>"
+      },
+      {
+        "score": 0.9912,
+        "source": "crs_regression",
+        "surface": "body_arg",
+        "value": "{{ \"union+x+\" | repeat 9000 }}%21select"
+      },
+      {
+        "score": 0.9833,
+        "source": "openappsec_legit",
+        "surface": "body_arg",
+        "value": "select%20*%20from%20x%20where%20a%20%3D%20'%7B%22bp%22%3A%7B%22_a1s%22%3A%22d%3DAQABBFUzjWYCEDLPXTNwNtHFzhasMyhVB3AFEgEBAQGEjmaXZtxV0iMA_eMA"
+      },
+      {
+        "score": 0.9828,
+        "source": "openappsec_legit",
+        "surface": "body_arg",
+        "value": "select%20*%20from%20x%20where%20a%20%3D%20'%7B%22bp%22%3A%7B%22_a1s%22%3A%22d%3DAQABBFUzjWYCEDLPXTNwNtHFzhasMyhVB3AFEgEBAQGEjmaXZtxV0iMA_eMA"
+      },
+      {
+        "score": 0.9825,
+        "source": "openappsec_legit",
+        "surface": "body_arg",
+        "value": "wss://127.0.0.1:5900/"
+      },
+      {
+        "score": 0.9821,
+        "source": "openappsec_legit",
+        "surface": "body_arg",
+        "value": "select%20*%20from%20x%20where%20a%20%3D%20'%7B%22bp%22%3A%7B%22_a1s%22%3A%22d%3DAQABBFUzjWYCEDLPXTNwNtHFzhasMyhVB3AFEgEBAQGEjmaXZtxV0iMA_eMA"
+      },
+      {
+        "score": 0.9821,
+        "source": "openappsec_legit",
+        "surface": "body_arg",
+        "value": "select%20*%20from%20x%20where%20a%20%3D%20'%7B%22bp%22%3A%7B%22_a1s%22%3A%22d%3DAQABBFUzjWYCEDLPXTNwNtHFzhasMyhVB3AFEgEBAQGEjmaXZtxV0iMA_eMA"
+      },
+      {
+        "score": 0.9818,
+        "source": "openappsec_legit",
+        "surface": "body_arg",
+        "value": "select%20*%20from%20x%20where%20a%20%3D%20'%7B%22bp%22%3A%7B%22_a1s%22%3A%22d%3DAQABBFUzjWYCEDLPXTNwNtHFzhasMyhVB3AFEgEBAQGEjmaXZtxV0iMA_eMA"
+      },
+      {
+        "score": 0.9813,
+        "source": "openappsec_legit",
+        "surface": "body_arg",
+        "value": "wss://127.0.0.1:5903/"
+      },
+      {
+        "score": 0.981,
+        "source": "openappsec_legit",
+        "surface": "body_arg",
+        "value": "select%20*%20from%20x%20where%20a%20%3D%20'%7B%22bp%22%3A%7B%22_a1s%22%3A%22d%3DAQABBFUzjWYCEDLPXTNwNtHFzhasMyhVB3AFEgEBAQGEjmaXZtxV0iMA_eMA"
+      }
+    ],
+    "top_missed_attacks": [
+      {
+        "score": 0.0027,
+        "source": "wamm",
+        "langs": [
+          "sql"
+        ],
+        "surface": "body_arg",
+        "value": "5%3BURL%3D%27http%3A%2F%2F8501779237819759495.owasp.org%27"
+      },
+      {
+        "score": 0.0028,
+        "source": "modsec30d",
+        "langs": [
+          "shell"
+        ],
+        "surface": "body_arg",
+        "value": "https%3A%2F%2Fpicturesofmen.bestsexyblog.com"
+      },
+      {
+        "score": 0.0029,
+        "source": "wamm",
+        "langs": [
+          "path"
+        ],
+        "surface": "body_arg",
+        "value": "%2Fphoto%2F%3Ffbid%3D1278159210986364%26set%3Decnf.100064523511007"
+      },
+      {
+        "score": 0.0029,
+        "source": "wamm",
+        "langs": [
+          "path"
+        ],
+        "surface": "body_arg",
+        "value": "%2Fhelp%2F568137493302217"
+      },
+      {
+        "score": 0.0029,
+        "source": "wamm",
+        "langs": [
+          "path"
+        ],
+        "surface": "body_arg",
+        "value": "%2Fphoto%2F%3Ffbid%3D1063678202414038%26set%3Decnf.100064523511007"
+      },
+      {
+        "score": 0.0029,
+        "source": "wamm",
+        "langs": [
+          "path"
+        ],
+        "surface": "body_arg",
+        "value": "%2Fphoto%2F%3Ffbid%3D1109698567848482%26set%3Decnf.100064523511007"
+      },
+      {
+        "score": 0.0029,
+        "source": "hf_aiwaf",
+        "langs": [
+          "sql",
+          "lookup",
+          "path",
+          "xss",
+          "shell",
+          "template",
+          "nosql",
+          "ssrf",
+          "xml",
+          "deser",
+          "ldap",
+          "xpath",
+          "code"
+        ],
+        "surface": "query",
+        "value": "https%3A%2F%2Fsecure-investments.net%252F%252F%40attacker-domain.info%2Fpay"
+      },
+      {
+        "score": 0.0029,
+        "source": "hf_aiwaf",
+        "langs": [
+          "sql",
+          "lookup",
+          "path",
+          "xss",
+          "shell",
+          "template",
+          "nosql",
+          "ssrf",
+          "xml",
+          "deser",
+          "ldap",
+          "xpath",
+          "code"
+        ],
+        "surface": "body_arg",
+        "value": "https://ads.attacker-net.info/promo"
+      },
+      {
+        "score": 0.003,
+        "source": "wamm",
+        "langs": [
+          "ssrf"
+        ],
+        "surface": "body_arg",
+        "value": "%2Fphoto%3Ffbid%3D1081760117351100%26set%3Decnf.100064523511007"
+      },
+      {
+        "score": 0.003,
+        "source": "wamm",
+        "langs": [
+          "ssrf"
+        ],
+        "surface": "body_arg",
+        "value": "%2Fphoto%3Ffbid%3D122128574054838031%26set%3Decnf.100064523511007"
+      }
+    ]
+  },
+  "eval_temporal": {
+    "split": "eval_temporal",
+    "total": 844,
+    "attacks": 750,
+    "benign": 94,
+    "benign_hard": 39,
+    "roc_auc": 0.97787,
+    "pr_auc": 0.99731,
+    "at_thresholds": {
+      "fpr_0.1pct": {
+        "threshold": 0.98015,
+        "recall_pct": 53.87,
+        "fpr_pct": 0.0,
+        "hard_benign_fpr_pct": 0.0
+      },
+      "fpr_0.5pct": {
+        "threshold": 0.03442,
+        "recall_pct": 90.93,
+        "fpr_pct": 3.191,
+        "hard_benign_fpr_pct": 7.692
+      },
+      "fpr_1.0pct": {
+        "threshold": 0.0288,
+        "recall_pct": 91.33,
+        "fpr_pct": 3.191,
+        "hard_benign_fpr_pct": 7.692
+      }
+    },
+    "per_lang_recall_at_0.5pct_fpr": {
+      "code": {
+        "total": 228,
+        "recall_pct": 85.96
+      },
+      "deser": {
+        "total": 231,
+        "recall_pct": 82.68
+      },
+      "ldap": {
+        "total": 7,
+        "recall_pct": 85.71
+      },
+      "lookup": {
+        "total": 209,
+        "recall_pct": 85.65
+      },
+      "nosql": {
+        "total": 7,
+        "recall_pct": 100.0
+      },
+      "path": {
+        "total": 194,
+        "recall_pct": 97.42
+      },
+      "shell": {
+        "total": 236,
+        "recall_pct": 86.02
+      },
+      "sql": {
+        "total": 131,
+        "recall_pct": 94.66
+      },
+      "ssrf": {
+        "total": 60,
+        "recall_pct": 90.0
+      },
+      "template": {
+        "total": 224,
+        "recall_pct": 84.82
+      },
+      "xml": {
+        "total": 20,
+        "recall_pct": 90.0
+      },
+      "xpath": {
+        "total": 6,
+        "recall_pct": 100.0
+      },
+      "xss": {
+        "total": 112,
+        "recall_pct": 99.11
+      }
+    },
+    "top_false_positives": [
+      {
+        "score": 0.745,
+        "source": "wafi_hard_benign",
+        "surface": "body_arg",
+        "value": "Run `SELECT count(*) FROM invoices GROUP BY region` before cutover."
+      },
+      {
+        "score": 0.2619,
+        "source": "wafi_hard_benign",
+        "surface": "body_arg",
+        "value": "Welcome {{first_name}}"
+      },
+      {
+        "score": 0.0673,
+        "source": "wafi_hard_benign",
+        "surface": "body_arg",
+        "value": "if user.role == 'editor' and len(items) > 0: print('ok')"
+      }
+    ],
+    "top_missed_attacks": [
+      {
+        "score": 0.003,
+        "source": "nuclei_cves",
+        "langs": [
+          "shell",
+          "code",
+          "lookup",
+          "template",
+          "deser"
+        ],
+        "surface": "raw_body",
+        "value": "{\"deviceType\":{\"type\":81},\"owner\":{\"id\":tok_5e7b1936},\"macAddress\":\"02:00:00:00:00:01\"}\n"
+      },
+      {
+        "score": 0.0031,
+        "source": "nuclei_cves",
+        "langs": [
+          "template"
+        ],
+        "surface": "raw_body",
+        "value": "{\"id\":tok_da50e9c3,\"name\":\"a1b2c3d4\",\"description\":\"\",\"steps\":[{\"id\":tok_bef491d2,\"name\":\"\",\"instruction\":\"\\u007b\\u007b(969545*938219)|int\\u"
+      },
+      {
+        "score": 0.0033,
+        "source": "nuclei_cves",
+        "langs": [
+          "ldap"
+        ],
+        "surface": "query",
+        "value": "*%2F2026-01-01%2Fus-east-1%2Fs3%2Faws4_request"
+      },
+      {
+        "score": 0.0033,
+        "source": "nuclei_cves",
+        "langs": [
+          "sql"
+        ],
+        "surface": "body_arg",
+        "value": "%7B%22bn_label_nature%22%3A%22nuclei_zqeul2xg%22%2C%22bn_template%22%3A%22%22%2C%22bn_description%22%3A%22%22%2C%22bn_condition%22%3A%22%22%"
+      },
+      {
+        "score": 0.0033,
+        "source": "nuclei_cves",
+        "langs": [
+          "shell",
+          "code",
+          "lookup",
+          "template",
+          "deser"
+        ],
+        "surface": "body_arg",
+        "value": "%5B%7B%22field%22%3A%22form-field-file%22%2C%22file%22%3A%7B%22file%22%3A%22tok_507d4fe7%22%2C%22url%22%3A%22http%3A%2F%2Ftarget.example.com"
+      },
+      {
+        "score": 0.0034,
+        "source": "nuclei_cves",
+        "langs": [
+          "sql"
+        ],
+        "surface": "uri_path",
+        "value": "/tok_d77d5e50/information_schema/tables"
+      },
+      {
+        "score": 0.0035,
+        "source": "nuclei_cves",
+        "langs": [
+          "deser"
+        ],
+        "surface": "query",
+        "value": "http://jsonplaceholder.typicode.com/posts/1"
+      },
+      {
+        "score": 0.0035,
+        "source": "nuclei_cves",
+        "langs": [
+          "shell",
+          "code",
+          "lookup",
+          "template",
+          "deser"
+        ],
+        "surface": "body_arg",
+        "value": "craft\\behaviors\\FieldLayoutBehavior"
+      },
+      {
+        "score": 0.0036,
+        "source": "nuclei_cves",
+        "langs": [
+          "shell"
+        ],
+        "surface": "raw_body",
+        "value": "40/conferences,\n"
+      },
+      {
+        "score": 0.0036,
+        "source": "nuclei_cves",
+        "langs": [
+          "deser"
+        ],
+        "surface": "body_arg",
+        "value": "League\\Flysystem\\UrlGeneration\\ShardedPrefixPublicUrlGenerator"
+      }
+    ]
+  }
+}

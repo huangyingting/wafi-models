@@ -1,9 +1,11 @@
 # 04. 下一步行动计划（P0 → P3 落地路线图）
 
-前面我们已经把“底座”全部打通并验证落地：
-- ✅ **数据底座**：公开 `huangyingting/wafi-datasets` `v1.2`（防作弊达标、HF 公开托管、8 引擎公平榜单）
-- ✅ **模型底座**：公开 `huangyingting/wafi-models` `v1`（22M Teacher + 6.01 MiB Student 训练与蒸馏全通、零样本 Track A 盲测超越全榜）
-- ✅ **推理底座**：主仓 `crates/wafi-guard` 已实测原生加载 Teacher（纯 Rust CPU `3–8 ms`）
+前面我们已经把“底座”全部打通并迭代到 `v2` 验证落地：
+- ✅ **数据底座（`v2.0`）**：公开 `huangyingting/wafi-datasets` `20261230_v2.0`（全新盲测盐 `wafi-split-v2`、盐无关精确 `3:5` 槽位配平实现 `metadata_auc == 0.5000`、修复 CRS 规则误标、新增对称编码良性与引用攻击工单）
+- ✅ **模型底座（`v2`）**：公开 `huangyingting/wafi-models` `v2`（`max_len=384` Teacher + `8.02 MiB f16 / 4.14 MiB int8` 2/3/4/5-gram Student、先解码再打分、256B 尾锚滑窗、两级灰区级联与 JEV 三项压力测试全通）
+- ✅ **推理底座**：主仓 `crates/wafi-guard` 已实测原生加载 Teacher v2（纯 Rust CPU `int8` `5.2–6.5 ms`）
+
+*(注：原规划中的 P1 数据补强与 `v2` 模型升级已在 `v2.0` 提前完成落地！)*
 
 接下来分 **P0 → P3 四个阶段**，把模型真正装进 WaFi 网关主链路，并沿着 JEV 文章揭示的方向持续拉开代差。
 

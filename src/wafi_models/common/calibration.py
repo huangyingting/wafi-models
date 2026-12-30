@@ -69,6 +69,42 @@ def calibrate_fpr_thresholds(val_probs: np.ndarray, val_labels: np.ndarray) -> D
     }
 
 
+def calibrate_per_surface_thresholds(
+    val_rows: list[dict],
+    val_probs: np.ndarray,
+    val_labels: np.ndarray,
+    global_thresholds: Dict[str, float],
+    *,
+    min_neg_per_surface: int = 200,
+) -> Dict[str, Dict[str, float]]:
+    """Compute per-HTTP-surface calibrated thresholds strictly on `val`.
+
+    Falls back to `global_thresholds` for surfaces with fewer than `min_neg_per_surface`
+    validation negatives so small slices never overfit thresholds.
+    """
+    by_surf: Dict[str, list[int]] = {}
+    for idx, r in enumerate(val_rows):
+        surf = str(r.get("surface") or "").lower()
+        if surf:
+            by_surf.setdefault(surf, []).append(idx)
+
+    out: Dict[str, Dict[str, float]] = {}
+    for surf, idxs in sorted(by_surf.items()):
+        arr = np.array(idxs, dtype=np.int64)
+        s_y = val_labels[arr]
+        s_p = val_probs[arr]
+        neg = np.sort(s_p[s_y == 0])
+        if len(neg) < min_neg_per_surface:
+            out[surf] = {k: round(float(v), 5) for k, v in global_thresholds.items()}
+        else:
+            out[surf] = {
+                "fpr_0.1pct": round(float(np.quantile(neg, 0.999)), 5),
+                "fpr_0.5pct": round(float(np.quantile(neg, 0.995)), 5),
+                "fpr_1.0pct": round(float(np.quantile(neg, 0.990)), 5),
+            }
+    return out
+
+
 def prob_to_attack_score_100(prob: float) -> int:
     """Map calibrated probability [0, 1] -> Cloudflare-style continuous risk score [0, 100]."""
     return int(round(max(0.0, min(1.0, prob)) * 100.0))

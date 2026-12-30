@@ -13,6 +13,7 @@ import yaml
 from wafi_models.common.hf_publish import publish_model_hf
 from wafi_models.waf_attack.baseline_tfidf import run_tfidf_baseline
 from wafi_models.waf_attack.eval_ood import run_eval_ood
+from wafi_models.waf_attack.eval_stress import run_eval_stress
 from wafi_models.waf_attack.student_ngram_mlp import run_distill_student
 from wafi_models.waf_attack.teacher_deberta import run_train_teacher
 
@@ -78,6 +79,19 @@ def _cmd_eval_ood(args: argparse.Namespace) -> int:
     return 0
 
 
+def _cmd_eval_stress(args: argparse.Namespace) -> int:
+    res = run_eval_stress(
+        data_dir=args.data_dir,
+        hf_repo=args.hf_repo,
+        student_dir=args.student_dir,
+        teacher_dir=args.teacher_dir,
+        sample_n=args.sample_n,
+        out_path=args.out,
+    )
+    print(json.dumps(res, indent=2))
+    return 0
+
+
 def _cmd_publish_hf(args: argparse.Namespace) -> int:
     res = publish_model_hf(
         model_dir=args.model_dir,
@@ -110,7 +124,7 @@ def build_parser() -> argparse.ArgumentParser:
     sp.add_argument("--config", required=True)
     sp.set_defaults(func=_cmd_distill_student)
 
-    sp = sub.add_parser("eval-ood", help="Zero-shot HTTP request-level Track A OOD benchmark evaluation")
+    sp = sub.add_parser("eval-ood", help="Zero-shot HTTP request-level Track A OOD benchmark & cascade evaluation")
     sp.add_argument("--student-dir", type=Path, default=None)
     sp.add_argument("--teacher-dir", type=Path, default=None)
     sp.add_argument("--datasets-repo", type=Path, default=None)
@@ -119,6 +133,15 @@ def build_parser() -> argparse.ArgumentParser:
     sp.add_argument("--no-window", action="store_true")
     sp.add_argument("--out", type=Path, default=None)
     sp.set_defaults(func=_cmd_eval_ood)
+
+    sp = sub.add_parser("eval-stress", help="JEV-inspired 8 KiB large-payload, encoded-symmetry & quoted-ticket stress test")
+    sp.add_argument("--data-dir", type=Path, default=None)
+    sp.add_argument("--hf-repo", default=None)
+    sp.add_argument("--student-dir", type=Path, default=None)
+    sp.add_argument("--teacher-dir", type=Path, default=None)
+    sp.add_argument("--sample-n", type=int, default=200)
+    sp.add_argument("--out", type=Path, default=None)
+    sp.set_defaults(func=_cmd_eval_stress)
 
     sp = sub.add_parser("publish-hf", help="Publish trained SafeTensors checkpoint to HuggingFace Model Hub")
     sp.add_argument("--model-dir", type=Path, required=True)

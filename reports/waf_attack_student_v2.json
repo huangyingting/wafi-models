@@ -1,0 +1,637 @@
+{
+  "architecture": "wafi_hashed_ngram_mlp_v2",
+  "dataset_snapshot_id": "20261230_v2.0",
+  "distilled_from_teacher": true,
+  "decode_normalize": true,
+  "hash_fn": "fnv1a_32",
+  "ngram_range": [
+    2,
+    5
+  ],
+  "max_bytes": 1024,
+  "overlap_bytes": 256,
+  "max_windows": 16,
+  "num_buckets": 65536,
+  "embed_dim": 64,
+  "hidden_dim": 96,
+  "use_layer_norm": true,
+  "num_lang_heads": 13,
+  "weights_file": "student_model.safetensors",
+  "weights_mib": 8.02,
+  "weights_int8_file": "student_model_int8.safetensors",
+  "weights_int8_mib": 4.14,
+  "int8_parity_holdout": {
+    "max_prob_delta": 0.01138,
+    "mean_prob_delta": 5e-05
+  },
+  "temperature": 1.11366,
+  "thresholds": {
+    "fpr_0.1pct": 0.46111,
+    "fpr_0.5pct": 0.06102,
+    "fpr_1.0pct": 0.05289
+  },
+  "per_surface_thresholds": {
+    "body_arg": {
+      "fpr_0.1pct": 0.94132,
+      "fpr_0.5pct": 0.06815,
+      "fpr_1.0pct": 0.04997
+    },
+    "cookie": {
+      "fpr_0.1pct": 0.10521,
+      "fpr_0.5pct": 0.0612,
+      "fpr_1.0pct": 0.05719
+    },
+    "header": {
+      "fpr_0.1pct": 0.22172,
+      "fpr_0.5pct": 0.04161,
+      "fpr_1.0pct": 0.02482
+    },
+    "query": {
+      "fpr_0.1pct": 0.40363,
+      "fpr_0.5pct": 0.06039,
+      "fpr_1.0pct": 0.04953
+    },
+    "raw_body": {
+      "fpr_0.1pct": 0.45653,
+      "fpr_0.5pct": 0.13112,
+      "fpr_1.0pct": 0.05755
+    },
+    "uri_path": {
+      "fpr_0.1pct": 0.11048,
+      "fpr_0.5pct": 0.04398,
+      "fpr_1.0pct": 0.03077
+    }
+  },
+  "elapsed_sec": 360.36,
+  "val": {
+    "split": "val",
+    "total": 62385,
+    "attacks": 21475,
+    "benign": 40910,
+    "benign_hard": 22910,
+    "roc_auc": 0.99577,
+    "pr_auc": 0.99391,
+    "at_thresholds": {
+      "fpr_0.1pct": {
+        "threshold": 0.46111,
+        "recall_pct": 93.82,
+        "fpr_pct": 0.1,
+        "hard_benign_fpr_pct": 0.153
+      },
+      "fpr_0.5pct": {
+        "threshold": 0.06102,
+        "recall_pct": 96.23,
+        "fpr_pct": 0.501,
+        "hard_benign_fpr_pct": 0.637
+      },
+      "fpr_1.0pct": {
+        "threshold": 0.05289,
+        "recall_pct": 96.59,
+        "fpr_pct": 1.002,
+        "hard_benign_fpr_pct": 1.327
+      }
+    },
+    "per_lang_recall_at_0.5pct_fpr": {
+      "code": {
+        "total": 415,
+        "recall_pct": 80.48
+      },
+      "deser": {
+        "total": 273,
+        "recall_pct": 86.08
+      },
+      "ldap": {
+        "total": 165,
+        "recall_pct": 85.45
+      },
+      "lookup": {
+        "total": 528,
+        "recall_pct": 85.42
+      },
+      "nosql": {
+        "total": 175,
+        "recall_pct": 86.86
+      },
+      "path": {
+        "total": 3286,
+        "recall_pct": 96.77
+      },
+      "shell": {
+        "total": 2427,
+        "recall_pct": 84.18
+      },
+      "sql": {
+        "total": 10799,
+        "recall_pct": 97.4
+      },
+      "ssrf": {
+        "total": 442,
+        "recall_pct": 81.67
+      },
+      "template": {
+        "total": 412,
+        "recall_pct": 80.34
+      },
+      "xml": {
+        "total": 379,
+        "recall_pct": 93.93
+      },
+      "xpath": {
+        "total": 157,
+        "recall_pct": 85.35
+      },
+      "xss": {
+        "total": 4409,
+        "recall_pct": 99.18
+      }
+    }
+  },
+  "locked_holdout": {
+    "split": "locked_holdout",
+    "total": 97158,
+    "attacks": 40777,
+    "benign": 56381,
+    "benign_hard": 32381,
+    "roc_auc": 0.99709,
+    "pr_auc": 0.9971,
+    "at_thresholds": {
+      "fpr_0.1pct": {
+        "threshold": 0.46111,
+        "recall_pct": 96.58,
+        "fpr_pct": 0.098,
+        "hard_benign_fpr_pct": 0.148
+      },
+      "fpr_0.5pct": {
+        "threshold": 0.06102,
+        "recall_pct": 97.98,
+        "fpr_pct": 0.63,
+        "hard_benign_fpr_pct": 0.692
+      },
+      "fpr_1.0pct": {
+        "threshold": 0.05289,
+        "recall_pct": 98.1,
+        "fpr_pct": 0.89,
+        "hard_benign_fpr_pct": 0.997
+      }
+    },
+    "per_lang_recall_at_0.5pct_fpr": {
+      "code": {
+        "total": 696,
+        "recall_pct": 82.76
+      },
+      "deser": {
+        "total": 541,
+        "recall_pct": 87.62
+      },
+      "ldap": {
+        "total": 331,
+        "recall_pct": 84.59
+      },
+      "lookup": {
+        "total": 672,
+        "recall_pct": 82.44
+      },
+      "nosql": {
+        "total": 373,
+        "recall_pct": 86.33
+      },
+      "path": {
+        "total": 6550,
+        "recall_pct": 98.02
+      },
+      "shell": {
+        "total": 3811,
+        "recall_pct": 90.42
+      },
+      "sql": {
+        "total": 20873,
+        "recall_pct": 98.71
+      },
+      "ssrf": {
+        "total": 562,
+        "recall_pct": 79.54
+      },
+      "template": {
+        "total": 715,
+        "recall_pct": 83.5
+      },
+      "xml": {
+        "total": 604,
+        "recall_pct": 91.06
+      },
+      "xpath": {
+        "total": 317,
+        "recall_pct": 84.54
+      },
+      "xss": {
+        "total": 9330,
+        "recall_pct": 98.92
+      }
+    },
+    "top_false_positives": [
+      {
+        "score": 0.9782,
+        "source": "openappsec_legit",
+        "surface": "body_arg",
+        "value": "<html><head></head><body onload=\"document._l();\"></body></html>"
+      },
+      {
+        "score": 0.9751,
+        "source": "wafi_hard_benign",
+        "surface": "body_arg",
+        "value": "Run `SELECT count(*) FROM invoices GROUP BY region` before cutover."
+      },
+      {
+        "score": 0.958,
+        "source": "openappsec_legit",
+        "surface": "body_arg",
+        "value": "wss://127.0.0.1:63333/"
+      },
+      {
+        "score": 0.9561,
+        "source": "openappsec_legit",
+        "surface": "body_arg",
+        "value": "wss://127.0.0.1:5931/"
+      },
+      {
+        "score": 0.9556,
+        "source": "crs_regression",
+        "surface": "query",
+        "value": "%3Cx%2F%3Eonmouseover%3Dalert%281%29"
+      },
+      {
+        "score": 0.9511,
+        "source": "openappsec_legit",
+        "surface": "body_arg",
+        "value": "wss://127.0.0.1:5279/"
+      },
+      {
+        "score": 0.9488,
+        "source": "openappsec_legit",
+        "surface": "body_arg",
+        "value": "wss://127.0.0.1:5944/"
+      },
+      {
+        "score": 0.9468,
+        "source": "openappsec_legit",
+        "surface": "body_arg",
+        "value": "wss://127.0.0.1:5938/"
+      },
+      {
+        "score": 0.9447,
+        "source": "openappsec_legit",
+        "surface": "body_arg",
+        "value": "wss://127.0.0.1:5901/"
+      },
+      {
+        "score": 0.9443,
+        "source": "openappsec_legit",
+        "surface": "body_arg",
+        "value": "wss://127.0.0.1:5903/"
+      }
+    ],
+    "top_missed_attacks": [
+      {
+        "score": 0.0079,
+        "source": "hf_aiwaf",
+        "langs": [
+          "sql",
+          "lookup",
+          "path",
+          "xss",
+          "shell",
+          "template",
+          "nosql",
+          "ssrf",
+          "xml",
+          "deser",
+          "ldap",
+          "xpath",
+          "code"
+        ],
+        "surface": "query",
+        "value": "https%3A%2F%2Ftrustednews.media%2540phishers-cove.ai%2Fnewsfeed"
+      },
+      {
+        "score": 0.008,
+        "source": "modsec30d",
+        "langs": [
+          "shell"
+        ],
+        "surface": "body_arg",
+        "value": "https%3A%2F%2Fpicturesofmen.bestsexyblog.com"
+      },
+      {
+        "score": 0.0081,
+        "source": "wamm",
+        "langs": [
+          "path"
+        ],
+        "surface": "body_arg",
+        "value": "https://policies.google.com/"
+      },
+      {
+        "score": 0.0081,
+        "source": "wamm",
+        "langs": [
+          "path"
+        ],
+        "surface": "body_arg",
+        "value": "at b.each (https://m.media-amazon.com/images/I/61xJcNKKLXL.js?AUIClients/AmazonUIjQuery:45:299)"
+      },
+      {
+        "score": 0.0082,
+        "source": "wamm",
+        "langs": [
+          "ssrf"
+        ],
+        "surface": "header",
+        "value": "dt=1750669198441&flash=0&frm=2&u_tz=180&u_his=6&u_h=1080&u_w=1920&u_ah=1040&u_aw=vgfgswrkvobnxohushk6mj8pfgla91a2yumshfg2eq3.oastify.com&u_c"
+      },
+      {
+        "score": 0.0082,
+        "source": "wamm",
+        "langs": [
+          "ssrf"
+        ],
+        "surface": "body_arg",
+        "value": "%2Fphoto%3Ffbid%3D1128432585984181%26set%3Da.632561252237986"
+      },
+      {
+        "score": 0.0082,
+        "source": "modsec30d",
+        "langs": [
+          "sql"
+        ],
+        "surface": "body_arg",
+        "value": "https%3A%2F%2Fgaymenandwomenhavingsex.sexjanet.com"
+      },
+      {
+        "score": 0.0082,
+        "source": "hf_aiwaf",
+        "langs": [
+          "sql",
+          "lookup",
+          "path",
+          "xss",
+          "shell",
+          "template",
+          "nosql",
+          "ssrf",
+          "xml",
+          "deser",
+          "ldap",
+          "xpath",
+          "code"
+        ],
+        "surface": "query",
+        "value": "https%3A%2F%2Freliable-bank-services.org%252F%40phishing-wrapper.com%2Fsession"
+      },
+      {
+        "score": 0.0082,
+        "source": "wamm",
+        "langs": [
+          "shell"
+        ],
+        "surface": "header",
+        "value": "dt=1750669198441&flash=0&frm=2&u_tz=180&u_his=6&u_h=1080&u_w=1920&u_ah=1040&u_aw=907wp99ta2zc9me41cmup8tlacga4165uxivdic5atz.oastify.com&u_c"
+      },
+      {
+        "score": 0.0083,
+        "source": "wamm",
+        "langs": [
+          "ssrf"
+        ],
+        "surface": "header",
+        "value": "dt=1750669198441&flash=0&frm=2&u_tz=180&u_his=097ll1kpot4sqtazlmdbfo1u8lef2637rzfxak973vs.oastify.com&u_h=1080&u_w=1920&u_ah=1040&u_aw=1920&"
+      }
+    ]
+  },
+  "eval_temporal": {
+    "split": "eval_temporal",
+    "total": 844,
+    "attacks": 750,
+    "benign": 94,
+    "benign_hard": 39,
+    "roc_auc": 0.9736,
+    "pr_auc": 0.99603,
+    "at_thresholds": {
+      "fpr_0.1pct": {
+        "threshold": 0.46111,
+        "recall_pct": 81.6,
+        "fpr_pct": 2.128,
+        "hard_benign_fpr_pct": 5.128
+      },
+      "fpr_0.5pct": {
+        "threshold": 0.06102,
+        "recall_pct": 90.13,
+        "fpr_pct": 3.191,
+        "hard_benign_fpr_pct": 7.692
+      },
+      "fpr_1.0pct": {
+        "threshold": 0.05289,
+        "recall_pct": 90.67,
+        "fpr_pct": 3.191,
+        "hard_benign_fpr_pct": 7.692
+      }
+    },
+    "per_lang_recall_at_0.5pct_fpr": {
+      "code": {
+        "total": 228,
+        "recall_pct": 85.53
+      },
+      "deser": {
+        "total": 231,
+        "recall_pct": 85.28
+      },
+      "ldap": {
+        "total": 7,
+        "recall_pct": 71.43
+      },
+      "lookup": {
+        "total": 209,
+        "recall_pct": 86.6
+      },
+      "nosql": {
+        "total": 7,
+        "recall_pct": 85.71
+      },
+      "path": {
+        "total": 194,
+        "recall_pct": 89.69
+      },
+      "shell": {
+        "total": 236,
+        "recall_pct": 85.17
+      },
+      "sql": {
+        "total": 131,
+        "recall_pct": 95.42
+      },
+      "ssrf": {
+        "total": 60,
+        "recall_pct": 90.0
+      },
+      "template": {
+        "total": 224,
+        "recall_pct": 85.27
+      },
+      "xml": {
+        "total": 20,
+        "recall_pct": 95.0
+      },
+      "xpath": {
+        "total": 6,
+        "recall_pct": 83.33
+      },
+      "xss": {
+        "total": 112,
+        "recall_pct": 97.32
+      }
+    },
+    "top_false_positives": [
+      {
+        "score": 0.9751,
+        "source": "wafi_hard_benign",
+        "surface": "body_arg",
+        "value": "Run `SELECT count(*) FROM invoices GROUP BY region` before cutover."
+      },
+      {
+        "score": 0.9349,
+        "source": "wafi_hard_benign",
+        "surface": "body_arg",
+        "value": "if user.role == 'editor' and len(items) > 0: print('ok')"
+      },
+      {
+        "score": 0.1256,
+        "source": "wafi_hard_benign",
+        "surface": "body_arg",
+        "value": "<p>Release <strong>v2.4</strong> improves <code>cache</code> hit rate.</p>"
+      }
+    ],
+    "top_missed_attacks": [
+      {
+        "score": 0.0081,
+        "source": "nuclei_cves",
+        "langs": [
+          "shell",
+          "code",
+          "lookup",
+          "template",
+          "deser"
+        ],
+        "surface": "body_arg",
+        "value": "%3Ctimeline%3E%0ADateFormat%3Dyyyy%0AImageSize%3Dwidth%3A200+height%3A100%0APeriod%3Dfrom%3A2000+till%3A2010%0APlotArea%3Dwidth%3A150+height"
+      },
+      {
+        "score": 0.0097,
+        "source": "nuclei_cves",
+        "langs": [
+          "sql"
+        ],
+        "surface": "uri_path",
+        "value": "/tok_d77d5e50/information_schema/tables"
+      },
+      {
+        "score": 0.0097,
+        "source": "nuclei_cves",
+        "langs": [
+          "shell",
+          "code",
+          "lookup",
+          "template",
+          "deser"
+        ],
+        "surface": "query",
+        "value": "extensions|general"
+      },
+      {
+        "score": 0.01,
+        "source": "nuclei_cves",
+        "langs": [
+          "shell",
+          "code",
+          "lookup",
+          "template",
+          "deser"
+        ],
+        "surface": "query",
+        "value": "%7B%22type%22:%22web%22,%22password%22:%22%20%22,%22attributeCollection%22:%7B%22action%22:%22getserverextensions%22,%22returnVariable%22:%2"
+      },
+      {
+        "score": 0.0102,
+        "source": "nuclei_cves",
+        "langs": [
+          "template"
+        ],
+        "surface": "uri_path",
+        "value": "/searchcfsPreFill=1&first_name=%7B%7B43887*40429%7D%7D"
+      },
+      {
+        "score": 0.0102,
+        "source": "nuclei_cves",
+        "langs": [
+          "template"
+        ],
+        "surface": "raw_body",
+        "value": "{\"id\":tok_da50e9c3,\"name\":\"a1b2c3d4\",\"description\":\"\",\"steps\":[{\"id\":tok_bef491d2,\"name\":\"\",\"instruction\":\"\\u007b\\u007b(969545*938219)|int\\u"
+      },
+      {
+        "score": 0.0103,
+        "source": "nuclei_cves",
+        "langs": [
+          "sql",
+          "lookup",
+          "path",
+          "xss",
+          "shell",
+          "template",
+          "nosql",
+          "ssrf",
+          "xml",
+          "deser",
+          "ldap",
+          "xpath",
+          "code"
+        ],
+        "surface": "body_arg",
+        "value": "#{ @systemProperties['spring. cloud.gateway.restrictive-property-accessor.enabled'] = false}"
+      },
+      {
+        "score": 0.0105,
+        "source": "nuclei_cves",
+        "langs": [
+          "shell",
+          "code",
+          "lookup",
+          "template",
+          "deser"
+        ],
+        "surface": "body_arg",
+        "value": "craft\\behaviors\\FieldLayoutBehavior"
+      },
+      {
+        "score": 0.0106,
+        "source": "nuclei_cves",
+        "langs": [
+          "shell",
+          "code",
+          "lookup",
+          "template",
+          "deser"
+        ],
+        "surface": "uri_path",
+        "value": "/iam/governance/applicationmanagement/api/v1/applications/groovyscriptstatus;.wadl"
+      },
+      {
+        "score": 0.0109,
+        "source": "nuclei_cves",
+        "langs": [
+          "deser"
+        ],
+        "surface": "body_arg",
+        "value": "{\"name\":\"gvc859\",\"third_party_scorer_data\":{\"module\":\"mlflow.genai.scorers.trulens.tok_a32ed8a2.artifacts.sc_gvc859\",\"class\":\"Trigger\",\"metr"
+      }
+    ]
+  }
+}

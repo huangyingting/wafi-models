@@ -23,29 +23,40 @@ from transformers import (
 
 from wafi_models.common.calibration import (
     calibrate_fpr_thresholds,
+    calibrate_per_surface_thresholds,
     fit_temperature_2class,
     softmax_pos_prob,
 )
 from wafi_models.common.data import load_ml_split
 from wafi_models.common.metrics import evaluate_predictions
+from wafi_models.common.normalize import normalize_for_ml
 
 
 NUM_SEMANTIC_LANGS = 13
 
 
 class _ValueDataset(Dataset):
-    def __init__(self, rows: List[Dict[str, Any]], tokenizer: Any, max_len: int = 256) -> None:
+    def __init__(
+        self,
+        rows: List[Dict[str, Any]],
+        tokenizer: Any,
+        max_len: int = 256,
+        *,
+        decode_normalize: bool = False,
+    ) -> None:
         self.rows = rows
         self.tokenizer = tokenizer
         self.max_len = max_len
+        self.decode_normalize = decode_normalize
 
     def __len__(self) -> int:
         return len(self.rows)
 
     def __getitem__(self, idx: int) -> Dict[str, Any]:
         r = self.rows[idx]
+        text = normalize_for_ml(r["model_input"]) if self.decode_normalize else r["model_input"]
         enc = self.tokenizer(
-            r["model_input"],
+            text,
             truncation=True,
             max_length=self.max_len,
             return_attention_mask=True,
@@ -105,11 +116,12 @@ def predict_teacher_logits(
     device: torch.device,
     max_len: int,
     batch_size: int,
+    decode_normalize: bool = False,
 ) -> Tuple[np.ndarray, np.ndarray]:
     model.eval()
     pad_id = tokenizer.pad_token_id or 0
     dl = DataLoader(
-        _ValueDataset(rows, tokenizer, max_len=max_len),
+        _ValueDataset(rows, tokenizer, max_len=max_len, decode_normalize=decode_normalize),
         batch_size=batch_size,
         shuffle=False,
         num_workers=4,
@@ -145,6 +157,9 @@ def _iter_benign_values_zst(zst_path: Path, max_requests: int, max_vals: int, se
             method = str(rec.get("method") or "GET").upper()
             uri = str(rec.get("uri") or "/")
             cands: List[Tuple[str, str]] = []
+            path_part = uri.split("?", 1)[0]
+            if path_part and path_part != "/":
+                cands.append(("uri_path", path_part))
             if "?" in uri:
                 for p in uri.split("?", 1)[1].split("&")[:32]:
                     v = p.split("=", 1)[1] if "=" in p else p
@@ -152,11 +167,18 @@ def _iter_benign_values_zst(zst_path: Path, max_requests: int, max_vals: int, se
             body = str(rec.get("body") or "")
             if body:
                 cands.append(("raw_body", body[:1536]))
+                if "=" in body and not body.lstrip().startswith(("{", "[", "<")):
+                    for p in body.split("&")[:32]:
+                        v = p.split("=", 1)[1] if "=" in p else p
+                        cands.append(("body_arg", v))
             for k, v in rec.get("headers") or ():
-                if k.lower() == "cookie":
+                kl = k.lower()
+                if kl == "cookie":
                     for cp in v.split(";")[:16]:
                         cv = cp.split("=", 1)[1].strip() if "=" in cp else cp.strip()
                         cands.append(("cookie", cv))
+                elif kl in ("user-agent", "referer", "origin", "x-forwarded-for", "x-forwarded-host"):
+                    cands.append(("header", v[:1024]))
             for surf, val in cands:
                 if len(val) < 4 or len(val) > 2048:
                     continue
@@ -204,12 +226,18 @@ def run_train_teacher(cfg: Dict[str, Any], *, repo_root: Path) -> Dict[str, Any]
     temp_rows = load_ml_split(data_dir=data_dir, hf_repo=hf_repo, split="eval_temporal")
 
     base_model = str(cfg["base_model"])
+    decode_norm = bool(cfg.get("decode_normalize", False))
     max_len = int(cfg.get("max_len", 256))
     batch_size = int(cfg.get("batch_size", 128))
     epochs = int(cfg.get("epochs", 3))
     lr = float(cfg.get("learning_rate", 3e-5))
     focal_gamma = float(cfg.get("focal_gamma", 1.5))
     aux_w = float(cfg.get("aux_lang_weight", 0.30))
+    print(
+        f"[teacher] model={base_model} max_len={max_len} batch={batch_size} "
+        f"epochs={epochs} decode_norm={decode_norm} train={len(train_rows):,}",
+        flush=True,
+    )
 
     tokenizer = AutoTokenizer.from_pretrained(base_model, use_fast=True)
     mcfg = AutoConfig.from_pretrained(
@@ -227,7 +255,7 @@ def run_train_teacher(cfg: Dict[str, Any], *, repo_root: Path) -> Dict[str, Any]
 
     def _train_loop(rows_in: List[Dict[str, Any]], n_epochs: int, loop_lr: float, tag: str) -> None:
         dl = DataLoader(
-            _ValueDataset(rows_in, tokenizer, max_len=max_len),
+            _ValueDataset(rows_in, tokenizer, max_len=max_len, decode_normalize=decode_norm),
             batch_size=batch_size,
             shuffle=True,
             num_workers=4,
@@ -272,9 +300,17 @@ def run_train_teacher(cfg: Dict[str, Any], *, repo_root: Path) -> Dict[str, Any]
         bz = (repo_root / mine_cfg["benign_zst"]).resolve()
         if bz.is_file():
             seen = {r.get("value_sha256", "") for r in train_rows}
-            cands = _iter_benign_values_zst(bz, int(mine_cfg.get("max_requests", 120000)), 80000, seen)
+            cands = _iter_benign_values_zst(
+                bz,
+                int(mine_cfg.get("max_requests", 120000)),
+                int(mine_cfg.get("max_candidates", 80000)),
+                seen,
+            )
             if cands:
-                clg, _ = predict_teacher_logits(model, cands, tokenizer, device=device, max_len=max_len, batch_size=batch_size * 2)
+                clg, _ = predict_teacher_logits(
+                    model, cands, tokenizer, device=device, max_len=max_len,
+                    batch_size=batch_size * 2, decode_normalize=decode_norm,
+                )
                 cpr = softmax_pos_prob(clg, 1.0)
                 mined = [r for r, p in zip(cands, cpr) if p >= float(mine_cfg.get("score_threshold", 0.25))]
                 mined_count = len(mined)
@@ -286,19 +322,26 @@ def run_train_teacher(cfg: Dict[str, Any], *, repo_root: Path) -> Dict[str, Any]
                     _train_loop(r2, int(mine_cfg.get("epochs", 1)), lr * float(mine_cfg.get("lr_scale", 0.3)), "mine-r2")
                     train_rows = train_rows + mined
 
-    # Val-only calibration
-    val_lg, _ = predict_teacher_logits(model, val_rows, tokenizer, device=device, max_len=max_len, batch_size=batch_size * 2)
+    # Val-only calibration (global + per-surface channel thresholds!)
+    val_lg, _ = predict_teacher_logits(
+        model, val_rows, tokenizer, device=device, max_len=max_len,
+        batch_size=batch_size * 2, decode_normalize=decode_norm,
+    )
     val_y = np.array([int(r["label"]) for r in val_rows], dtype=np.int32)
     cal_t = fit_temperature_2class(val_lg, val_y)
     val_p = softmax_pos_prob(val_lg, cal_t)
     thrs = calibrate_fpr_thresholds(val_p, val_y)
+    surf_thrs = calibrate_per_surface_thresholds(val_rows, val_p, val_y, thrs)
 
     # Export soft logits for Student distillation
     exp_cfg = cfg.get("export") or {}
     if exp_cfg.get("teacher_logits_path"):
         lp = (repo_root / exp_cfg["teacher_logits_path"]).resolve()
         lp.parent.mkdir(parents=True, exist_ok=True)
-        t_bin, t_lang = predict_teacher_logits(model, train_rows, tokenizer, device=device, max_len=max_len, batch_size=batch_size * 2)
+        t_bin, t_lang = predict_teacher_logits(
+            model, train_rows, tokenizer, device=device, max_len=max_len,
+            batch_size=batch_size * 2, decode_normalize=decode_norm,
+        )
         np.savez_compressed(
             lp,
             train_bin_logits=t_bin,
@@ -311,8 +354,14 @@ def run_train_teacher(cfg: Dict[str, Any], *, repo_root: Path) -> Dict[str, Any]
                 "\n".join(json.dumps(r, ensure_ascii=False) for r in train_rows[-mined_count:]) + "\n", "utf-8"
             )
 
-    hold_lg, _ = predict_teacher_logits(model, hold_rows, tokenizer, device=device, max_len=max_len, batch_size=batch_size * 2)
-    temp_lg, _ = predict_teacher_logits(model, temp_rows, tokenizer, device=device, max_len=max_len, batch_size=batch_size * 2)
+    hold_lg, _ = predict_teacher_logits(
+        model, hold_rows, tokenizer, device=device, max_len=max_len,
+        batch_size=batch_size * 2, decode_normalize=decode_norm,
+    )
+    temp_lg, _ = predict_teacher_logits(
+        model, temp_rows, tokenizer, device=device, max_len=max_len,
+        batch_size=batch_size * 2, decode_normalize=decode_norm,
+    )
 
     out_dir = (repo_root / cfg["output_dir"]).resolve()
     out_dir.mkdir(parents=True, exist_ok=True)
@@ -324,10 +373,13 @@ def run_train_teacher(cfg: Dict[str, Any], *, repo_root: Path) -> Dict[str, Any]
         "role": "teacher",
         "base_model": base_model,
         "dataset_snapshot_id": cfg.get("dataset_snapshot_id", "unknown"),
+        "decode_normalize": decode_norm,
+        "max_len": max_len,
         "elapsed_sec": round(time.monotonic() - t0, 2),
         "mined_super_hard_negatives": mined_count,
         "temperature": round(cal_t, 5),
         "thresholds": {k: round(v, 5) for k, v in thrs.items()},
+        "per_surface_thresholds": surf_thrs,
         "val": evaluate_predictions("val", val_rows, val_p, thrs, include_error_samples=False),
         "locked_holdout": evaluate_predictions("locked_holdout", hold_rows, softmax_pos_prob(hold_lg, cal_t), thrs),
         "eval_temporal": evaluate_predictions("eval_temporal", temp_rows, softmax_pos_prob(temp_lg, cal_t), thrs),

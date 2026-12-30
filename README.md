@@ -46,21 +46,28 @@ uv run wafi-ml baseline \
   --out reports/waf_attack_tfidf_v1.json
 
 # 3. Train DeBERTa-v3 Teacher + Super-Hard Negative Mining + export soft logits (GPU)
-uv run wafi-ml train-teacher --config configs/waf_attack_teacher_v1.yaml
+uv run wafi-ml train-teacher --config configs/waf_attack_teacher_v2.yaml
 
-# 4. Distill into <150 us pure-Rust Student (~6 MiB f16 safetensors)
-uv run wafi-ml distill-student --config configs/waf_attack_student_v1.yaml
+# 4. Distill into <150 us pure-Rust Student (~8 MiB f16 / ~4.1 MiB int8 safetensors)
+uv run wafi-ml distill-student --config configs/waf_attack_student_v2.yaml
 
-# 5. Zero-shot Track A OOD evaluation (BlazeHTTP, HttpParams, wafi_cve_pocs, 2025-2026 CVEs)
+# 5. Zero-shot Track A OOD + Two-Tier Cascade evaluation
 uv run wafi-ml eval-ood \
-  --student-dir checkpoints/wafi-attack-student-v1 \
-  --teacher-dir checkpoints/wafi-attack-teacher-v1 \
+  --student-dir checkpoints/wafi-attack-student-v2 \
+  --teacher-dir checkpoints/wafi-attack-teacher-v2 \
   --datasets-repo ../wafi-datasets \
   --raw-root /path/to/testdata \
-  --out reports/waf_attack_ood_v1.json
+  --out reports/waf_attack_ood_v2.json
 
-# 6. Publish trained weights to HuggingFace Model Hub (private by default; add --public to publish openly)
+# 6. JEV-inspired Stress Suite (8 KiB large-payload, URL/B64/Hex symmetry & quoted tickets)
+uv run wafi-ml eval-stress \
+  --data-dir ../wafi-datasets/artifacts/03_ml/semantic_cascade_v1 \
+  --student-dir checkpoints/wafi-attack-student-v2 \
+  --teacher-dir checkpoints/wafi-attack-teacher-v2 \
+  --out reports/waf_attack_stress_v2.json
+
+# 7. Publish trained weights to HuggingFace Model Hub (private by default; add --public to publish openly)
 uv run wafi-ml publish-hf \
-  --model-dir checkpoints/wafi-attack-student-v1 \
+  --model-dir checkpoints/wafi-attack-student-v2 \
   --repo-id huangyingting/wafi-attack-student
 ```

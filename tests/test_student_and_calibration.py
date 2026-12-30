@@ -7,6 +7,7 @@ import torch
 
 from wafi_models.common.calibration import (
     calibrate_fpr_thresholds,
+    calibrate_per_surface_thresholds,
     fit_temperature_2class,
     fit_temperature_binary,
     prob_to_attack_score_100,
@@ -14,6 +15,7 @@ from wafi_models.common.calibration import (
     softmax_pos_prob,
 )
 from wafi_models.common.metrics import evaluate_predictions
+from wafi_models.common.normalize import normalize_for_ml, split_model_prefix
 from wafi_models.waf_attack.student_ngram_mlp import (
     FNV_OFFSET,
     FNV_PRIME,
@@ -44,11 +46,59 @@ def test_extract_hashed_ngrams_handles_short_and_empty() -> None:
 
 def test_sliding_windows_preserve_slot_prefix_and_cover_tail_payload() -> None:
     payload = "UNION SELECT password FROM users--"
-    long_val = "BODY_JSON|POST|" + ("ordinary catalog item description " * 220) + payload
-    windows = split_windows_model_input(long_val, max_bytes=1024, overlap_bytes=256, max_windows=16)
-    assert len(windows) >= 2
-    assert all(w.startswith("BODY_JSON|POST|") for w in windows)
-    assert any(payload in w for w in windows)
+    for prefix in ("BODY_JSON|POST|", "[SLOT:BODY_ARG] [METHOD:POST] "):
+        long_val = prefix + ("ordinary catalog item description " * 300) + payload
+        windows = split_windows_model_input(long_val, max_bytes=256, overlap_bytes=64, max_windows=16)
+        assert len(windows) == 16
+        assert all(w.startswith(prefix) for w in windows)
+        assert any(payload in w for w in windows)
+
+
+def test_decode_first_normalization_handles_url_html_b64_and_hex() -> None:
+    import base64
+
+    # Single & double URL encoding + query `+`
+    assert "select * from users" in normalize_for_ml("[SLOT:QUERY] [METHOD:GET] select%20*%20from+users")
+    assert "../../etc/passwd" in normalize_for_ml("[SLOT:URI_PATH] [METHOD:GET] %252e%252e%252f%252e%252e%252fetc/passwd")
+    # HTML entity decoding
+    assert "<script>alert(1)</script>" in normalize_for_ml("[SLOT:BODY_ARG] [METHOD:POST] &lt;script&gt;alert(1)&lt;/script&gt;")
+    # Dual-view Base64 (both attack and benign become transparent!)
+    b64_atk = base64.b64encode(b"1' UNION SELECT password FROM users--").decode("ascii")
+    norm_atk = normalize_for_ml(f"[SLOT:QUERY] [METHOD:GET] {b64_atk}")
+    assert "[B64:] 1' UNION SELECT password FROM users--" in norm_atk
+    b64_ben = base64.b64encode(b"Quarterly APAC revenue report approved").decode("ascii")
+    norm_ben = normalize_for_ml(f"[SLOT:QUERY] [METHOD:GET] {b64_ben}")
+    assert "[B64:] Quarterly APAC revenue report approved" in norm_ben
+    # Dual-view Hex
+    hex_ben = b"invoice-2026-12-approved".hex()
+    assert "[HEX:] invoice-2026-12-approved" in normalize_for_ml(f"[SLOT:QUERY] [METHOD:GET] {hex_ben}")
+    assert split_model_prefix("[SLOT:COOKIE] [METHOD:GET] abc") == ("[SLOT:COOKIE] [METHOD:GET] ", "abc")
+
+
+def test_student_v2_2to5grams_and_layernorm_forward() -> None:
+    model = WafiAttackStudent(num_buckets=256, embed_dim=16, hidden_dim=32, use_layer_norm=True).eval()
+    ng2 = extract_hashed_ngrams("--", num_buckets=256, min_ngram=2, max_ngram=5)
+    assert len(ng2) == 1 and int(ng2[0]) != 0
+    ngs = [
+        extract_hashed_ngrams("[SLOT:QUERY] [METHOD:GET] ' OR 1=1--", 256, min_ngram=2, max_ngram=5),
+        extract_hashed_ngrams("[SLOT:QUERY] [METHOD:GET] hello world", 256, min_ngram=2, max_ngram=5),
+    ]
+    idx = torch.from_numpy(np.concatenate(ngs))
+    off = torch.tensor([0, len(ngs[0])], dtype=torch.long)
+    bin_lg, lang_lg = model(idx, off)
+    assert bin_lg.shape == (2,) and lang_lg.shape == (2, NUM_LANGS)
+    assert torch.isfinite(bin_lg).all() and torch.isfinite(lang_lg).all()
+
+
+def test_per_surface_threshold_calibration_falls_back_on_small_surfaces() -> None:
+    rng = np.random.default_rng(7)
+    rows = [{"surface": "query"} for _ in range(300)] + [{"surface": "cookie"} for _ in range(20)]
+    y = np.zeros(len(rows), dtype=np.int32)
+    probs = rng.uniform(0.0, 0.2, size=len(rows))
+    g_thrs = calibrate_fpr_thresholds(probs, y)
+    s_thrs = calibrate_per_surface_thresholds(rows, probs, y, g_thrs, min_neg_per_surface=200)
+    assert "query" in s_thrs and "cookie" in s_thrs
+    assert s_thrs["cookie"]["fpr_0.1pct"] == round(g_thrs["fpr_0.1pct"], 5)
 
 
 def test_student_forward_shapes_and_f16_roundtrip() -> None:
