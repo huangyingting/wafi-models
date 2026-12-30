@@ -11,37 +11,29 @@
 
 ---
 
-## P0（近期核心，1–2 周）：把 6 MiB Student 真正接进 WaFi 网关并冲榜
+## P0（当前最高优先，1–2 周）：把 4.1 MiB `Student v2` 接进 WaFi 网关并冲榜
 
 **目标**：让线上流量真正跑起“三层安检门”，用公平 8 引擎榜单数据说话。
 
-1. **在主网关仓 `wafi` 实现纯 Rust `wafi-attack-student` 微秒级推理内核**
-   - 严格复现 `FNV-1a 32-bit` 字节 3/4/5-gram 哈希（与 Python `test_fnv1a_3gram_reference_vector` 逐字节对齐）；
-   - 加载 `student_model.safetensors`（6.01 MiB `f16` 权重，沿用 `wafi-guard` 的 `safetensors` 零依赖解析器 + SIMD 向量累加）；
-   - 集成**先有界解码（`wafi-semantic::decode`）→ 再重叠滑窗打分（`1024B` 窗 / `256B` 重叠 / 上限 16 窗）**，避免大负载盲区；
-   - 验收硬门槛：单字段 CPU 延迟 **`< 150 µs`**，便携路径（`WAFI_SIMD=portable`）与 SIMD 路径输出一致，且通过模糊测试（fuzz）。
-2. **接入 `wafi-inspect` / `wafi-modsec` 级联算子**
-   - 暴露连续风险分（`0..100`）与 13 门语言子分，支持规则里配置两级联动：
-     - 高置信区直接拦截；
-     - 灰区（例如 `15..80` 分）按预算异步/同步升级送入 `wafi-guard`（`wafi-attack-teacher-v1`）终审。
-3. **跑一轮 8 引擎公平榜单回归（`wafi-datasets`）**
-   - 新增级联对比条目：`wafi-semantic + student` 与 `wafi-crs + semantic + student(+guard)`；
-   - 预期目标：在 `blazehttp` 上冲击 **`> 94% TPR @ < 2% FPR`**，在 `eval_temporal_cves`（2025–2026 零日 CVE）上冲击 **`> 85% TPR`**，同时端到端网关吞吐保持行业领先。
+1. **在主网关仓 `wafi` 实现纯 Rust `wafi-attack-student v2` 微秒级推理内核**
+   - 严格复现 `FNV-1a 32-bit` 单趟字节 **2/3/4/5-gram** 哈希 + `L2 Norm` + `LayerNorm` + `64 → 96 → 14` MLP；
+   - 支持直接加载 **`student_model_int8.safetensors`（仅 `4.14 MiB`，平均误差 `5e-5`）** 或 `student_model.safetensors`（`8.02 MiB f16`），复用 `wafi-guard` 零依赖解析器 + SIMD 向量累加；
+   - 集成**先有界解码 + Base64/Hex 独立子视图取 `max`（对齐 `common/normalize.py` 与 `wafi-semantic::decode`）→ 长字段 `256B` 聚焦重叠滑窗 + 尾部锚定窗**；
+   - 验收硬门槛：短字段单值 CPU 延迟 **`< 150 µs`**，便携路径（`WAFI_SIMD=portable`）与 SIMD 路径输出一致，且通过模糊测试（fuzz）。
+2. **接入 `wafi-inspect` / `wafi-modsec` 级联算子与按通道阈值**
+   - 暴露连续风险分（`0..100`）、13 门语言子分与 `per_surface_thresholds`；
+   - 支持两级联动：高置信区直接拦截，仅将 **~1.3% 灰区字段** 按预算升级送入 `wafi-guard`（`wafi-attack-teacher-v2`）终审。
+3. **跑一轮 `v2.0` 8 引擎公平榜单回归（`wafi-datasets`）**
+   - 新增级联对比条目：`wafi-semantic + student-v2` 与 `wafi-crs + semantic + student-v2(+guard)`；
+   - 预期目标：在 `blazehttp` 上冲击 **`> 95% TPR @ < 2% FPR`**，在 `eval_temporal_cves`（2025–2026 零日 CVE）上冲击 **`> 88% TPR`**。
 
 ---
 
-## P1（2–3 周）：数据 `v1.3` + 模型 `v2`（把 JEV 文章的坑全部填平）
+## P1（✅ 已在 `v2.0 / v2` 提前落地完成）
 
-**目标**：针对我们在 `v1` 误报分析和 JEV 文章里发现的真实短板，做一次高质量数据与模型升级。
-
-1. **`wafi-datasets v1.3` 四项精准补强**
-   - **对称编码良性（Encoded Benign）**：把普通英文、JSON、数字做 URL / Base64 / Hex 编码加入良性集，消除“带编码即攻击”偏见；
-   - **引用攻击难良性（`benign_hard_quoted`）**：生成工单、文档、代码评审中引用 SQLi/XSS/Shell 载荷的合法样本，作为 `benign_hard` 第 4 个独立子切片并单独考核 FPR；
-   - **8 KB 大负载配对测试集（`eval_large_payload`）**：同一批攻击与良性载荷分别测“裸值” vs “嵌入 8 KB 正常正文末尾”，量化模型的抗稀释能力；
-   - **清理 `crs_regression` PL2+ 负样本歧义**：把标为 benign 实为 PL2/PL3 真实攻击的回归用例移出误报统计，让评估指标更纯粹。
-2. **训练 `wafi-attack v2`（Teacher + Distilled Student）**
-   - 在 `v1.3` 上重跑一轮 H100 训练 + Super-Hard Negative Mining + 知识蒸馏；
-   - 同步研究 Student 的 **`int8` 权重压缩**（体积从 `6.0 MiB` 进一步压到 **`~3.0 MiB`**，L2/L3 缓存命中率更高）。
+以下原规划项已全部实现并通过本地与云端 CI 验证：
+- ✅ **`wafi-datasets 20261230_v2.0`（新盲测盐 `wafi-split-v2`）**：精确 `3:5` 二进有理数槽位配平（任意盐 `metadata_auc == 0.5000`）、CRS `no_expect_ids` 规则收窄误标清理、URL/Base64/Hex 对称编码良性、引用攻击工单良性、1–2 KiB 首/中/尾长上下文包裹攻击；
+- ✅ **`wafi-attack v2`（Teacher + Student）**：`max_len=384` Teacher + 10 万条全通道难负样本挖掘 + 分通道阈值标定 + `4.14 MiB int8` 2/3/4/5-gram Student + 独立解码子视图 + 256B 尾锚滑窗 + `wafi-ml eval-stress` 压测全通。
 
 ---
 
@@ -70,7 +62,7 @@
 
 | 阶段 | 核心交付物 | 关键验收指标 |
 | --- | --- | --- |
-| **P0** | Rust `wafi-attack-student` 内核 + 网关三级联 + 8 引擎新榜单 | Student `< 150 µs`；BlazeHTTP `> 94% TPR @ < 2% FPR`；零日 CVE `> 85%` |
-| **P1** | `wafi-datasets v1.3` + `wafi-attack v2`（含编码/引用/8 KB 压测） | 编码良性 & 引用攻击 FPR 显著下降；8 KB 尾藏载荷检出率无明显衰减 |
-| **P2** | `prompt_guard` + Agent `Intent Deviation / Tool-Call` 护栏 | `wafi-llm` 支持分通道阈值 + `3–5 ms` 纯 CPU 意图偏离拦截 |
+| **P0** | Rust `wafi-attack-student v2`（`4.14 MiB int8`）+ 网关三级联 + `v2.0` 榜单 | Student `< 150 µs`；BlazeHTTP `> 95% TPR @ < 2% FPR`；零日 CVE `> 88%` |
+| **P1** *(✅ 完成)* | `wafi-datasets v2.0`（`wafi-split-v2`）+ `wafi-attack v2` + `eval-stress` | `metadata_auc == 0.5000`；Base64/Hex `96.4% @ 0–0.4% FPR`；8 KiB `79–94% @ 0% FPR`；引用工单 `0/8` FP |
+| **P2** | `prompt_guard` + Agent `Intent Deviation / Tool-Call` 护栏 | `wafi-llm` 支持分通道阈值 + `5–6 ms` 纯 CPU 意图偏离拦截 |
 | **P3** | HF Model Hub 版本分发 + 灰区脱敏回流自动化闭环 | 周级数据更新 + 自动化回归门禁零退步 |
