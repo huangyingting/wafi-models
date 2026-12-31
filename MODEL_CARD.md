@@ -88,6 +88,10 @@ rule. `eval_2026` was not scored again.
 | 2025–2026 CVEs | 67.5% | 67.7% |
 | `blazehttp` / `httpparams` attacks | 78.7% / 83.3% | 79.0% / 84.3% |
 
+**What it costs.** The exams hold only 11 attacks this short in 61,000, and the engine blocks 10 of them (`;id`, `|id`, `|ls`).
+A test by hand found one that works and is now missed by both: `&id`, which all three `v6` seeds recognised and the gateway's
+default rules let through. Probes such as `1'` and `{{` are no longer flagged either.
+
 The idea came from looking at the false alarms of this very exam, so expect less on other traffic. No difference is clear
 at the 95% level: most of the gain comes from one site. Engine here: WaFi with #177 fixed (`47e7c0d`).
 Full numbers: [`reports/waf_attack_short_values_v6.json`](reports/waf_attack_short_values_v6.json).

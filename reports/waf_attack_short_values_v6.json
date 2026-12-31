@@ -1,4 +1,5 @@
 {
+ "dataset_snapshot_id": "20261231_v3.2",
  "note": "v6 with scoring.min_value_chars=4, weights unchanged. eval_2026 was not scored again.",
  "before": {
   "0.1%": {
