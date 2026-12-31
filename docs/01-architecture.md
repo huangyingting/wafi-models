@@ -48,7 +48,7 @@ flowchart TB
     L2A -->|"极高分 (~3%)"| BLOCK["🛑 拦截 (403)"]
     L2A -->|"仅 ~1.0% 拿不准的灰区"| L2B
 
-    subgraph L2B["第 2b 层：深度学习终审 wafi-guard Teacher（5–9 ms，纯 Rust CPU）"]
+    subgraph L2B["第 2b 层：深度学习终审 wafi-classifier Teacher（5–9 ms，纯 Rust CPU）"]
         C2B["• DeBERTa-v3-xsmall（2,200 万参数，比 7B 大模型小 300 倍）<br/>• 结合完整上下文语义裁决（如精准区分“工单引用攻击”与真实攻击）"]
     end
 
@@ -63,7 +63,7 @@ flowchart TB
 | **第 0 层 `ApiContract`** | `< 5 µs` | 查登机牌与身份证 | 业务越权（普通用户偷传 `paid=true` 或偷看他人订单）——**授权问题绝不交给 AI 猜** |
 | **第 1 层 `wafi-semantic`** | `~10 µs` | 金属探测门 | 确定性语法攻击（极低误报、完全可解释） |
 | **第 2a 层 `Student`（4.2 MiB `int8`）** | 短字段约 4–8 µs（C 参考实现，Rust 内核未写） | X 光快扫仪 | 补上语义引擎漏掉的一部分攻击。**单独使用时容易被绕过，不能当主力**（见 [04 篇](./04-iterations-and-lessons.md#六v4修好考试之后的第一次真实进步)） |
-| **第 2b 层 `Teacher`（`wafi-guard`）** | `5–9 ms` | 安检专家 | 专审那 **~1.0% 的难分灰区**（例如客服工单里粘贴了 `<script>alert(1)</script>` 截图文字） |
+| **第 2b 层 `Teacher`（`wafi-classifier`）** | `5–9 ms` | 安检专家 | 专审那 **~1.0% 的难分灰区**（例如客服工单里粘贴了 `<script>alert(1)</script>` 截图文字） |
 
 在 `blazehttp` 上离线模拟，严格档只有 `1.02%` 的字段需要升级到 Teacher；但平衡档在 `httpparams` 上会升级 `22.9%` 的字段，成本随流量变化很大。整条级联还没有在 Rust 网关里端到端实测。
 
@@ -96,7 +96,7 @@ flowchart LR
 | --- | --- | --- | --- |
 | **`huangyingting/wafi-datasets`** | 公开 | 多来源数据清洗流水线、防作弊审计、8 引擎公平榜单、公开 HuggingFace 数据集 | 零 PyTorch 依赖、轻快干净；评测完全公开透明，任何人可复现 |
 | **`huangyingting/wafi-models`**（本仓） | 公开 | GPU 训练、阈值校准、统一评测、对抗压测与文档 | 隔离 CUDA/PyTorch 巨型依赖；未来统一孵化 WAF、Prompt Guard、Agent 安全、DLP 多模型家族 |
-| **`huangyingting/wafi`** | 私有 | 纯 Rust 高性能网关与无依赖 SIMD 推理引擎（`crates/wafi-guard`） | 生产环境保持 100% 纯 Rust、零 Python、零第三方推理运行时 |
+| **`huangyingting/wafi`** | 私有 | 纯 Rust 高性能网关与无依赖 SIMD 推理引擎（`crates/wafi-classifier`） | 生产环境保持 100% 纯 Rust、零 Python、零第三方推理运行时 |
 
 ---
 

@@ -28,8 +28,8 @@ from wafi_models.waf_attack.teacher_deberta import TeacherScorer
 
 Scorer = Callable[[Sequence[str]], np.ndarray]
 FPR_TARGETS = (0.001, 0.005, 0.01)
-ATTACK_SUITES = ("blazehttp", "httpparams", "eval_temporal_cves", "eval_fresh_attacks", "holdout_attacks")
-BENIGN_SUITES = ("blazehttp", "httpparams", "eval_fresh_benign", "holdout_benign_hard")
+ATTACK_SUITES = ("blazehttp", "httpparams", "eval_temporal_cves", "eval_fresh_attacks", "eval_2026_attacks", "holdout_attacks")
+BENIGN_SUITES = ("blazehttp", "httpparams", "eval_fresh_benign", "eval_2026_benign", "holdout_benign_hard")
 DROPPED_HEADERS = frozenset(
     ("host", "connection", "content-length", "accept-encoding", "sec-ch-ua", "sec-ch-ua-mobile", "sec-ch-ua-platform")
 )
@@ -291,7 +291,7 @@ def summarize(report: Dict[str, Any], budget: str = "0.5%") -> str:
         lines.append("  FPR  " + "  ".join(f"{k}={v[0]}" for k, v in b["fpr"].items() if v))
         for k in ("tpr_by_source", "fpr_by_source"):
             for suite, v in b[k].items():
-                if suite.startswith("eval_fresh"):
+                if suite.startswith(("eval_fresh", "eval_2026")):
                     lines.append(f"  {suite}: {v}")
         if "with_engine_tpr" in b:
             lines.append("  with engine  " + "  ".join(f"{k}={v['engine']}->{v['engine_or_model']}" for k, v in b["with_engine_tpr"].items()))

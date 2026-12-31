@@ -1,0 +1,290 @@
+{
+  "version": "v5",
+  "dataset_snapshot_id": "20261230_v3.1",
+  "seed": 1,
+  "features": {
+    "num_buckets": 65536,
+    "min_ngram": 2,
+    "max_ngram": 5,
+    "lowercase": true,
+    "keep_prefix": false,
+    "decode": true,
+    "fold_space": true,
+    "single_pass_bytes": 128,
+    "window_bytes": 128,
+    "window_overlap": 64,
+    "max_windows": 300
+  },
+  "model": {
+    "embed_dim": 64,
+    "hidden_dim": 96
+  },
+  "augmentation": {
+    "noise_prob": 0.5,
+    "noise_max_chars": 260,
+    "long_noise_prob": 0.05,
+    "long_noise_max_chars": 4096,
+    "rewrite_prob": 0.3
+  },
+  "weights_file": "student_model.safetensors",
+  "weights_mib": {
+    "student_model_int8": 4.16,
+    "student_model": 8.03
+  },
+  "temperature": 0.81684,
+  "thresholds": {
+    "fpr_0.1pct": 0.997255,
+    "fpr_0.5pct": 0.849885,
+    "fpr_1.0pct": 0.428594
+  },
+  "elapsed_sec": 356.7,
+  "val": {
+    "split": "val",
+    "total": 51331,
+    "attacks": 20647,
+    "benign": 30684,
+    "benign_hard": 12684,
+    "roc_auc": 0.99936,
+    "pr_auc": 0.99912,
+    "at_thresholds": {
+      "fpr_0.1pct": {
+        "threshold": 0.99726,
+        "recall_pct": 97.55,
+        "fpr_pct": 0.101,
+        "hard_benign_fpr_pct": 0.15
+      },
+      "fpr_0.5pct": {
+        "threshold": 0.84989,
+        "recall_pct": 98.98,
+        "fpr_pct": 0.502,
+        "hard_benign_fpr_pct": 0.654
+      },
+      "fpr_1.0pct": {
+        "threshold": 0.42859,
+        "recall_pct": 99.43,
+        "fpr_pct": 1.001,
+        "hard_benign_fpr_pct": 1.214
+      }
+    },
+    "per_lang_recall_at_0.5pct_fpr": {
+      "code": {
+        "total": 301,
+        "recall_pct": 92.69
+      },
+      "deser": {
+        "total": 116,
+        "recall_pct": 86.21
+      },
+      "ldap": {
+        "total": 123,
+        "recall_pct": 95.93
+      },
+      "lookup": {
+        "total": 532,
+        "recall_pct": 94.36
+      },
+      "nosql": {
+        "total": 212,
+        "recall_pct": 91.04
+      },
+      "path": {
+        "total": 3379,
+        "recall_pct": 99.32
+      },
+      "shell": {
+        "total": 1354,
+        "recall_pct": 97.12
+      },
+      "sql": {
+        "total": 10073,
+        "recall_pct": 99.25
+      },
+      "ssrf": {
+        "total": 317,
+        "recall_pct": 96.53
+      },
+      "template": {
+        "total": 491,
+        "recall_pct": 92.26
+      },
+      "xml": {
+        "total": 308,
+        "recall_pct": 98.7
+      },
+      "xpath": {
+        "total": 100,
+        "recall_pct": 96.0
+      },
+      "xss": {
+        "total": 4433,
+        "recall_pct": 99.55
+      }
+    }
+  },
+  "locked_holdout": {
+    "split": "locked_holdout",
+    "total": 82770,
+    "attacks": 37665,
+    "benign": 45105,
+    "benign_hard": 21105,
+    "roc_auc": 0.99941,
+    "pr_auc": 0.99931,
+    "at_thresholds": {
+      "fpr_0.1pct": {
+        "threshold": 0.99726,
+        "recall_pct": 97.73,
+        "fpr_pct": 0.144,
+        "hard_benign_fpr_pct": 0.166
+      },
+      "fpr_0.5pct": {
+        "threshold": 0.84989,
+        "recall_pct": 99.14,
+        "fpr_pct": 0.55,
+        "hard_benign_fpr_pct": 0.697
+      },
+      "fpr_1.0pct": {
+        "threshold": 0.42859,
+        "recall_pct": 99.53,
+        "fpr_pct": 1.089,
+        "hard_benign_fpr_pct": 1.365
+      }
+    },
+    "per_lang_recall_at_0.5pct_fpr": {
+      "code": {
+        "total": 532,
+        "recall_pct": 91.17
+      },
+      "deser": {
+        "total": 248,
+        "recall_pct": 81.45
+      },
+      "ldap": {
+        "total": 216,
+        "recall_pct": 95.83
+      },
+      "lookup": {
+        "total": 646,
+        "recall_pct": 93.81
+      },
+      "nosql": {
+        "total": 352,
+        "recall_pct": 92.33
+      },
+      "path": {
+        "total": 6919,
+        "recall_pct": 99.49
+      },
+      "shell": {
+        "total": 2327,
+        "recall_pct": 96.48
+      },
+      "sql": {
+        "total": 18440,
+        "recall_pct": 99.38
+      },
+      "ssrf": {
+        "total": 492,
+        "recall_pct": 96.75
+      },
+      "template": {
+        "total": 831,
+        "recall_pct": 93.74
+      },
+      "xml": {
+        "total": 463,
+        "recall_pct": 97.41
+      },
+      "xpath": {
+        "total": 176,
+        "recall_pct": 94.32
+      },
+      "xss": {
+        "total": 8347,
+        "recall_pct": 99.58
+      }
+    }
+  },
+  "eval_temporal": {
+    "split": "eval_temporal",
+    "total": 650,
+    "attacks": 650,
+    "benign": 0,
+    "benign_hard": 0,
+    "roc_auc": null,
+    "pr_auc": null,
+    "at_thresholds": {
+      "fpr_0.1pct": {
+        "threshold": 0.99726,
+        "recall_pct": 83.85,
+        "fpr_pct": 0.0,
+        "hard_benign_fpr_pct": 0.0
+      },
+      "fpr_0.5pct": {
+        "threshold": 0.84989,
+        "recall_pct": 90.31,
+        "fpr_pct": 0.0,
+        "hard_benign_fpr_pct": 0.0
+      },
+      "fpr_1.0pct": {
+        "threshold": 0.42859,
+        "recall_pct": 92.92,
+        "fpr_pct": 0.0,
+        "hard_benign_fpr_pct": 0.0
+      }
+    },
+    "per_lang_recall_at_0.5pct_fpr": {
+      "code": {
+        "total": 67,
+        "recall_pct": 59.7
+      },
+      "deser": {
+        "total": 56,
+        "recall_pct": 60.71
+      },
+      "ldap": {
+        "total": 2,
+        "recall_pct": 0.0
+      },
+      "lookup": {
+        "total": 58,
+        "recall_pct": 60.34
+      },
+      "nosql": {
+        "total": 3,
+        "recall_pct": 33.33
+      },
+      "path": {
+        "total": 213,
+        "recall_pct": 92.02
+      },
+      "shell": {
+        "total": 90,
+        "recall_pct": 68.89
+      },
+      "sql": {
+        "total": 118,
+        "recall_pct": 89.83
+      },
+      "ssrf": {
+        "total": 96,
+        "recall_pct": 95.83
+      },
+      "template": {
+        "total": 79,
+        "recall_pct": 56.96
+      },
+      "xml": {
+        "total": 11,
+        "recall_pct": 81.82
+      },
+      "xpath": {
+        "total": 2,
+        "recall_pct": 0.0
+      },
+      "xss": {
+        "total": 104,
+        "recall_pct": 97.12
+      }
+    }
+  }
+}

@@ -34,7 +34,10 @@ class FeatureSpec:
 
     @classmethod
     def from_config(cls, cfg: Dict[str, Any]) -> "FeatureSpec":
-        return cls(**{k: cfg[k] for k in cls.__dataclass_fields__ if k in cfg})
+        """Every setting must be given: a silent default would score a model on text it was not trained on."""
+        if missing := [k for k in cls.__dataclass_fields__ if k not in cfg]:
+            raise ValueError(f"feature settings missing from the config: {', '.join(missing)}")
+        return cls(**{k: cfg[k] for k in cls.__dataclass_fields__})
 
     def to_config(self) -> Dict[str, Any]:
         return asdict(self)

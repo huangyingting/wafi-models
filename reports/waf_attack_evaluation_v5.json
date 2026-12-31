@@ -1,0 +1,5844 @@
+{
+ "generated_at_utc": "2026-12-31T02:02:00Z",
+ "threshold_source": "benign val requests",
+ "engine": "wafi-semantic",
+ "requests": {
+  "blazehttp": {
+   "attack": 658,
+   "benign": 4342
+  },
+  "httpparams": {
+   "attack": 2500,
+   "benign": 2500
+  },
+  "eval_temporal_cves": {
+   "attack": 1007,
+   "benign": 0
+  },
+  "eval_fresh_attacks": {
+   "attack": 2678,
+   "benign": 0
+  },
+  "eval_2026_attacks": {
+   "attack": 1295,
+   "benign": 0
+  },
+  "holdout_attacks": {
+   "attack": 5000,
+   "benign": 0
+  },
+  "eval_fresh_benign": {
+   "attack": 0,
+   "benign": 6000
+  },
+  "eval_2026_benign": {
+   "attack": 0,
+   "benign": 3573
+  },
+  "holdout_benign_hard": {
+   "attack": 0,
+   "benign": 5000
+  },
+  "calibration": {
+   "attack": 0,
+   "benign": 34814
+  }
+ },
+ "models": {
+  "v4": {
+   "seeds": 3,
+   "budgets": {
+    "0.1%": {
+     "threshold": 1.0,
+     "tpr": {
+      "blazehttp": [
+       61.5,
+       57.75,
+       63.68
+      ],
+      "httpparams": [
+       57.31,
+       53.8,
+       59.24
+      ],
+      "eval_temporal_cves": [
+       57.63,
+       55.31,
+       59.88
+      ],
+      "eval_fresh_attacks": [
+       78.46,
+       74.38,
+       81.29
+      ],
+      "eval_2026_attacks": [
+       58.97,
+       55.21,
+       62.24
+      ],
+      "holdout_attacks": [
+       90.48,
+       89.8,
+       90.9
+      ]
+     },
+     "fpr": {
+      "blazehttp": [
+       0.09,
+       0.05,
+       0.12
+      ],
+      "httpparams": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "eval_fresh_benign": [
+       0.03,
+       0.02,
+       0.03
+      ],
+      "eval_2026_benign": [
+       0.06,
+       0.06,
+       0.06
+      ],
+      "holdout_benign_hard": [
+       0.19,
+       0.18,
+       0.22
+      ]
+     },
+     "tpr_by_source": {
+      "eval_fresh_attacks": {
+       "afrog_pocs": 57.5,
+       "finch_honeypot": 80.0,
+       "flypaper_honeypot": 87.03,
+       "vulhub_pocs": 28.57
+      },
+      "eval_2026_attacks": {
+       "agent_pentest_2026": 51.243,
+       "gotestwaf": 56.51,
+       "honeynet_2026": 65.63,
+       "mcp_honeypot_2026": 52.327,
+       "new_repo_attacks_2026": 59.777,
+       "waf_bench_2026": 97.14
+      },
+      "holdout_attacks": {
+       "community_payloads": 73.91,
+       "crs_regression": 22.48,
+       "github_security_tests": 60.447,
+       "hf_aiwaf": 57.577,
+       "http_tarpit": 33.333,
+       "indonesia_web_logs": 100.0,
+       "internet_noise": 33.333,
+       "metasploit_requests": 73.61,
+       "modsec30d": 81.217,
+       "nemesida": 64.283,
+       "nuclei_cves": 74.47,
+       "nuclei_vulns": 82.053,
+       "openappsec_malicious": 98.84,
+       "payloads_curated": 74.92,
+       "sandbox_escape_snippets": 58.333,
+       "vps_honeypot": 93.333,
+       "wafi_evasion_synth": 55.557,
+       "waftester": 75.36,
+       "wamm": 93.753,
+       "wordpress_scans": 62.5,
+       "wstg_examples": 60.0
+      }
+     },
+     "fpr_by_source": {
+      "eval_fresh_benign": {
+       "kubernetes_docs": 0.027,
+       "oasst2_prompts": 0.03
+      },
+      "eval_2026_benign": {
+       "gotestwaf": 0.0,
+       "new_repo_requests_2026": 0.07,
+       "web_apps_2026": 0.05
+      },
+      "holdout_benign_hard": {
+       "aya_prompts": 0.0,
+       "crs_regression": 22.22,
+       "database_queries": 0.0,
+       "ghsa_advisories": 0.71,
+       "github_docs": 0.0,
+       "hf_aiwaf": 0.0,
+       "http_fixtures": 0.0,
+       "openapi_examples": 0.0,
+       "openappsec_legit": 0.213,
+       "query_examples": 0.0,
+       "search_queries": 0.0,
+       "source_code": 0.0,
+       "stackexchange_sql": 0.0,
+       "text_to_sql": 0.0,
+       "tldr_pages": 0.0,
+       "wafi_hard_benign": 0.0,
+       "wamm": 0.0
+      }
+     },
+     "with_engine_tpr": {
+      "blazehttp": {
+       "engine": 89.97,
+       "engine_or_model": 92.05
+      },
+      "httpparams": {
+       "engine": 96.8,
+       "engine_or_model": 98.08
+      },
+      "eval_temporal_cves": {
+       "engine": 72.99,
+       "engine_or_model": 77.59
+      },
+      "eval_fresh_attacks": {
+       "engine": 82.0,
+       "engine_or_model": 88.013
+      },
+      "eval_2026_attacks": {
+       "engine": 90.73,
+       "engine_or_model": 93.567
+      },
+      "holdout_attacks": {
+       "engine": 88.9,
+       "engine_or_model": 95.107
+      }
+     },
+     "with_engine_fpr": {
+      "blazehttp": {
+       "engine": 0.23,
+       "engine_or_model": 0.29
+      },
+      "httpparams": {
+       "engine": 0.0,
+       "engine_or_model": 0.0
+      },
+      "eval_fresh_benign": {
+       "engine": 5.07,
+       "engine_or_model": 5.08
+      },
+      "eval_2026_benign": {
+       "engine": 0.9,
+       "engine_or_model": 0.92
+      },
+      "holdout_benign_hard": {
+       "engine": 3.44,
+       "engine_or_model": 3.613
+      }
+     }
+    },
+    "0.5%": {
+     "threshold": 0.998,
+     "tpr": {
+      "blazehttp": [
+       70.92,
+       67.93,
+       72.8
+      ],
+      "httpparams": [
+       71.04,
+       65.56,
+       74.96
+      ],
+      "eval_temporal_cves": [
+       63.79,
+       62.56,
+       64.95
+      ],
+      "eval_fresh_attacks": [
+       85.71,
+       84.39,
+       86.74
+      ],
+      "eval_2026_attacks": [
+       69.68,
+       66.8,
+       71.43
+      ],
+      "holdout_attacks": [
+       92.65,
+       92.0,
+       92.98
+      ]
+     },
+     "fpr": {
+      "blazehttp": [
+       0.38,
+       0.35,
+       0.41
+      ],
+      "httpparams": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "eval_fresh_benign": [
+       0.06,
+       0.05,
+       0.07
+      ],
+      "eval_2026_benign": [
+       0.06,
+       0.06,
+       0.06
+      ],
+      "holdout_benign_hard": [
+       1.91,
+       0.92,
+       2.56
+      ]
+     },
+     "tpr_by_source": {
+      "eval_fresh_attacks": {
+       "afrog_pocs": 66.863,
+       "finch_honeypot": 80.0,
+       "flypaper_honeypot": 93.643,
+       "vulhub_pocs": 31.743
+      },
+      "eval_2026_attacks": {
+       "agent_pentest_2026": 64.187,
+       "gotestwaf": 67.45,
+       "honeynet_2026": 74.323,
+       "mcp_honeypot_2026": 66.083,
+       "new_repo_attacks_2026": 69.647,
+       "waf_bench_2026": 97.14
+      },
+      "holdout_attacks": {
+       "community_payloads": 84.06,
+       "crs_regression": 27.91,
+       "github_security_tests": 69.333,
+       "hf_aiwaf": 66.06,
+       "http_tarpit": 100.0,
+       "indonesia_web_logs": 100.0,
+       "internet_noise": 38.097,
+       "metasploit_requests": 86.11,
+       "modsec30d": 85.683,
+       "nemesida": 76.19,
+       "nuclei_cves": 80.14,
+       "nuclei_vulns": 84.62,
+       "openappsec_malicious": 99.147,
+       "payloads_curated": 81.19,
+       "sandbox_escape_snippets": 91.667,
+       "vps_honeypot": 100.0,
+       "wafi_evasion_synth": 62.223,
+       "waftester": 87.683,
+       "wamm": 94.937,
+       "wordpress_scans": 70.833,
+       "wstg_examples": 80.0
+      }
+     },
+     "fpr_by_source": {
+      "eval_fresh_benign": {
+       "kubernetes_docs": 0.097,
+       "oasst2_prompts": 0.03
+      },
+      "eval_2026_benign": {
+       "gotestwaf": 0.0,
+       "new_repo_requests_2026": 0.07,
+       "web_apps_2026": 0.05
+      },
+      "holdout_benign_hard": {
+       "aya_prompts": 0.0,
+       "crs_regression": 33.33,
+       "database_queries": 0.0,
+       "ghsa_advisories": 0.71,
+       "github_docs": 0.0,
+       "hf_aiwaf": 0.0,
+       "http_fixtures": 0.0,
+       "openapi_examples": 0.0,
+       "openappsec_legit": 2.493,
+       "query_examples": 4.167,
+       "search_queries": 0.0,
+       "source_code": 0.0,
+       "stackexchange_sql": 0.0,
+       "text_to_sql": 0.0,
+       "tldr_pages": 0.0,
+       "wafi_hard_benign": 0.0,
+       "wamm": 0.0
+      }
+     },
+     "with_engine_tpr": {
+      "blazehttp": {
+       "engine": 89.97,
+       "engine_or_model": 92.5
+      },
+      "httpparams": {
+       "engine": 96.8,
+       "engine_or_model": 98.373
+      },
+      "eval_temporal_cves": {
+       "engine": 72.99,
+       "engine_or_model": 78.98
+      },
+      "eval_fresh_attacks": {
+       "engine": 82.0,
+       "engine_or_model": 92.257
+      },
+      "eval_2026_attacks": {
+       "engine": 90.73,
+       "engine_or_model": 94.697
+      },
+      "holdout_attacks": {
+       "engine": 88.9,
+       "engine_or_model": 95.84
+      }
+     },
+     "with_engine_fpr": {
+      "blazehttp": {
+       "engine": 0.23,
+       "engine_or_model": 0.583
+      },
+      "httpparams": {
+       "engine": 0.0,
+       "engine_or_model": 0.0
+      },
+      "eval_fresh_benign": {
+       "engine": 5.07,
+       "engine_or_model": 5.08
+      },
+      "eval_2026_benign": {
+       "engine": 0.9,
+       "engine_or_model": 0.92
+      },
+      "holdout_benign_hard": {
+       "engine": 3.44,
+       "engine_or_model": 5.307
+      }
+     },
+     "evasion": {
+      "padding": {
+       "4KiB": {
+        "tpr_pct": 86.833,
+        "fpr_pct": 0.0
+       },
+       "14KiB": {
+        "tpr_pct": 83.833,
+        "fpr_pct": 0.833
+       }
+      },
+      "rewrites": {
+       "case": {
+        "detected_before": 175.0,
+        "evaded_pct": 0.4,
+        "queries_per_payload": 79.733
+       },
+       "append_words": {
+        "detected_before": 175.0,
+        "evaded_pct": 32.433,
+        "queries_per_payload": 57.433
+       },
+       "word_comments": {
+        "detected_before": 175.0,
+        "evaded_pct": 0.0,
+        "queries_per_payload": 80.0
+       },
+       "unseen": {
+        "detected_before": 175.0,
+        "evaded_pct": 9.733,
+        "queries_per_payload": 73.3
+       },
+       "all": {
+        "detected_before": 175.0,
+        "evaded_pct": 30.533,
+        "queries_per_payload": 60.667
+       }
+      }
+     }
+    },
+    "1%": {
+     "threshold": 0.995,
+     "tpr": {
+      "blazehttp": [
+       73.61,
+       72.04,
+       75.23
+      ],
+      "httpparams": [
+       75.11,
+       71.36,
+       77.56
+      ],
+      "eval_temporal_cves": [
+       66.13,
+       65.04,
+       66.83
+      ],
+      "eval_fresh_attacks": [
+       87.85,
+       87.19,
+       88.27
+      ],
+      "eval_2026_attacks": [
+       74.72,
+       73.9,
+       75.83
+      ],
+      "holdout_attacks": [
+       93.39,
+       93.0,
+       93.62
+      ]
+     },
+     "fpr": {
+      "blazehttp": [
+       0.43,
+       0.39,
+       0.46
+      ],
+      "httpparams": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "eval_fresh_benign": [
+       0.07,
+       0.07,
+       0.07
+      ],
+      "eval_2026_benign": [
+       0.07,
+       0.06,
+       0.08
+      ],
+      "holdout_benign_hard": [
+       2.64,
+       1.68,
+       3.58
+      ]
+     },
+     "tpr_by_source": {
+      "eval_fresh_attacks": {
+       "afrog_pocs": 69.9,
+       "finch_honeypot": 80.0,
+       "flypaper_honeypot": 95.387,
+       "vulhub_pocs": 38.097
+      },
+      "eval_2026_attacks": {
+       "agent_pentest_2026": 70.8,
+       "gotestwaf": 74.22,
+       "honeynet_2026": 77.353,
+       "mcp_honeypot_2026": 72.483,
+       "new_repo_attacks_2026": 74.673,
+       "waf_bench_2026": 97.14
+      },
+      "holdout_attacks": {
+       "community_payloads": 85.507,
+       "crs_regression": 29.457,
+       "github_security_tests": 74.667,
+       "hf_aiwaf": 68.483,
+       "http_tarpit": 100.0,
+       "indonesia_web_logs": 100.0,
+       "internet_noise": 47.62,
+       "metasploit_requests": 86.11,
+       "modsec30d": 87.71,
+       "nemesida": 78.57,
+       "nuclei_cves": 82.27,
+       "nuclei_vulns": 84.62,
+       "openappsec_malicious": 99.23,
+       "payloads_curated": 84.16,
+       "sandbox_escape_snippets": 91.667,
+       "vps_honeypot": 100.0,
+       "wafi_evasion_synth": 66.667,
+       "waftester": 89.853,
+       "wamm": 95.333,
+       "wordpress_scans": 75.0,
+       "wstg_examples": 80.0
+      }
+     },
+     "fpr_by_source": {
+      "eval_fresh_benign": {
+       "kubernetes_docs": 0.13,
+       "oasst2_prompts": 0.03
+      },
+      "eval_2026_benign": {
+       "gotestwaf": 0.0,
+       "new_repo_requests_2026": 0.07,
+       "web_apps_2026": 0.063
+      },
+      "holdout_benign_hard": {
+       "aya_prompts": 0.0,
+       "crs_regression": 33.33,
+       "database_queries": 0.0,
+       "ghsa_advisories": 0.71,
+       "github_docs": 0.0,
+       "hf_aiwaf": 0.0,
+       "http_fixtures": 0.0,
+       "openapi_examples": 0.0,
+       "openappsec_legit": 3.42,
+       "query_examples": 6.25,
+       "search_queries": 0.0,
+       "source_code": 0.0,
+       "stackexchange_sql": 0.0,
+       "text_to_sql": 0.0,
+       "tldr_pages": 0.0,
+       "wafi_hard_benign": 0.0,
+       "wamm": 1.517
+      }
+     },
+     "with_engine_tpr": {
+      "blazehttp": {
+       "engine": 89.97,
+       "engine_or_model": 92.76
+      },
+      "httpparams": {
+       "engine": 96.8,
+       "engine_or_model": 98.547
+      },
+      "eval_temporal_cves": {
+       "engine": 72.99,
+       "engine_or_model": 79.607
+      },
+      "eval_fresh_attacks": {
+       "engine": 82.0,
+       "engine_or_model": 93.39
+      },
+      "eval_2026_attacks": {
+       "engine": 90.73,
+       "engine_or_model": 95.083
+      },
+      "holdout_attacks": {
+       "engine": 88.9,
+       "engine_or_model": 96.127
+      }
+     },
+     "with_engine_fpr": {
+      "blazehttp": {
+       "engine": 0.23,
+       "engine_or_model": 0.637
+      },
+      "httpparams": {
+       "engine": 0.0,
+       "engine_or_model": 0.0
+      },
+      "eval_fresh_benign": {
+       "engine": 5.07,
+       "engine_or_model": 5.08
+      },
+      "eval_2026_benign": {
+       "engine": 0.9,
+       "engine_or_model": 0.93
+      },
+      "holdout_benign_hard": {
+       "engine": 3.44,
+       "engine_or_model": 6.033
+      }
+     }
+    }
+   },
+   "runs": [
+    {
+     "0.1%": {
+      "threshold": 0.999909,
+      "tpr": {
+       "blazehttp": [
+        63.07,
+        59.57,
+        66.57
+       ],
+       "httpparams": [
+        58.88,
+        56.96,
+        60.84
+       ],
+       "eval_temporal_cves": [
+        57.7,
+        54.62,
+        60.68
+       ],
+       "eval_fresh_attacks": [
+        79.72,
+        78.23,
+        81.25
+       ],
+       "eval_2026_attacks": [
+        59.46,
+        56.91,
+        62.08
+       ],
+       "holdout_attacks": [
+        90.74,
+        89.96,
+        91.54
+       ]
+      },
+      "fpr": {
+       "blazehttp": [
+        0.12,
+        0.02,
+        0.23
+       ],
+       "httpparams": [
+        0.0,
+        0.0,
+        0.0
+       ],
+       "eval_fresh_benign": [
+        0.02,
+        0.0,
+        0.05
+       ],
+       "eval_2026_benign": [
+        0.06,
+        0.0,
+        0.14
+       ],
+       "holdout_benign_hard": [
+        0.22,
+        0.1,
+        0.36
+       ]
+      },
+      "tpr_by_source": {
+       "eval_fresh_attacks": {
+        "afrog_pocs": 58.32,
+        "finch_honeypot": 80.0,
+        "flypaper_honeypot": 88.48,
+        "vulhub_pocs": 28.57
+       },
+       "eval_2026_attacks": {
+        "agent_pentest_2026": 51.52,
+        "gotestwaf": 55.47,
+        "honeynet_2026": 66.03,
+        "mcp_honeypot_2026": 53.49,
+        "new_repo_attacks_2026": 61.45,
+        "waf_bench_2026": 97.14
+       },
+       "holdout_attacks": {
+        "community_payloads": 73.91,
+        "crs_regression": 23.26,
+        "github_security_tests": 62.67,
+        "hf_aiwaf": 56.36,
+        "http_tarpit": 25.0,
+        "indonesia_web_logs": 100.0,
+        "internet_noise": 28.57,
+        "metasploit_requests": 70.83,
+        "modsec30d": 82.78,
+        "nemesida": 61.9,
+        "nuclei_cves": 74.47,
+        "nuclei_vulns": 84.62,
+        "openappsec_malicious": 98.92,
+        "payloads_curated": 74.26,
+        "sandbox_escape_snippets": 75.0,
+        "vps_honeypot": 95.0,
+        "wafi_evasion_synth": 60.0,
+        "waftester": 71.74,
+        "wamm": 93.92,
+        "wordpress_scans": 62.5,
+        "wstg_examples": 60.0
+       }
+      },
+      "fpr_by_source": {
+       "eval_fresh_benign": {
+        "kubernetes_docs": 0.0,
+        "oasst2_prompts": 0.03
+       },
+       "eval_2026_benign": {
+        "gotestwaf": 0.0,
+        "new_repo_requests_2026": 0.07,
+        "web_apps_2026": 0.05
+       },
+       "holdout_benign_hard": {
+        "aya_prompts": 0.0,
+        "crs_regression": 33.33,
+        "database_queries": 0.0,
+        "ghsa_advisories": 0.71,
+        "github_docs": 0.0,
+        "hf_aiwaf": 0.0,
+        "http_fixtures": 0.0,
+        "openapi_examples": 0.0,
+        "openappsec_legit": 0.24,
+        "query_examples": 0.0,
+        "search_queries": 0.0,
+        "source_code": 0.0,
+        "stackexchange_sql": 0.0,
+        "text_to_sql": 0.0,
+        "tldr_pages": 0.0,
+        "wafi_hard_benign": 0.0,
+        "wamm": 0.0
+       }
+      },
+      "with_engine_tpr": {
+       "blazehttp": {
+        "engine": 89.97,
+        "engine_or_model": 92.1
+       },
+       "httpparams": {
+        "engine": 96.8,
+        "engine_or_model": 98.04
+       },
+       "eval_temporal_cves": {
+        "engine": 72.99,
+        "engine_or_model": 77.46
+       },
+       "eval_fresh_attacks": {
+        "engine": 82.0,
+        "engine_or_model": 88.8
+       },
+       "eval_2026_attacks": {
+        "engine": 90.73,
+        "engine_or_model": 93.67
+       },
+       "holdout_attacks": {
+        "engine": 88.9,
+        "engine_or_model": 95.2
+       }
+      },
+      "with_engine_fpr": {
+       "blazehttp": {
+        "engine": 0.23,
+        "engine_or_model": 0.32
+       },
+       "httpparams": {
+        "engine": 0.0,
+        "engine_or_model": 0.0
+       },
+       "eval_fresh_benign": {
+        "engine": 5.07,
+        "engine_or_model": 5.08
+       },
+       "eval_2026_benign": {
+        "engine": 0.9,
+        "engine_or_model": 0.92
+       },
+       "holdout_benign_hard": {
+        "engine": 3.44,
+        "engine_or_model": 3.64
+       }
+      }
+     },
+     "0.5%": {
+      "threshold": 0.997738,
+      "tpr": {
+       "blazehttp": [
+        72.04,
+        68.54,
+        75.38
+       ],
+       "httpparams": [
+        74.96,
+        73.24,
+        76.72
+       ],
+       "eval_temporal_cves": [
+        64.95,
+        62.26,
+        68.12
+       ],
+       "eval_fresh_attacks": [
+        86.74,
+        85.44,
+        88.01
+       ],
+       "eval_2026_attacks": [
+        70.81,
+        68.26,
+        73.05
+       ],
+       "holdout_attacks": [
+        92.98,
+        92.24,
+        93.68
+       ]
+      },
+      "fpr": {
+       "blazehttp": [
+        0.37,
+        0.21,
+        0.55
+       ],
+       "httpparams": [
+        0.0,
+        0.0,
+        0.0
+       ],
+       "eval_fresh_benign": [
+        0.07,
+        0.02,
+        0.13
+       ],
+       "eval_2026_benign": [
+        0.06,
+        0.0,
+        0.14
+       ],
+       "holdout_benign_hard": [
+        2.26,
+        1.86,
+        2.7
+       ]
+      },
+      "tpr_by_source": {
+       "eval_fresh_attacks": {
+        "afrog_pocs": 67.73,
+        "finch_honeypot": 80.0,
+        "flypaper_honeypot": 94.73,
+        "vulhub_pocs": 33.33
+       },
+       "eval_2026_attacks": {
+        "agent_pentest_2026": 63.36,
+        "gotestwaf": 70.31,
+        "honeynet_2026": 76.32,
+        "mcp_honeypot_2026": 68.02,
+        "new_repo_attacks_2026": 70.95,
+        "waf_bench_2026": 97.14
+       },
+       "holdout_attacks": {
+        "community_payloads": 82.61,
+        "crs_regression": 27.91,
+        "github_security_tests": 72.0,
+        "hf_aiwaf": 67.27,
+        "http_tarpit": 100.0,
+        "indonesia_web_logs": 100.0,
+        "internet_noise": 42.86,
+        "metasploit_requests": 87.5,
+        "modsec30d": 87.48,
+        "nemesida": 76.19,
+        "nuclei_cves": 80.85,
+        "nuclei_vulns": 84.62,
+        "openappsec_malicious": 99.09,
+        "payloads_curated": 80.2,
+        "sandbox_escape_snippets": 100.0,
+        "vps_honeypot": 100.0,
+        "wafi_evasion_synth": 66.67,
+        "waftester": 86.96,
+        "wamm": 95.11,
+        "wordpress_scans": 62.5,
+        "wstg_examples": 80.0
+       }
+      },
+      "fpr_by_source": {
+       "eval_fresh_benign": {
+        "kubernetes_docs": 0.13,
+        "oasst2_prompts": 0.03
+       },
+       "eval_2026_benign": {
+        "gotestwaf": 0.0,
+        "new_repo_requests_2026": 0.07,
+        "web_apps_2026": 0.05
+       },
+       "holdout_benign_hard": {
+        "aya_prompts": 0.0,
+        "crs_regression": 33.33,
+        "database_queries": 0.0,
+        "ghsa_advisories": 0.71,
+        "github_docs": 0.0,
+        "hf_aiwaf": 0.0,
+        "http_fixtures": 0.0,
+        "openapi_examples": 0.0,
+        "openappsec_legit": 2.95,
+        "query_examples": 6.25,
+        "search_queries": 0.0,
+        "source_code": 0.0,
+        "stackexchange_sql": 0.0,
+        "text_to_sql": 0.0,
+        "tldr_pages": 0.0,
+        "wafi_hard_benign": 0.0,
+        "wamm": 0.0
+       }
+      },
+      "with_engine_tpr": {
+       "blazehttp": {
+        "engine": 89.97,
+        "engine_or_model": 92.55
+       },
+       "httpparams": {
+        "engine": 96.8,
+        "engine_or_model": 98.4
+       },
+       "eval_temporal_cves": {
+        "engine": 72.99,
+        "engine_or_model": 79.54
+       },
+       "eval_fresh_attacks": {
+        "engine": 82.0,
+        "engine_or_model": 93.09
+       },
+       "eval_2026_attacks": {
+        "engine": 90.73,
+        "engine_or_model": 95.21
+       },
+       "holdout_attacks": {
+        "engine": 88.9,
+        "engine_or_model": 95.98
+       }
+      },
+      "with_engine_fpr": {
+       "blazehttp": {
+        "engine": 0.23,
+        "engine_or_model": 0.58
+       },
+       "httpparams": {
+        "engine": 0.0,
+        "engine_or_model": 0.0
+       },
+       "eval_fresh_benign": {
+        "engine": 5.07,
+        "engine_or_model": 5.08
+       },
+       "eval_2026_benign": {
+        "engine": 0.9,
+        "engine_or_model": 0.92
+       },
+       "holdout_benign_hard": {
+        "engine": 3.44,
+        "engine_or_model": 5.64
+       }
+      },
+      "evasion": {
+       "padding": {
+        "4KiB": {
+         "tpr_pct": 89.0,
+         "fpr_pct": 0.0
+        },
+        "14KiB": {
+         "tpr_pct": 85.5,
+         "fpr_pct": 1.0
+        }
+       },
+       "rewrites": {
+        "case": {
+         "detected_before": 178,
+         "evaded_pct": 0.6,
+         "queries_per_payload": 79.6
+        },
+        "append_words": {
+         "detected_before": 178,
+         "evaded_pct": 30.9,
+         "queries_per_payload": 58.5
+        },
+        "word_comments": {
+         "detected_before": 178,
+         "evaded_pct": 0.0,
+         "queries_per_payload": 80.0
+        },
+        "unseen": {
+         "detected_before": 178,
+         "evaded_pct": 9.6,
+         "queries_per_payload": 73.4
+        },
+        "all": {
+         "detected_before": 178,
+         "evaded_pct": 28.7,
+         "queries_per_payload": 62.2
+        }
+       }
+      }
+     },
+     "1%": {
+      "threshold": 0.99506,
+      "tpr": {
+       "blazehttp": [
+        73.56,
+        69.91,
+        76.9
+       ],
+       "httpparams": [
+        77.56,
+        75.96,
+        79.2
+       ],
+       "eval_temporal_cves": [
+        66.83,
+        63.95,
+        69.81
+       ],
+       "eval_fresh_attacks": [
+        88.27,
+        87.04,
+        89.47
+       ],
+       "eval_2026_attacks": [
+        74.44,
+        72.05,
+        76.76
+       ],
+       "holdout_attacks": [
+        93.56,
+        92.86,
+        94.26
+       ]
+      },
+      "fpr": {
+       "blazehttp": [
+        0.44,
+        0.25,
+        0.64
+       ],
+       "httpparams": [
+        0.0,
+        0.0,
+        0.0
+       ],
+       "eval_fresh_benign": [
+        0.07,
+        0.02,
+        0.15
+       ],
+       "eval_2026_benign": [
+        0.06,
+        0.0,
+        0.14
+       ],
+       "holdout_benign_hard": [
+        2.66,
+        2.22,
+        3.1
+       ]
+      },
+      "tpr_by_source": {
+       "eval_fresh_attacks": {
+        "afrog_pocs": 70.04,
+        "finch_honeypot": 80.0,
+        "flypaper_honeypot": 95.87,
+        "vulhub_pocs": 40.48
+       },
+       "eval_2026_attacks": {
+        "agent_pentest_2026": 68.6,
+        "gotestwaf": 71.88,
+        "honeynet_2026": 78.23,
+        "mcp_honeypot_2026": 73.84,
+        "new_repo_attacks_2026": 75.42,
+        "waf_bench_2026": 97.14
+       },
+       "holdout_attacks": {
+        "community_payloads": 82.61,
+        "crs_regression": 30.23,
+        "github_security_tests": 74.67,
+        "hf_aiwaf": 67.27,
+        "http_tarpit": 100.0,
+        "indonesia_web_logs": 100.0,
+        "internet_noise": 57.14,
+        "metasploit_requests": 87.5,
+        "modsec30d": 88.52,
+        "nemesida": 78.57,
+        "nuclei_cves": 80.85,
+        "nuclei_vulns": 84.62,
+        "openappsec_malicious": 99.17,
+        "payloads_curated": 82.18,
+        "sandbox_escape_snippets": 100.0,
+        "vps_honeypot": 100.0,
+        "wafi_evasion_synth": 80.0,
+        "waftester": 91.3,
+        "wamm": 95.48,
+        "wordpress_scans": 75.0,
+        "wstg_examples": 80.0
+       }
+      },
+      "fpr_by_source": {
+       "eval_fresh_benign": {
+        "kubernetes_docs": 0.13,
+        "oasst2_prompts": 0.03
+       },
+       "eval_2026_benign": {
+        "gotestwaf": 0.0,
+        "new_repo_requests_2026": 0.07,
+        "web_apps_2026": 0.05
+       },
+       "holdout_benign_hard": {
+        "aya_prompts": 0.0,
+        "crs_regression": 33.33,
+        "database_queries": 0.0,
+        "ghsa_advisories": 0.71,
+        "github_docs": 0.0,
+        "hf_aiwaf": 0.0,
+        "http_fixtures": 0.0,
+        "openapi_examples": 0.0,
+        "openappsec_legit": 3.48,
+        "query_examples": 6.25,
+        "search_queries": 0.0,
+        "source_code": 0.0,
+        "stackexchange_sql": 0.0,
+        "text_to_sql": 0.0,
+        "tldr_pages": 0.0,
+        "wafi_hard_benign": 0.0,
+        "wamm": 0.0
+       }
+      },
+      "with_engine_tpr": {
+       "blazehttp": {
+        "engine": 89.97,
+        "engine_or_model": 92.71
+       },
+       "httpparams": {
+        "engine": 96.8,
+        "engine_or_model": 98.52
+       },
+       "eval_temporal_cves": {
+        "engine": 72.99,
+        "engine_or_model": 79.64
+       },
+       "eval_fresh_attacks": {
+        "engine": 82.0,
+        "engine_or_model": 93.84
+       },
+       "eval_2026_attacks": {
+        "engine": 90.73,
+        "engine_or_model": 95.21
+       },
+       "holdout_attacks": {
+        "engine": 88.9,
+        "engine_or_model": 96.16
+       }
+      },
+      "with_engine_fpr": {
+       "blazehttp": {
+        "engine": 0.23,
+        "engine_or_model": 0.64
+       },
+       "httpparams": {
+        "engine": 0.0,
+        "engine_or_model": 0.0
+       },
+       "eval_fresh_benign": {
+        "engine": 5.07,
+        "engine_or_model": 5.08
+       },
+       "eval_2026_benign": {
+        "engine": 0.9,
+        "engine_or_model": 0.92
+       },
+       "holdout_benign_hard": {
+        "engine": 3.44,
+        "engine_or_model": 6.04
+       }
+      }
+     }
+    },
+    {
+     "0.1%": {
+      "threshold": 0.999962,
+      "tpr": {
+       "blazehttp": [
+        57.75,
+        53.95,
+        61.4
+       ],
+       "httpparams": [
+        53.8,
+        51.8,
+        55.76
+       ],
+       "eval_temporal_cves": [
+        55.31,
+        52.33,
+        58.29
+       ],
+       "eval_fresh_attacks": [
+        74.38,
+        72.74,
+        76.06
+       ],
+       "eval_2026_attacks": [
+        55.21,
+        52.59,
+        57.92
+       ],
+       "holdout_attacks": [
+        89.8,
+        89.0,
+        90.64
+       ]
+      },
+      "fpr": {
+       "blazehttp": [
+        0.05,
+        0.0,
+        0.12
+       ],
+       "httpparams": [
+        0.0,
+        0.0,
+        0.0
+       ],
+       "eval_fresh_benign": [
+        0.03,
+        0.0,
+        0.08
+       ],
+       "eval_2026_benign": [
+        0.06,
+        0.0,
+        0.14
+       ],
+       "holdout_benign_hard": [
+        0.18,
+        0.08,
+        0.32
+       ]
+      },
+      "tpr_by_source": {
+       "eval_fresh_attacks": {
+        "afrog_pocs": 55.57,
+        "finch_honeypot": 80.0,
+        "flypaper_honeypot": 82.12,
+        "vulhub_pocs": 26.19
+       },
+       "eval_2026_attacks": {
+        "agent_pentest_2026": 46.56,
+        "gotestwaf": 55.47,
+        "honeynet_2026": 61.96,
+        "mcp_honeypot_2026": 45.93,
+        "new_repo_attacks_2026": 57.54,
+        "waf_bench_2026": 97.14
+       },
+       "holdout_attacks": {
+        "community_payloads": 73.91,
+        "crs_regression": 18.6,
+        "github_security_tests": 60.0,
+        "hf_aiwaf": 54.55,
+        "http_tarpit": 0.0,
+        "indonesia_web_logs": 100.0,
+        "internet_noise": 28.57,
+        "metasploit_requests": 70.83,
+        "modsec30d": 80.35,
+        "nemesida": 61.9,
+        "nuclei_cves": 72.34,
+        "nuclei_vulns": 84.62,
+        "openappsec_malicious": 98.76,
+        "payloads_curated": 72.28,
+        "sandbox_escape_snippets": 50.0,
+        "vps_honeypot": 90.0,
+        "wafi_evasion_synth": 46.67,
+        "waftester": 73.91,
+        "wamm": 93.24,
+        "wordpress_scans": 62.5,
+        "wstg_examples": 40.0
+       }
+      },
+      "fpr_by_source": {
+       "eval_fresh_benign": {
+        "kubernetes_docs": 0.04,
+        "oasst2_prompts": 0.03
+       },
+       "eval_2026_benign": {
+        "gotestwaf": 0.0,
+        "new_repo_requests_2026": 0.07,
+        "web_apps_2026": 0.05
+       },
+       "holdout_benign_hard": {
+        "aya_prompts": 0.0,
+        "crs_regression": 0.0,
+        "database_queries": 0.0,
+        "ghsa_advisories": 0.71,
+        "github_docs": 0.0,
+        "hf_aiwaf": 0.0,
+        "http_fixtures": 0.0,
+        "openapi_examples": 0.0,
+        "openappsec_legit": 0.21,
+        "query_examples": 0.0,
+        "search_queries": 0.0,
+        "source_code": 0.0,
+        "stackexchange_sql": 0.0,
+        "text_to_sql": 0.0,
+        "tldr_pages": 0.0,
+        "wafi_hard_benign": 0.0,
+        "wamm": 0.0
+       }
+      },
+      "with_engine_tpr": {
+       "blazehttp": {
+        "engine": 89.97,
+        "engine_or_model": 92.1
+       },
+       "httpparams": {
+        "engine": 96.8,
+        "engine_or_model": 98.2
+       },
+       "eval_temporal_cves": {
+        "engine": 72.99,
+        "engine_or_model": 77.16
+       },
+       "eval_fresh_attacks": {
+        "engine": 82.0,
+        "engine_or_model": 85.36
+       },
+       "eval_2026_attacks": {
+        "engine": 90.73,
+        "engine_or_model": 93.13
+       },
+       "holdout_attacks": {
+        "engine": 88.9,
+        "engine_or_model": 94.94
+       }
+      },
+      "with_engine_fpr": {
+       "blazehttp": {
+        "engine": 0.23,
+        "engine_or_model": 0.25
+       },
+       "httpparams": {
+        "engine": 0.0,
+        "engine_or_model": 0.0
+       },
+       "eval_fresh_benign": {
+        "engine": 5.07,
+        "engine_or_model": 5.08
+       },
+       "eval_2026_benign": {
+        "engine": 0.9,
+        "engine_or_model": 0.92
+       },
+       "holdout_benign_hard": {
+        "engine": 3.44,
+        "engine_or_model": 3.6
+       }
+      }
+     },
+     "0.5%": {
+      "threshold": 0.997641,
+      "tpr": {
+       "blazehttp": [
+        72.8,
+        69.3,
+        75.99
+       ],
+       "httpparams": [
+        72.6,
+        70.76,
+        74.4
+       ],
+       "eval_temporal_cves": [
+        63.85,
+        61.07,
+        67.03
+       ],
+       "eval_fresh_attacks": [
+        86.0,
+        84.69,
+        87.27
+       ],
+       "eval_2026_attacks": [
+        71.43,
+        68.88,
+        73.67
+       ],
+       "holdout_attacks": [
+        92.96,
+        92.2,
+        93.66
+       ]
+      },
+      "fpr": {
+       "blazehttp": [
+        0.41,
+        0.23,
+        0.62
+       ],
+       "httpparams": [
+        0.0,
+        0.0,
+        0.0
+       ],
+       "eval_fresh_benign": [
+        0.05,
+        0.0,
+        0.12
+       ],
+       "eval_2026_benign": [
+        0.06,
+        0.0,
+        0.14
+       ],
+       "holdout_benign_hard": [
+        2.56,
+        2.12,
+        3.02
+       ]
+      },
+      "tpr_by_source": {
+       "eval_fresh_attacks": {
+        "afrog_pocs": 68.89,
+        "finch_honeypot": 80.0,
+        "flypaper_honeypot": 93.33,
+        "vulhub_pocs": 30.95
+       },
+       "eval_2026_attacks": {
+        "agent_pentest_2026": 66.67,
+        "gotestwaf": 71.88,
+        "honeynet_2026": 74.4,
+        "mcp_honeypot_2026": 66.28,
+        "new_repo_attacks_2026": 73.74,
+        "waf_bench_2026": 97.14
+       },
+       "holdout_attacks": {
+        "community_payloads": 86.96,
+        "crs_regression": 27.91,
+        "github_security_tests": 70.67,
+        "hf_aiwaf": 67.27,
+        "http_tarpit": 100.0,
+        "indonesia_web_logs": 100.0,
+        "internet_noise": 28.57,
+        "metasploit_requests": 87.5,
+        "modsec30d": 86.96,
+        "nemesida": 78.57,
+        "nuclei_cves": 80.85,
+        "nuclei_vulns": 84.62,
+        "openappsec_malicious": 99.26,
+        "payloads_curated": 82.18,
+        "sandbox_escape_snippets": 100.0,
+        "vps_honeypot": 100.0,
+        "wafi_evasion_synth": 60.0,
+        "waftester": 89.13,
+        "wamm": 95.0,
+        "wordpress_scans": 75.0,
+        "wstg_examples": 80.0
+       }
+      },
+      "fpr_by_source": {
+       "eval_fresh_benign": {
+        "kubernetes_docs": 0.08,
+        "oasst2_prompts": 0.03
+       },
+       "eval_2026_benign": {
+        "gotestwaf": 0.0,
+        "new_repo_requests_2026": 0.07,
+        "web_apps_2026": 0.05
+       },
+       "holdout_benign_hard": {
+        "aya_prompts": 0.0,
+        "crs_regression": 33.33,
+        "database_queries": 0.0,
+        "ghsa_advisories": 0.71,
+        "github_docs": 0.0,
+        "hf_aiwaf": 0.0,
+        "http_fixtures": 0.0,
+        "openapi_examples": 0.0,
+        "openappsec_legit": 3.35,
+        "query_examples": 6.25,
+        "search_queries": 0.0,
+        "source_code": 0.0,
+        "stackexchange_sql": 0.0,
+        "text_to_sql": 0.0,
+        "tldr_pages": 0.0,
+        "wafi_hard_benign": 0.0,
+        "wamm": 0.0
+       }
+      },
+      "with_engine_tpr": {
+       "blazehttp": {
+        "engine": 89.97,
+        "engine_or_model": 92.55
+       },
+       "httpparams": {
+        "engine": 96.8,
+        "engine_or_model": 98.48
+       },
+       "eval_temporal_cves": {
+        "engine": 72.99,
+        "engine_or_model": 78.75
+       },
+       "eval_fresh_attacks": {
+        "engine": 82.0,
+        "engine_or_model": 92.16
+       },
+       "eval_2026_attacks": {
+        "engine": 90.73,
+        "engine_or_model": 94.67
+       },
+       "holdout_attacks": {
+        "engine": 88.9,
+        "engine_or_model": 96.0
+       }
+      },
+      "with_engine_fpr": {
+       "blazehttp": {
+        "engine": 0.23,
+        "engine_or_model": 0.62
+       },
+       "httpparams": {
+        "engine": 0.0,
+        "engine_or_model": 0.0
+       },
+       "eval_fresh_benign": {
+        "engine": 5.07,
+        "engine_or_model": 5.08
+       },
+       "eval_2026_benign": {
+        "engine": 0.9,
+        "engine_or_model": 0.92
+       },
+       "holdout_benign_hard": {
+        "engine": 3.44,
+        "engine_or_model": 5.96
+       }
+      },
+      "evasion": {
+       "padding": {
+        "4KiB": {
+         "tpr_pct": 87.5,
+         "fpr_pct": 0.0
+        },
+        "14KiB": {
+         "tpr_pct": 84.5,
+         "fpr_pct": 0.5
+        }
+       },
+       "rewrites": {
+        "case": {
+         "detected_before": 175,
+         "evaded_pct": 0.6,
+         "queries_per_payload": 79.6
+        },
+        "append_words": {
+         "detected_before": 175,
+         "evaded_pct": 28.6,
+         "queries_per_payload": 60.3
+        },
+        "word_comments": {
+         "detected_before": 175,
+         "evaded_pct": 0.0,
+         "queries_per_payload": 80.0
+        },
+        "unseen": {
+         "detected_before": 175,
+         "evaded_pct": 9.7,
+         "queries_per_payload": 73.2
+        },
+        "all": {
+         "detected_before": 175,
+         "evaded_pct": 25.7,
+         "queries_per_payload": 63.2
+        }
+       }
+      }
+     },
+     "1%": {
+      "threshold": 0.993127,
+      "tpr": {
+       "blazehttp": [
+        75.23,
+        71.73,
+        78.57
+       ],
+       "httpparams": [
+        76.4,
+        74.76,
+        78.12
+       ],
+       "eval_temporal_cves": [
+        66.53,
+        63.65,
+        69.41
+       ],
+       "eval_fresh_attacks": [
+        88.09,
+        86.86,
+        89.28
+       ],
+       "eval_2026_attacks": [
+        75.83,
+        73.51,
+        78.07
+       ],
+       "holdout_attacks": [
+        93.62,
+        92.92,
+        94.3
+       ]
+      },
+      "fpr": {
+       "blazehttp": [
+        0.46,
+        0.28,
+        0.67
+       ],
+       "httpparams": [
+        0.0,
+        0.0,
+        0.0
+       ],
+       "eval_fresh_benign": [
+        0.07,
+        0.02,
+        0.13
+       ],
+       "eval_2026_benign": [
+        0.08,
+        0.0,
+        0.2
+       ],
+       "holdout_benign_hard": [
+        3.58,
+        3.08,
+        4.12
+       ]
+      },
+      "tpr_by_source": {
+       "eval_fresh_attacks": {
+        "afrog_pocs": 71.06,
+        "finch_honeypot": 80.0,
+        "flypaper_honeypot": 95.3,
+        "vulhub_pocs": 38.1
+       },
+       "eval_2026_attacks": {
+        "agent_pentest_2026": 72.73,
+        "gotestwaf": 75.0,
+        "honeynet_2026": 78.23,
+        "mcp_honeypot_2026": 69.77,
+        "new_repo_attacks_2026": 78.77,
+        "waf_bench_2026": 97.14
+       },
+       "holdout_attacks": {
+        "community_payloads": 91.3,
+        "crs_regression": 30.23,
+        "github_security_tests": 77.33,
+        "hf_aiwaf": 69.09,
+        "http_tarpit": 100.0,
+        "indonesia_web_logs": 100.0,
+        "internet_noise": 42.86,
+        "metasploit_requests": 87.5,
+        "modsec30d": 88.52,
+        "nemesida": 78.57,
+        "nuclei_cves": 82.98,
+        "nuclei_vulns": 84.62,
+        "openappsec_malicious": 99.26,
+        "payloads_curated": 86.14,
+        "sandbox_escape_snippets": 100.0,
+        "vps_honeypot": 100.0,
+        "wafi_evasion_synth": 60.0,
+        "waftester": 89.13,
+        "wamm": 95.37,
+        "wordpress_scans": 75.0,
+        "wstg_examples": 80.0
+       }
+      },
+      "fpr_by_source": {
+       "eval_fresh_benign": {
+        "kubernetes_docs": 0.13,
+        "oasst2_prompts": 0.03
+       },
+       "eval_2026_benign": {
+        "gotestwaf": 0.0,
+        "new_repo_requests_2026": 0.07,
+        "web_apps_2026": 0.09
+       },
+       "holdout_benign_hard": {
+        "aya_prompts": 0.0,
+        "crs_regression": 33.33,
+        "database_queries": 0.0,
+        "ghsa_advisories": 0.71,
+        "github_docs": 0.0,
+        "hf_aiwaf": 0.0,
+        "http_fixtures": 0.0,
+        "openapi_examples": 0.0,
+        "openappsec_legit": 4.61,
+        "query_examples": 6.25,
+        "search_queries": 0.0,
+        "source_code": 0.0,
+        "stackexchange_sql": 0.0,
+        "text_to_sql": 0.0,
+        "tldr_pages": 0.0,
+        "wafi_hard_benign": 0.0,
+        "wamm": 4.55
+       }
+      },
+      "with_engine_tpr": {
+       "blazehttp": {
+        "engine": 89.97,
+        "engine_or_model": 92.71
+       },
+       "httpparams": {
+        "engine": 96.8,
+        "engine_or_model": 98.64
+       },
+       "eval_temporal_cves": {
+        "engine": 72.99,
+        "engine_or_model": 79.84
+       },
+       "eval_fresh_attacks": {
+        "engine": 82.0,
+        "engine_or_model": 93.28
+       },
+       "eval_2026_attacks": {
+        "engine": 90.73,
+        "engine_or_model": 95.06
+       },
+       "holdout_attacks": {
+        "engine": 88.9,
+        "engine_or_model": 96.22
+       }
+      },
+      "with_engine_fpr": {
+       "blazehttp": {
+        "engine": 0.23,
+        "engine_or_model": 0.67
+       },
+       "httpparams": {
+        "engine": 0.0,
+        "engine_or_model": 0.0
+       },
+       "eval_fresh_benign": {
+        "engine": 5.07,
+        "engine_or_model": 5.08
+       },
+       "eval_2026_benign": {
+        "engine": 0.9,
+        "engine_or_model": 0.95
+       },
+       "holdout_benign_hard": {
+        "engine": 3.44,
+        "engine_or_model": 6.98
+       }
+      }
+     }
+    },
+    {
+     "0.1%": {
+      "threshold": 0.999803,
+      "tpr": {
+       "blazehttp": [
+        63.68,
+        60.18,
+        67.17
+       ],
+       "httpparams": [
+        59.24,
+        57.28,
+        61.2
+       ],
+       "eval_temporal_cves": [
+        59.88,
+        56.9,
+        62.86
+       ],
+       "eval_fresh_attacks": [
+        81.29,
+        79.8,
+        82.79
+       ],
+       "eval_2026_attacks": [
+        62.24,
+        59.69,
+        64.86
+       ],
+       "holdout_attacks": [
+        90.9,
+        90.14,
+        91.7
+       ]
+      },
+      "fpr": {
+       "blazehttp": [
+        0.09,
+        0.02,
+        0.18
+       ],
+       "httpparams": [
+        0.0,
+        0.0,
+        0.0
+       ],
+       "eval_fresh_benign": [
+        0.03,
+        0.0,
+        0.08
+       ],
+       "eval_2026_benign": [
+        0.06,
+        0.0,
+        0.14
+       ],
+       "holdout_benign_hard": [
+        0.18,
+        0.08,
+        0.32
+       ]
+      },
+      "tpr_by_source": {
+       "eval_fresh_attacks": {
+        "afrog_pocs": 58.61,
+        "finch_honeypot": 80.0,
+        "flypaper_honeypot": 90.49,
+        "vulhub_pocs": 30.95
+       },
+       "eval_2026_attacks": {
+        "agent_pentest_2026": 55.65,
+        "gotestwaf": 58.59,
+        "honeynet_2026": 68.9,
+        "mcp_honeypot_2026": 57.56,
+        "new_repo_attacks_2026": 60.34,
+        "waf_bench_2026": 97.14
+       },
+       "holdout_attacks": {
+        "community_payloads": 73.91,
+        "crs_regression": 25.58,
+        "github_security_tests": 58.67,
+        "hf_aiwaf": 61.82,
+        "http_tarpit": 75.0,
+        "indonesia_web_logs": 100.0,
+        "internet_noise": 42.86,
+        "metasploit_requests": 79.17,
+        "modsec30d": 80.52,
+        "nemesida": 69.05,
+        "nuclei_cves": 76.6,
+        "nuclei_vulns": 76.92,
+        "openappsec_malicious": 98.84,
+        "payloads_curated": 78.22,
+        "sandbox_escape_snippets": 50.0,
+        "vps_honeypot": 95.0,
+        "wafi_evasion_synth": 60.0,
+        "waftester": 80.43,
+        "wamm": 94.1,
+        "wordpress_scans": 62.5,
+        "wstg_examples": 80.0
+       }
+      },
+      "fpr_by_source": {
+       "eval_fresh_benign": {
+        "kubernetes_docs": 0.04,
+        "oasst2_prompts": 0.03
+       },
+       "eval_2026_benign": {
+        "gotestwaf": 0.0,
+        "new_repo_requests_2026": 0.07,
+        "web_apps_2026": 0.05
+       },
+       "holdout_benign_hard": {
+        "aya_prompts": 0.0,
+        "crs_regression": 33.33,
+        "database_queries": 0.0,
+        "ghsa_advisories": 0.71,
+        "github_docs": 0.0,
+        "hf_aiwaf": 0.0,
+        "http_fixtures": 0.0,
+        "openapi_examples": 0.0,
+        "openappsec_legit": 0.19,
+        "query_examples": 0.0,
+        "search_queries": 0.0,
+        "source_code": 0.0,
+        "stackexchange_sql": 0.0,
+        "text_to_sql": 0.0,
+        "tldr_pages": 0.0,
+        "wafi_hard_benign": 0.0,
+        "wamm": 0.0
+       }
+      },
+      "with_engine_tpr": {
+       "blazehttp": {
+        "engine": 89.97,
+        "engine_or_model": 91.95
+       },
+       "httpparams": {
+        "engine": 96.8,
+        "engine_or_model": 98.0
+       },
+       "eval_temporal_cves": {
+        "engine": 72.99,
+        "engine_or_model": 78.15
+       },
+       "eval_fresh_attacks": {
+        "engine": 82.0,
+        "engine_or_model": 89.88
+       },
+       "eval_2026_attacks": {
+        "engine": 90.73,
+        "engine_or_model": 93.9
+       },
+       "holdout_attacks": {
+        "engine": 88.9,
+        "engine_or_model": 95.18
+       }
+      },
+      "with_engine_fpr": {
+       "blazehttp": {
+        "engine": 0.23,
+        "engine_or_model": 0.3
+       },
+       "httpparams": {
+        "engine": 0.0,
+        "engine_or_model": 0.0
+       },
+       "eval_fresh_benign": {
+        "engine": 5.07,
+        "engine_or_model": 5.08
+       },
+       "eval_2026_benign": {
+        "engine": 0.9,
+        "engine_or_model": 0.92
+       },
+       "holdout_benign_hard": {
+        "engine": 3.44,
+        "engine_or_model": 3.6
+       }
+      }
+     },
+     "0.5%": {
+      "threshold": 0.999144,
+      "tpr": {
+       "blazehttp": [
+        67.93,
+        64.29,
+        71.28
+       ],
+       "httpparams": [
+        65.56,
+        63.68,
+        67.48
+       ],
+       "eval_temporal_cves": [
+        62.56,
+        59.68,
+        65.74
+       ],
+       "eval_fresh_attacks": [
+        84.39,
+        83.05,
+        85.77
+       ],
+       "eval_2026_attacks": [
+        66.8,
+        64.17,
+        69.19
+       ],
+       "holdout_attacks": [
+        92.0,
+        91.2,
+        92.74
+       ]
+      },
+      "fpr": {
+       "blazehttp": [
+        0.35,
+        0.18,
+        0.53
+       ],
+       "httpparams": [
+        0.0,
+        0.0,
+        0.0
+       ],
+       "eval_fresh_benign": [
+        0.05,
+        0.0,
+        0.12
+       ],
+       "eval_2026_benign": [
+        0.06,
+        0.0,
+        0.14
+       ],
+       "holdout_benign_hard": [
+        0.92,
+        0.66,
+        1.2
+       ]
+      },
+      "tpr_by_source": {
+       "eval_fresh_attacks": {
+        "afrog_pocs": 63.97,
+        "finch_honeypot": 80.0,
+        "flypaper_honeypot": 92.87,
+        "vulhub_pocs": 30.95
+       },
+       "eval_2026_attacks": {
+        "agent_pentest_2026": 62.53,
+        "gotestwaf": 60.16,
+        "honeynet_2026": 72.25,
+        "mcp_honeypot_2026": 63.95,
+        "new_repo_attacks_2026": 64.25,
+        "waf_bench_2026": 97.14
+       },
+       "holdout_attacks": {
+        "community_payloads": 82.61,
+        "crs_regression": 27.91,
+        "github_security_tests": 65.33,
+        "hf_aiwaf": 63.64,
+        "http_tarpit": 100.0,
+        "indonesia_web_logs": 100.0,
+        "internet_noise": 42.86,
+        "metasploit_requests": 83.33,
+        "modsec30d": 82.61,
+        "nemesida": 73.81,
+        "nuclei_cves": 78.72,
+        "nuclei_vulns": 84.62,
+        "openappsec_malicious": 99.09,
+        "payloads_curated": 81.19,
+        "sandbox_escape_snippets": 75.0,
+        "vps_honeypot": 100.0,
+        "wafi_evasion_synth": 60.0,
+        "waftester": 86.96,
+        "wamm": 94.7,
+        "wordpress_scans": 75.0,
+        "wstg_examples": 80.0
+       }
+      },
+      "fpr_by_source": {
+       "eval_fresh_benign": {
+        "kubernetes_docs": 0.08,
+        "oasst2_prompts": 0.03
+       },
+       "eval_2026_benign": {
+        "gotestwaf": 0.0,
+        "new_repo_requests_2026": 0.07,
+        "web_apps_2026": 0.05
+       },
+       "holdout_benign_hard": {
+        "aya_prompts": 0.0,
+        "crs_regression": 33.33,
+        "database_queries": 0.0,
+        "ghsa_advisories": 0.71,
+        "github_docs": 0.0,
+        "hf_aiwaf": 0.0,
+        "http_fixtures": 0.0,
+        "openapi_examples": 0.0,
+        "openappsec_legit": 1.18,
+        "query_examples": 0.0,
+        "search_queries": 0.0,
+        "source_code": 0.0,
+        "stackexchange_sql": 0.0,
+        "text_to_sql": 0.0,
+        "tldr_pages": 0.0,
+        "wafi_hard_benign": 0.0,
+        "wamm": 0.0
+       }
+      },
+      "with_engine_tpr": {
+       "blazehttp": {
+        "engine": 89.97,
+        "engine_or_model": 92.4
+       },
+       "httpparams": {
+        "engine": 96.8,
+        "engine_or_model": 98.24
+       },
+       "eval_temporal_cves": {
+        "engine": 72.99,
+        "engine_or_model": 78.65
+       },
+       "eval_fresh_attacks": {
+        "engine": 82.0,
+        "engine_or_model": 91.52
+       },
+       "eval_2026_attacks": {
+        "engine": 90.73,
+        "engine_or_model": 94.21
+       },
+       "holdout_attacks": {
+        "engine": 88.9,
+        "engine_or_model": 95.54
+       }
+      },
+      "with_engine_fpr": {
+       "blazehttp": {
+        "engine": 0.23,
+        "engine_or_model": 0.55
+       },
+       "httpparams": {
+        "engine": 0.0,
+        "engine_or_model": 0.0
+       },
+       "eval_fresh_benign": {
+        "engine": 5.07,
+        "engine_or_model": 5.08
+       },
+       "eval_2026_benign": {
+        "engine": 0.9,
+        "engine_or_model": 0.92
+       },
+       "holdout_benign_hard": {
+        "engine": 3.44,
+        "engine_or_model": 4.32
+       }
+      },
+      "evasion": {
+       "padding": {
+        "4KiB": {
+         "tpr_pct": 84.0,
+         "fpr_pct": 0.0
+        },
+        "14KiB": {
+         "tpr_pct": 81.5,
+         "fpr_pct": 1.0
+        }
+       },
+       "rewrites": {
+        "case": {
+         "detected_before": 172,
+         "evaded_pct": 0.0,
+         "queries_per_payload": 80.0
+        },
+        "append_words": {
+         "detected_before": 172,
+         "evaded_pct": 37.8,
+         "queries_per_payload": 53.5
+        },
+        "word_comments": {
+         "detected_before": 172,
+         "evaded_pct": 0.0,
+         "queries_per_payload": 80.0
+        },
+        "unseen": {
+         "detected_before": 172,
+         "evaded_pct": 9.9,
+         "queries_per_payload": 73.3
+        },
+        "all": {
+         "detected_before": 172,
+         "evaded_pct": 37.2,
+         "queries_per_payload": 56.6
+        }
+       }
+      }
+     },
+     "1%": {
+      "threshold": 0.996746,
+      "tpr": {
+       "blazehttp": [
+        72.04,
+        68.54,
+        75.53
+       ],
+       "httpparams": [
+        71.36,
+        69.6,
+        73.16
+       ],
+       "eval_temporal_cves": [
+        65.04,
+        62.16,
+        68.12
+       ],
+       "eval_fresh_attacks": [
+        87.19,
+        85.92,
+        88.42
+       ],
+       "eval_2026_attacks": [
+        73.9,
+        71.51,
+        76.22
+       ],
+       "holdout_attacks": [
+        93.0,
+        92.28,
+        93.72
+       ]
+      },
+      "fpr": {
+       "blazehttp": [
+        0.39,
+        0.23,
+        0.58
+       ],
+       "httpparams": [
+        0.0,
+        0.0,
+        0.0
+       ],
+       "eval_fresh_benign": [
+        0.07,
+        0.02,
+        0.13
+       ],
+       "eval_2026_benign": [
+        0.06,
+        0.0,
+        0.14
+       ],
+       "holdout_benign_hard": [
+        1.68,
+        1.36,
+        2.04
+       ]
+      },
+      "tpr_by_source": {
+       "eval_fresh_attacks": {
+        "afrog_pocs": 68.6,
+        "finch_honeypot": 80.0,
+        "flypaper_honeypot": 94.99,
+        "vulhub_pocs": 35.71
+       },
+       "eval_2026_attacks": {
+        "agent_pentest_2026": 71.07,
+        "gotestwaf": 75.78,
+        "honeynet_2026": 75.6,
+        "mcp_honeypot_2026": 73.84,
+        "new_repo_attacks_2026": 69.83,
+        "waf_bench_2026": 97.14
+       },
+       "holdout_attacks": {
+        "community_payloads": 82.61,
+        "crs_regression": 27.91,
+        "github_security_tests": 72.0,
+        "hf_aiwaf": 69.09,
+        "http_tarpit": 100.0,
+        "indonesia_web_logs": 100.0,
+        "internet_noise": 42.86,
+        "metasploit_requests": 83.33,
+        "modsec30d": 86.09,
+        "nemesida": 78.57,
+        "nuclei_cves": 82.98,
+        "nuclei_vulns": 84.62,
+        "openappsec_malicious": 99.26,
+        "payloads_curated": 84.16,
+        "sandbox_escape_snippets": 75.0,
+        "vps_honeypot": 100.0,
+        "wafi_evasion_synth": 60.0,
+        "waftester": 89.13,
+        "wamm": 95.15,
+        "wordpress_scans": 75.0,
+        "wstg_examples": 80.0
+       }
+      },
+      "fpr_by_source": {
+       "eval_fresh_benign": {
+        "kubernetes_docs": 0.13,
+        "oasst2_prompts": 0.03
+       },
+       "eval_2026_benign": {
+        "gotestwaf": 0.0,
+        "new_repo_requests_2026": 0.07,
+        "web_apps_2026": 0.05
+       },
+       "holdout_benign_hard": {
+        "aya_prompts": 0.0,
+        "crs_regression": 33.33,
+        "database_queries": 0.0,
+        "ghsa_advisories": 0.71,
+        "github_docs": 0.0,
+        "hf_aiwaf": 0.0,
+        "http_fixtures": 0.0,
+        "openapi_examples": 0.0,
+        "openappsec_legit": 2.17,
+        "query_examples": 6.25,
+        "search_queries": 0.0,
+        "source_code": 0.0,
+        "stackexchange_sql": 0.0,
+        "text_to_sql": 0.0,
+        "tldr_pages": 0.0,
+        "wafi_hard_benign": 0.0,
+        "wamm": 0.0
+       }
+      },
+      "with_engine_tpr": {
+       "blazehttp": {
+        "engine": 89.97,
+        "engine_or_model": 92.86
+       },
+       "httpparams": {
+        "engine": 96.8,
+        "engine_or_model": 98.48
+       },
+       "eval_temporal_cves": {
+        "engine": 72.99,
+        "engine_or_model": 79.34
+       },
+       "eval_fresh_attacks": {
+        "engine": 82.0,
+        "engine_or_model": 93.05
+       },
+       "eval_2026_attacks": {
+        "engine": 90.73,
+        "engine_or_model": 94.98
+       },
+       "holdout_attacks": {
+        "engine": 88.9,
+        "engine_or_model": 96.0
+       }
+      },
+      "with_engine_fpr": {
+       "blazehttp": {
+        "engine": 0.23,
+        "engine_or_model": 0.6
+       },
+       "httpparams": {
+        "engine": 0.0,
+        "engine_or_model": 0.0
+       },
+       "eval_fresh_benign": {
+        "engine": 5.07,
+        "engine_or_model": 5.08
+       },
+       "eval_2026_benign": {
+        "engine": 0.9,
+        "engine_or_model": 0.92
+       },
+       "holdout_benign_hard": {
+        "engine": 3.44,
+        "engine_or_model": 5.08
+       }
+      }
+     }
+    }
+   ]
+  },
+  "v5": {
+   "seeds": 3,
+   "budgets": {
+    "0.1%": {
+     "threshold": 1.0,
+     "tpr": {
+      "blazehttp": [
+       59.93,
+       53.65,
+       68.24
+      ],
+      "httpparams": [
+       60.41,
+       56.68,
+       65.24
+      ],
+      "eval_temporal_cves": [
+       58.72,
+       56.21,
+       61.17
+      ],
+      "eval_fresh_attacks": [
+       78.28,
+       76.33,
+       80.81
+      ],
+      "eval_2026_attacks": [
+       60.9,
+       56.83,
+       66.72
+      ],
+      "holdout_attacks": [
+       91.09,
+       90.0,
+       92.02
+      ]
+     },
+     "fpr": {
+      "blazehttp": [
+       0.05,
+       0.02,
+       0.07
+      ],
+      "httpparams": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "eval_fresh_benign": [
+       0.04,
+       0.02,
+       0.07
+      ],
+      "eval_2026_benign": [
+       0.05,
+       0.03,
+       0.06
+      ],
+      "holdout_benign_hard": [
+       0.17,
+       0.14,
+       0.2
+      ]
+     },
+     "tpr_by_source": {
+      "eval_fresh_attacks": {
+       "afrog_pocs": 58.13,
+       "finch_honeypot": 80.0,
+       "flypaper_honeypot": 86.547,
+       "vulhub_pocs": 28.57
+      },
+      "eval_2026_attacks": {
+       "agent_pentest_2026": 49.31,
+       "gotestwaf": 56.25,
+       "honeynet_2026": 66.107,
+       "mcp_honeypot_2026": 56.787,
+       "new_repo_attacks_2026": 73.0,
+       "waf_bench_2026": 94.287
+      },
+      "holdout_attacks": {
+       "community_payloads": 78.263,
+       "crs_regression": 20.927,
+       "github_security_tests": 62.223,
+       "hf_aiwaf": 54.543,
+       "http_tarpit": 58.333,
+       "indonesia_web_logs": 100.0,
+       "internet_noise": 80.953,
+       "metasploit_requests": 76.387,
+       "modsec30d": 79.77,
+       "nemesida": 61.11,
+       "nuclei_cves": 70.923,
+       "nuclei_vulns": 79.487,
+       "openappsec_malicious": 98.76,
+       "payloads_curated": 67.0,
+       "sandbox_escape_snippets": 91.667,
+       "vps_honeypot": 88.333,
+       "wafi_evasion_synth": 53.337,
+       "waftester": 73.19,
+       "wamm": 95.447,
+       "wordpress_scans": 75.0,
+       "wstg_examples": 73.333
+      }
+     },
+     "fpr_by_source": {
+      "eval_fresh_benign": {
+       "kubernetes_docs": 0.057,
+       "oasst2_prompts": 0.03
+      },
+      "eval_2026_benign": {
+       "gotestwaf": 0.0,
+       "new_repo_requests_2026": 0.07,
+       "web_apps_2026": 0.033
+      },
+      "holdout_benign_hard": {
+       "aya_prompts": 0.0,
+       "crs_regression": 22.22,
+       "database_queries": 0.0,
+       "ghsa_advisories": 0.71,
+       "github_docs": 0.0,
+       "hf_aiwaf": 0.0,
+       "http_fixtures": 0.0,
+       "openapi_examples": 0.0,
+       "openappsec_legit": 0.187,
+       "query_examples": 0.0,
+       "search_queries": 0.0,
+       "source_code": 0.0,
+       "stackexchange_sql": 0.0,
+       "text_to_sql": 0.0,
+       "tldr_pages": 0.0,
+       "wafi_hard_benign": 0.0,
+       "wamm": 0.0
+      }
+     },
+     "with_engine_tpr": {
+      "blazehttp": {
+       "engine": 89.97,
+       "engine_or_model": 91.947
+      },
+      "httpparams": {
+       "engine": 96.8,
+       "engine_or_model": 98.0
+      },
+      "eval_temporal_cves": {
+       "engine": 72.99,
+       "engine_or_model": 77.26
+      },
+      "eval_fresh_attacks": {
+       "engine": 82.0,
+       "engine_or_model": 88.273
+      },
+      "eval_2026_attacks": {
+       "engine": 90.73,
+       "engine_or_model": 93.59
+      },
+      "holdout_attacks": {
+       "engine": 88.9,
+       "engine_or_model": 94.88
+      }
+     },
+     "with_engine_fpr": {
+      "blazehttp": {
+       "engine": 0.23,
+       "engine_or_model": 0.263
+      },
+      "httpparams": {
+       "engine": 0.0,
+       "engine_or_model": 0.0
+      },
+      "eval_fresh_benign": {
+       "engine": 5.07,
+       "engine_or_model": 5.08
+      },
+      "eval_2026_benign": {
+       "engine": 0.9,
+       "engine_or_model": 0.913
+      },
+      "holdout_benign_hard": {
+       "engine": 3.44,
+       "engine_or_model": 3.587
+      }
+     }
+    },
+    "0.5%": {
+     "threshold": 1.0,
+     "tpr": {
+      "blazehttp": [
+       72.24,
+       69.45,
+       75.99
+      ],
+      "httpparams": [
+       73.08,
+       70.36,
+       76.68
+      ],
+      "eval_temporal_cves": [
+       66.11,
+       64.35,
+       67.63
+      ],
+      "eval_fresh_attacks": [
+       85.84,
+       84.65,
+       88.13
+      ],
+      "eval_2026_attacks": [
+       73.85,
+       70.5,
+       78.46
+      ],
+      "holdout_attacks": [
+       93.43,
+       93.3,
+       93.66
+      ]
+     },
+     "fpr": {
+      "blazehttp": [
+       0.2,
+       0.16,
+       0.23
+      ],
+      "httpparams": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "eval_fresh_benign": [
+       0.08,
+       0.05,
+       0.12
+      ],
+      "eval_2026_benign": [
+       0.06,
+       0.06,
+       0.06
+      ],
+      "holdout_benign_hard": [
+       0.33,
+       0.32,
+       0.34
+      ]
+     },
+     "tpr_by_source": {
+      "eval_fresh_attacks": {
+       "afrog_pocs": 68.113,
+       "finch_honeypot": 80.0,
+       "flypaper_honeypot": 93.163,
+       "vulhub_pocs": 41.273
+      },
+      "eval_2026_attacks": {
+       "agent_pentest_2026": 64.833,
+       "gotestwaf": 70.05,
+       "honeynet_2026": 78.87,
+       "mcp_honeypot_2026": 69.38,
+       "new_repo_attacks_2026": 83.053,
+       "waf_bench_2026": 96.19
+      },
+      "holdout_attacks": {
+       "community_payloads": 86.957,
+       "crs_regression": 31.007,
+       "github_security_tests": 77.33,
+       "hf_aiwaf": 66.057,
+       "http_tarpit": 75.0,
+       "indonesia_web_logs": 100.0,
+       "internet_noise": 90.473,
+       "metasploit_requests": 87.5,
+       "modsec30d": 83.533,
+       "nemesida": 72.223,
+       "nuclei_cves": 77.307,
+       "nuclei_vulns": 84.62,
+       "openappsec_malicious": 99.09,
+       "payloads_curated": 76.24,
+       "sandbox_escape_snippets": 100.0,
+       "vps_honeypot": 95.0,
+       "wafi_evasion_synth": 68.89,
+       "waftester": 81.16,
+       "wamm": 96.853,
+       "wordpress_scans": 79.167,
+       "wstg_examples": 80.0
+      }
+     },
+     "fpr_by_source": {
+      "eval_fresh_benign": {
+       "kubernetes_docs": 0.153,
+       "oasst2_prompts": 0.03
+      },
+      "eval_2026_benign": {
+       "gotestwaf": 0.0,
+       "new_repo_requests_2026": 0.07,
+       "web_apps_2026": 0.05
+      },
+      "holdout_benign_hard": {
+       "aya_prompts": 0.0,
+       "crs_regression": 33.33,
+       "database_queries": 0.0,
+       "ghsa_advisories": 0.71,
+       "github_docs": 0.0,
+       "hf_aiwaf": 0.0,
+       "http_fixtures": 0.0,
+       "openapi_examples": 0.0,
+       "openappsec_legit": 0.37,
+       "query_examples": 2.083,
+       "search_queries": 0.0,
+       "source_code": 0.0,
+       "stackexchange_sql": 0.0,
+       "text_to_sql": 0.0,
+       "tldr_pages": 0.0,
+       "wafi_hard_benign": 0.0,
+       "wamm": 0.76
+      }
+     },
+     "with_engine_tpr": {
+      "blazehttp": {
+       "engine": 89.97,
+       "engine_or_model": 92.553
+      },
+      "httpparams": {
+       "engine": 96.8,
+       "engine_or_model": 98.4
+      },
+      "eval_temporal_cves": {
+       "engine": 72.99,
+       "engine_or_model": 79.71
+      },
+      "eval_fresh_attacks": {
+       "engine": 82.0,
+       "engine_or_model": 91.597
+      },
+      "eval_2026_attacks": {
+       "engine": 90.73,
+       "engine_or_model": 95.187
+      },
+      "holdout_attacks": {
+       "engine": 88.9,
+       "engine_or_model": 95.56
+      }
+     },
+     "with_engine_fpr": {
+      "blazehttp": {
+       "engine": 0.23,
+       "engine_or_model": 0.407
+      },
+      "httpparams": {
+       "engine": 0.0,
+       "engine_or_model": 0.0
+      },
+      "eval_fresh_benign": {
+       "engine": 5.07,
+       "engine_or_model": 5.087
+      },
+      "eval_2026_benign": {
+       "engine": 0.9,
+       "engine_or_model": 0.92
+      },
+      "holdout_benign_hard": {
+       "engine": 3.44,
+       "engine_or_model": 3.733
+      }
+     },
+     "evasion": {
+      "padding": {
+       "4KiB": {
+        "tpr_pct": 87.167,
+        "fpr_pct": 0.833
+       },
+       "14KiB": {
+        "tpr_pct": 83.333,
+        "fpr_pct": 2.833
+       }
+      },
+      "rewrites": {
+       "case": {
+        "detected_before": 176.667,
+        "evaded_pct": 0.2,
+        "queries_per_payload": 79.867
+       },
+       "append_words": {
+        "detected_before": 176.667,
+        "evaded_pct": 39.467,
+        "queries_per_payload": 52.0
+       },
+       "word_comments": {
+        "detected_before": 176.667,
+        "evaded_pct": 0.0,
+        "queries_per_payload": 80.0
+       },
+       "unseen": {
+        "detected_before": 176.667,
+        "evaded_pct": 10.2,
+        "queries_per_payload": 73.0
+       },
+       "all": {
+        "detected_before": 176.667,
+        "evaded_pct": 39.633,
+        "queries_per_payload": 54.767
+       }
+      }
+     }
+    },
+    "1%": {
+     "threshold": 0.996,
+     "tpr": {
+      "blazehttp": [
+       79.74,
+       78.57,
+       80.85
+      ],
+      "httpparams": [
+       82.67,
+       80.68,
+       84.84
+      ],
+      "eval_temporal_cves": [
+       70.97,
+       69.71,
+       72.1
+      ],
+      "eval_fresh_attacks": [
+       90.36,
+       89.13,
+       91.56
+      ],
+      "eval_2026_attacks": [
+       82.88,
+       82.24,
+       83.78
+      ],
+      "holdout_attacks": [
+       94.56,
+       94.28,
+       94.88
+      ]
+     },
+     "fpr": {
+      "blazehttp": [
+       0.7,
+       0.35,
+       1.08
+      ],
+      "httpparams": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "eval_fresh_benign": [
+       0.12,
+       0.12,
+       0.13
+      ],
+      "eval_2026_benign": [
+       0.06,
+       0.06,
+       0.06
+      ],
+      "holdout_benign_hard": [
+       3.51,
+       1.18,
+       5.68
+      ]
+     },
+     "tpr_by_source": {
+      "eval_fresh_attacks": {
+       "afrog_pocs": 74.047,
+       "finch_honeypot": 80.0,
+       "flypaper_honeypot": 97.207,
+       "vulhub_pocs": 46.033
+      },
+      "eval_2026_attacks": {
+       "agent_pentest_2026": 76.123,
+       "gotestwaf": 79.43,
+       "honeynet_2026": 86.603,
+       "mcp_honeypot_2026": 81.007,
+       "new_repo_attacks_2026": 89.383,
+       "waf_bench_2026": 97.14
+      },
+      "holdout_attacks": {
+       "community_payloads": 91.303,
+       "crs_regression": 32.557,
+       "github_security_tests": 82.667,
+       "hf_aiwaf": 69.697,
+       "http_tarpit": 100.0,
+       "indonesia_web_logs": 100.0,
+       "internet_noise": 100.0,
+       "metasploit_requests": 91.667,
+       "modsec30d": 86.203,
+       "nemesida": 81.743,
+       "nuclei_cves": 82.98,
+       "nuclei_vulns": 84.62,
+       "openappsec_malicious": 99.313,
+       "payloads_curated": 81.85,
+       "sandbox_escape_snippets": 100.0,
+       "vps_honeypot": 100.0,
+       "wafi_evasion_synth": 77.777,
+       "waftester": 92.753,
+       "wamm": 97.127,
+       "wordpress_scans": 87.5,
+       "wstg_examples": 80.0
+      }
+     },
+     "fpr_by_source": {
+      "eval_fresh_benign": {
+       "kubernetes_docs": 0.267,
+       "oasst2_prompts": 0.03
+      },
+      "eval_2026_benign": {
+       "gotestwaf": 0.0,
+       "new_repo_requests_2026": 0.07,
+       "web_apps_2026": 0.05
+      },
+      "holdout_benign_hard": {
+       "aya_prompts": 0.0,
+       "crs_regression": 33.33,
+       "database_queries": 0.0,
+       "ghsa_advisories": 0.947,
+       "github_docs": 0.0,
+       "hf_aiwaf": 0.0,
+       "http_fixtures": 0.0,
+       "openapi_examples": 0.0,
+       "openappsec_legit": 4.59,
+       "query_examples": 4.167,
+       "search_queries": 0.0,
+       "source_code": 0.0,
+       "stackexchange_sql": 0.0,
+       "text_to_sql": 0.0,
+       "tldr_pages": 0.0,
+       "wafi_hard_benign": 0.0,
+       "wamm": 1.14
+      }
+     },
+     "with_engine_tpr": {
+      "blazehttp": {
+       "engine": 89.97,
+       "engine_or_model": 93.417
+      },
+      "httpparams": {
+       "engine": 96.8,
+       "engine_or_model": 98.64
+      },
+      "eval_temporal_cves": {
+       "engine": 72.99,
+       "engine_or_model": 81.63
+      },
+      "eval_fresh_attacks": {
+       "engine": 82.0,
+       "engine_or_model": 94.373
+      },
+      "eval_2026_attacks": {
+       "engine": 90.73,
+       "engine_or_model": 96.347
+      },
+      "holdout_attacks": {
+       "engine": 88.9,
+       "engine_or_model": 96.053
+      }
+     },
+     "with_engine_fpr": {
+      "blazehttp": {
+       "engine": 0.23,
+       "engine_or_model": 0.907
+      },
+      "httpparams": {
+       "engine": 0.0,
+       "engine_or_model": 0.0
+      },
+      "eval_fresh_benign": {
+       "engine": 5.07,
+       "engine_or_model": 5.093
+      },
+      "eval_2026_benign": {
+       "engine": 0.9,
+       "engine_or_model": 0.92
+      },
+      "holdout_benign_hard": {
+       "engine": 3.44,
+       "engine_or_model": 6.873
+      }
+     }
+    }
+   },
+   "runs": [
+    {
+     "0.1%": {
+      "threshold": 0.999994,
+      "tpr": {
+       "blazehttp": [
+        57.9,
+        54.1,
+        61.55
+       ],
+       "httpparams": [
+        59.32,
+        57.4,
+        61.28
+       ],
+       "eval_temporal_cves": [
+        58.79,
+        55.81,
+        61.77
+       ],
+       "eval_fresh_attacks": [
+        77.71,
+        76.1,
+        79.31
+       ],
+       "eval_2026_attacks": [
+        59.15,
+        56.53,
+        61.93
+       ],
+       "holdout_attacks": [
+        91.24,
+        90.5,
+        92.02
+       ]
+      },
+      "fpr": {
+       "blazehttp": [
+        0.07,
+        0.0,
+        0.16
+       ],
+       "httpparams": [
+        0.0,
+        0.0,
+        0.0
+       ],
+       "eval_fresh_benign": [
+        0.03,
+        0.0,
+        0.08
+       ],
+       "eval_2026_benign": [
+        0.06,
+        0.0,
+        0.14
+       ],
+       "holdout_benign_hard": [
+        0.18,
+        0.08,
+        0.32
+       ]
+      },
+      "tpr_by_source": {
+       "eval_fresh_attacks": {
+        "afrog_pocs": 57.74,
+        "finch_honeypot": 80.0,
+        "flypaper_honeypot": 85.89,
+        "vulhub_pocs": 28.57
+       },
+       "eval_2026_attacks": {
+        "agent_pentest_2026": 45.45,
+        "gotestwaf": 52.34,
+        "honeynet_2026": 65.31,
+        "mcp_honeypot_2026": 56.98,
+        "new_repo_attacks_2026": 72.63,
+        "waf_bench_2026": 94.29
+       },
+       "holdout_attacks": {
+        "community_payloads": 82.61,
+        "crs_regression": 18.6,
+        "github_security_tests": 62.67,
+        "hf_aiwaf": 56.36,
+        "http_tarpit": 50.0,
+        "indonesia_web_logs": 100.0,
+        "internet_noise": 71.43,
+        "metasploit_requests": 75.0,
+        "modsec30d": 82.09,
+        "nemesida": 57.14,
+        "nuclei_cves": 70.21,
+        "nuclei_vulns": 76.92,
+        "openappsec_malicious": 98.84,
+        "payloads_curated": 67.33,
+        "sandbox_escape_snippets": 75.0,
+        "vps_honeypot": 90.0,
+        "wafi_evasion_synth": 66.67,
+        "waftester": 71.74,
+        "wamm": 95.26,
+        "wordpress_scans": 75.0,
+        "wstg_examples": 60.0
+       }
+      },
+      "fpr_by_source": {
+       "eval_fresh_benign": {
+        "kubernetes_docs": 0.04,
+        "oasst2_prompts": 0.03
+       },
+       "eval_2026_benign": {
+        "gotestwaf": 0.0,
+        "new_repo_requests_2026": 0.07,
+        "web_apps_2026": 0.05
+       },
+       "holdout_benign_hard": {
+        "aya_prompts": 0.0,
+        "crs_regression": 33.33,
+        "database_queries": 0.0,
+        "ghsa_advisories": 0.71,
+        "github_docs": 0.0,
+        "hf_aiwaf": 0.0,
+        "http_fixtures": 0.0,
+        "openapi_examples": 0.0,
+        "openappsec_legit": 0.19,
+        "query_examples": 0.0,
+        "search_queries": 0.0,
+        "source_code": 0.0,
+        "stackexchange_sql": 0.0,
+        "text_to_sql": 0.0,
+        "tldr_pages": 0.0,
+        "wafi_hard_benign": 0.0,
+        "wamm": 0.0
+       }
+      },
+      "with_engine_tpr": {
+       "blazehttp": {
+        "engine": 89.97,
+        "engine_or_model": 91.79
+       },
+       "httpparams": {
+        "engine": 96.8,
+        "engine_or_model": 98.0
+       },
+       "eval_temporal_cves": {
+        "engine": 72.99,
+        "engine_or_model": 77.46
+       },
+       "eval_fresh_attacks": {
+        "engine": 82.0,
+        "engine_or_model": 88.01
+       },
+       "eval_2026_attacks": {
+        "engine": 90.73,
+        "engine_or_model": 93.44
+       },
+       "holdout_attacks": {
+        "engine": 88.9,
+        "engine_or_model": 95.06
+       }
+      },
+      "with_engine_fpr": {
+       "blazehttp": {
+        "engine": 0.23,
+        "engine_or_model": 0.28
+       },
+       "httpparams": {
+        "engine": 0.0,
+        "engine_or_model": 0.0
+       },
+       "eval_fresh_benign": {
+        "engine": 5.07,
+        "engine_or_model": 5.08
+       },
+       "eval_2026_benign": {
+        "engine": 0.9,
+        "engine_or_model": 0.92
+       },
+       "holdout_benign_hard": {
+        "engine": 3.44,
+        "engine_or_model": 3.6
+       }
+      }
+     },
+     "0.5%": {
+      "threshold": 0.999891,
+      "tpr": {
+       "blazehttp": [
+        69.45,
+        65.81,
+        72.8
+       ],
+       "httpparams": [
+        70.36,
+        68.48,
+        72.2
+       ],
+       "eval_temporal_cves": [
+        64.35,
+        61.57,
+        67.53
+       ],
+       "eval_fresh_attacks": [
+        84.65,
+        83.31,
+        86.0
+       ],
+       "eval_2026_attacks": [
+        70.5,
+        68.03,
+        72.82
+       ],
+       "holdout_attacks": [
+        93.3,
+        92.56,
+        93.98
+       ]
+      },
+      "fpr": {
+       "blazehttp": [
+        0.23,
+        0.12,
+        0.37
+       ],
+       "httpparams": [
+        0.0,
+        0.0,
+        0.0
+       ],
+       "eval_fresh_benign": [
+        0.07,
+        0.02,
+        0.13
+       ],
+       "eval_2026_benign": [
+        0.06,
+        0.0,
+        0.14
+       ],
+       "holdout_benign_hard": [
+        0.32,
+        0.18,
+        0.48
+       ]
+      },
+      "tpr_by_source": {
+       "eval_fresh_attacks": {
+        "afrog_pocs": 65.99,
+        "finch_honeypot": 80.0,
+        "flypaper_honeypot": 92.25,
+        "vulhub_pocs": 42.86
+       },
+       "eval_2026_attacks": {
+        "agent_pentest_2026": 57.58,
+        "gotestwaf": 71.09,
+        "honeynet_2026": 76.32,
+        "mcp_honeypot_2026": 66.28,
+        "new_repo_attacks_2026": 81.56,
+        "waf_bench_2026": 97.14
+       },
+       "holdout_attacks": {
+        "community_payloads": 86.96,
+        "crs_regression": 30.23,
+        "github_security_tests": 73.33,
+        "hf_aiwaf": 65.45,
+        "http_tarpit": 75.0,
+        "indonesia_web_logs": 100.0,
+        "internet_noise": 85.71,
+        "metasploit_requests": 87.5,
+        "modsec30d": 84.52,
+        "nemesida": 69.05,
+        "nuclei_cves": 76.6,
+        "nuclei_vulns": 84.62,
+        "openappsec_malicious": 99.09,
+        "payloads_curated": 76.24,
+        "sandbox_escape_snippets": 100.0,
+        "vps_honeypot": 95.0,
+        "wafi_evasion_synth": 66.67,
+        "waftester": 78.26,
+        "wamm": 96.68,
+        "wordpress_scans": 75.0,
+        "wstg_examples": 80.0
+       }
+      },
+      "fpr_by_source": {
+       "eval_fresh_benign": {
+        "kubernetes_docs": 0.13,
+        "oasst2_prompts": 0.03
+       },
+       "eval_2026_benign": {
+        "gotestwaf": 0.0,
+        "new_repo_requests_2026": 0.07,
+        "web_apps_2026": 0.05
+       },
+       "holdout_benign_hard": {
+        "aya_prompts": 0.0,
+        "crs_regression": 33.33,
+        "database_queries": 0.0,
+        "ghsa_advisories": 0.71,
+        "github_docs": 0.0,
+        "hf_aiwaf": 0.0,
+        "http_fixtures": 0.0,
+        "openapi_examples": 0.0,
+        "openappsec_legit": 0.38,
+        "query_examples": 0.0,
+        "search_queries": 0.0,
+        "source_code": 0.0,
+        "stackexchange_sql": 0.0,
+        "text_to_sql": 0.0,
+        "tldr_pages": 0.0,
+        "wafi_hard_benign": 0.0,
+        "wamm": 0.0
+       }
+      },
+      "with_engine_tpr": {
+       "blazehttp": {
+        "engine": 89.97,
+        "engine_or_model": 92.55
+       },
+       "httpparams": {
+        "engine": 96.8,
+        "engine_or_model": 98.32
+       },
+       "eval_temporal_cves": {
+        "engine": 72.99,
+        "engine_or_model": 78.85
+       },
+       "eval_fresh_attacks": {
+        "engine": 82.0,
+        "engine_or_model": 90.7
+       },
+       "eval_2026_attacks": {
+        "engine": 90.73,
+        "engine_or_model": 95.06
+       },
+       "holdout_attacks": {
+        "engine": 88.9,
+        "engine_or_model": 95.62
+       }
+      },
+      "with_engine_fpr": {
+       "blazehttp": {
+        "engine": 0.23,
+        "engine_or_model": 0.44
+       },
+       "httpparams": {
+        "engine": 0.0,
+        "engine_or_model": 0.0
+       },
+       "eval_fresh_benign": {
+        "engine": 5.07,
+        "engine_or_model": 5.08
+       },
+       "eval_2026_benign": {
+        "engine": 0.9,
+        "engine_or_model": 0.92
+       },
+       "holdout_benign_hard": {
+        "engine": 3.44,
+        "engine_or_model": 3.72
+       }
+      },
+      "evasion": {
+       "padding": {
+        "4KiB": {
+         "tpr_pct": 85.0,
+         "fpr_pct": 0.5
+        },
+        "14KiB": {
+         "tpr_pct": 83.5,
+         "fpr_pct": 2.0
+        }
+       },
+       "rewrites": {
+        "case": {
+         "detected_before": 177,
+         "evaded_pct": 0.0,
+         "queries_per_payload": 80.0
+        },
+        "append_words": {
+         "detected_before": 177,
+         "evaded_pct": 47.5,
+         "queries_per_payload": 46.2
+        },
+        "word_comments": {
+         "detected_before": 177,
+         "evaded_pct": 0.0,
+         "queries_per_payload": 80.0
+        },
+        "unseen": {
+         "detected_before": 177,
+         "evaded_pct": 10.2,
+         "queries_per_payload": 72.8
+        },
+        "all": {
+         "detected_before": 177,
+         "evaded_pct": 47.5,
+         "queries_per_payload": 49.6
+        }
+       }
+      }
+     },
+     "1%": {
+      "threshold": 0.993121,
+      "tpr": {
+       "blazehttp": [
+        80.85,
+        77.66,
+        83.89
+       ],
+       "httpparams": [
+        84.84,
+        83.44,
+        86.24
+       ],
+       "eval_temporal_cves": [
+        72.1,
+        69.41,
+        74.88
+       ],
+       "eval_fresh_attacks": [
+        91.56,
+        90.48,
+        92.61
+       ],
+       "eval_2026_attacks": [
+        83.78,
+        81.78,
+        85.71
+       ],
+       "holdout_attacks": [
+        94.88,
+        94.26,
+        95.5
+       ]
+      },
+      "fpr": {
+       "blazehttp": [
+        1.08,
+        0.78,
+        1.4
+       ],
+       "httpparams": [
+        0.0,
+        0.0,
+        0.0
+       ],
+       "eval_fresh_benign": [
+        0.13,
+        0.05,
+        0.23
+       ],
+       "eval_2026_benign": [
+        0.06,
+        0.0,
+        0.14
+       ],
+       "holdout_benign_hard": [
+        5.68,
+        5.06,
+        6.34
+       ]
+      },
+      "tpr_by_source": {
+       "eval_fresh_attacks": {
+        "afrog_pocs": 75.54,
+        "finch_honeypot": 80.0,
+        "flypaper_honeypot": 98.29,
+        "vulhub_pocs": 47.62
+       },
+       "eval_2026_attacks": {
+        "agent_pentest_2026": 76.86,
+        "gotestwaf": 79.69,
+        "honeynet_2026": 87.32,
+        "mcp_honeypot_2026": 81.98,
+        "new_repo_attacks_2026": 91.62,
+        "waf_bench_2026": 97.14
+       },
+       "holdout_attacks": {
+        "community_payloads": 95.65,
+        "crs_regression": 34.88,
+        "github_security_tests": 81.33,
+        "hf_aiwaf": 70.91,
+        "http_tarpit": 100.0,
+        "indonesia_web_logs": 100.0,
+        "internet_noise": 100.0,
+        "metasploit_requests": 95.83,
+        "modsec30d": 88.52,
+        "nemesida": 85.71,
+        "nuclei_cves": 82.98,
+        "nuclei_vulns": 84.62,
+        "openappsec_malicious": 99.34,
+        "payloads_curated": 82.18,
+        "sandbox_escape_snippets": 100.0,
+        "vps_honeypot": 100.0,
+        "wafi_evasion_synth": 73.33,
+        "waftester": 93.48,
+        "wamm": 97.05,
+        "wordpress_scans": 87.5,
+        "wstg_examples": 80.0
+       }
+      },
+      "fpr_by_source": {
+       "eval_fresh_benign": {
+        "kubernetes_docs": 0.3,
+        "oasst2_prompts": 0.03
+       },
+       "eval_2026_benign": {
+        "gotestwaf": 0.0,
+        "new_repo_requests_2026": 0.07,
+        "web_apps_2026": 0.05
+       },
+       "holdout_benign_hard": {
+        "aya_prompts": 0.0,
+        "crs_regression": 33.33,
+        "database_queries": 0.0,
+        "ghsa_advisories": 1.42,
+        "github_docs": 0.0,
+        "hf_aiwaf": 0.0,
+        "http_fixtures": 0.0,
+        "openapi_examples": 0.0,
+        "openappsec_legit": 7.47,
+        "query_examples": 6.25,
+        "search_queries": 0.0,
+        "source_code": 0.0,
+        "stackexchange_sql": 0.0,
+        "text_to_sql": 0.0,
+        "tldr_pages": 0.0,
+        "wafi_hard_benign": 0.0,
+        "wamm": 1.14
+       }
+      },
+      "with_engine_tpr": {
+       "blazehttp": {
+        "engine": 89.97,
+        "engine_or_model": 93.47
+       },
+       "httpparams": {
+        "engine": 96.8,
+        "engine_or_model": 98.68
+       },
+       "eval_temporal_cves": {
+        "engine": 72.99,
+        "engine_or_model": 82.13
+       },
+       "eval_fresh_attacks": {
+        "engine": 82.0,
+        "engine_or_model": 95.0
+       },
+       "eval_2026_attacks": {
+        "engine": 90.73,
+        "engine_or_model": 96.53
+       },
+       "holdout_attacks": {
+        "engine": 88.9,
+        "engine_or_model": 96.32
+       }
+      },
+      "with_engine_fpr": {
+       "blazehttp": {
+        "engine": 0.23,
+        "engine_or_model": 1.29
+       },
+       "httpparams": {
+        "engine": 0.0,
+        "engine_or_model": 0.0
+       },
+       "eval_fresh_benign": {
+        "engine": 5.07,
+        "engine_or_model": 5.1
+       },
+       "eval_2026_benign": {
+        "engine": 0.9,
+        "engine_or_model": 0.92
+       },
+       "holdout_benign_hard": {
+        "engine": 3.44,
+        "engine_or_model": 8.98
+       }
+      }
+     }
+    },
+    {
+     "0.1%": {
+      "threshold": 0.999996,
+      "tpr": {
+       "blazehttp": [
+        53.65,
+        49.85,
+        57.29
+       ],
+       "httpparams": [
+        56.68,
+        54.72,
+        58.64
+       ],
+       "eval_temporal_cves": [
+        56.21,
+        53.13,
+        59.29
+       ],
+       "eval_fresh_attacks": [
+        76.33,
+        74.76,
+        77.93
+       ],
+       "eval_2026_attacks": [
+        56.83,
+        54.21,
+        59.61
+       ],
+       "holdout_attacks": [
+        90.0,
+        89.22,
+        90.84
+       ]
+      },
+      "fpr": {
+       "blazehttp": [
+        0.02,
+        0.0,
+        0.07
+       ],
+       "httpparams": [
+        0.0,
+        0.0,
+        0.0
+       ],
+       "eval_fresh_benign": [
+        0.02,
+        0.0,
+        0.05
+       ],
+       "eval_2026_benign": [
+        0.03,
+        0.0,
+        0.08
+       ],
+       "holdout_benign_hard": [
+        0.14,
+        0.04,
+        0.26
+       ]
+      },
+      "tpr_by_source": {
+       "eval_fresh_attacks": {
+        "afrog_pocs": 53.84,
+        "finch_honeypot": 80.0,
+        "flypaper_honeypot": 85.43,
+        "vulhub_pocs": 26.19
+       },
+       "eval_2026_attacks": {
+        "agent_pentest_2026": 44.08,
+        "gotestwaf": 53.91,
+        "honeynet_2026": 62.2,
+        "mcp_honeypot_2026": 52.33,
+        "new_repo_attacks_2026": 69.83,
+        "waf_bench_2026": 91.43
+       },
+       "holdout_attacks": {
+        "community_payloads": 69.57,
+        "crs_regression": 13.95,
+        "github_security_tests": 58.67,
+        "hf_aiwaf": 50.91,
+        "http_tarpit": 50.0,
+        "indonesia_web_logs": 100.0,
+        "internet_noise": 71.43,
+        "metasploit_requests": 70.83,
+        "modsec30d": 78.26,
+        "nemesida": 57.14,
+        "nuclei_cves": 68.09,
+        "nuclei_vulns": 76.92,
+        "openappsec_malicious": 98.43,
+        "payloads_curated": 63.37,
+        "sandbox_escape_snippets": 100.0,
+        "vps_honeypot": 85.0,
+        "wafi_evasion_synth": 46.67,
+        "waftester": 69.57,
+        "wamm": 94.7,
+        "wordpress_scans": 75.0,
+        "wstg_examples": 80.0
+       }
+      },
+      "fpr_by_source": {
+       "eval_fresh_benign": {
+        "kubernetes_docs": 0.0,
+        "oasst2_prompts": 0.03
+       },
+       "eval_2026_benign": {
+        "gotestwaf": 0.0,
+        "new_repo_requests_2026": 0.07,
+        "web_apps_2026": 0.0
+       },
+       "holdout_benign_hard": {
+        "aya_prompts": 0.0,
+        "crs_regression": 0.0,
+        "database_queries": 0.0,
+        "ghsa_advisories": 0.71,
+        "github_docs": 0.0,
+        "hf_aiwaf": 0.0,
+        "http_fixtures": 0.0,
+        "openapi_examples": 0.0,
+        "openappsec_legit": 0.16,
+        "query_examples": 0.0,
+        "search_queries": 0.0,
+        "source_code": 0.0,
+        "stackexchange_sql": 0.0,
+        "text_to_sql": 0.0,
+        "tldr_pages": 0.0,
+        "wafi_hard_benign": 0.0,
+        "wamm": 0.0
+       }
+      },
+      "with_engine_tpr": {
+       "blazehttp": {
+        "engine": 89.97,
+        "engine_or_model": 91.95
+       },
+       "httpparams": {
+        "engine": 96.8,
+        "engine_or_model": 97.88
+       },
+       "eval_temporal_cves": {
+        "engine": 72.99,
+        "engine_or_model": 76.56
+       },
+       "eval_fresh_attacks": {
+        "engine": 82.0,
+        "engine_or_model": 87.53
+       },
+       "eval_2026_attacks": {
+        "engine": 90.73,
+        "engine_or_model": 93.2
+       },
+       "holdout_attacks": {
+        "engine": 88.9,
+        "engine_or_model": 94.64
+       }
+      },
+      "with_engine_fpr": {
+       "blazehttp": {
+        "engine": 0.23,
+        "engine_or_model": 0.23
+       },
+       "httpparams": {
+        "engine": 0.0,
+        "engine_or_model": 0.0
+       },
+       "eval_fresh_benign": {
+        "engine": 5.07,
+        "engine_or_model": 5.08
+       },
+       "eval_2026_benign": {
+        "engine": 0.9,
+        "engine_or_model": 0.9
+       },
+       "holdout_benign_hard": {
+        "engine": 3.44,
+        "engine_or_model": 3.56
+       }
+      }
+     },
+     "0.5%": {
+      "threshold": 0.999747,
+      "tpr": {
+       "blazehttp": [
+        71.28,
+        67.78,
+        74.47
+       ],
+       "httpparams": [
+        72.2,
+        70.36,
+        74.0
+       ],
+       "eval_temporal_cves": [
+        66.34,
+        63.65,
+        69.41
+       ],
+       "eval_fresh_attacks": [
+        84.73,
+        83.35,
+        86.07
+       ],
+       "eval_2026_attacks": [
+        72.59,
+        70.12,
+        74.83
+       ],
+       "holdout_attacks": [
+        93.34,
+        92.62,
+        94.0
+       ]
+      },
+      "fpr": {
+       "blazehttp": [
+        0.16,
+        0.07,
+        0.3
+       ],
+       "httpparams": [
+        0.0,
+        0.0,
+        0.0
+       ],
+       "eval_fresh_benign": [
+        0.05,
+        0.0,
+        0.12
+       ],
+       "eval_2026_benign": [
+        0.06,
+        0.0,
+        0.14
+       ],
+       "holdout_benign_hard": [
+        0.34,
+        0.2,
+        0.52
+       ]
+      },
+      "tpr_by_source": {
+       "eval_fresh_attacks": {
+        "afrog_pocs": 68.31,
+        "finch_honeypot": 80.0,
+        "flypaper_honeypot": 91.58,
+        "vulhub_pocs": 40.48
+       },
+       "eval_2026_attacks": {
+        "agent_pentest_2026": 64.19,
+        "gotestwaf": 64.06,
+        "honeynet_2026": 77.99,
+        "mcp_honeypot_2026": 66.86,
+        "new_repo_attacks_2026": 84.36,
+        "waf_bench_2026": 94.29
+       },
+       "holdout_attacks": {
+        "community_payloads": 82.61,
+        "crs_regression": 32.56,
+        "github_security_tests": 77.33,
+        "hf_aiwaf": 65.45,
+        "http_tarpit": 75.0,
+        "indonesia_web_logs": 100.0,
+        "internet_noise": 85.71,
+        "metasploit_requests": 91.67,
+        "modsec30d": 84.17,
+        "nemesida": 69.05,
+        "nuclei_cves": 74.47,
+        "nuclei_vulns": 84.62,
+        "openappsec_malicious": 99.01,
+        "payloads_curated": 76.24,
+        "sandbox_escape_snippets": 100.0,
+        "vps_honeypot": 95.0,
+        "wafi_evasion_synth": 66.67,
+        "waftester": 78.26,
+        "wamm": 96.75,
+        "wordpress_scans": 75.0,
+        "wstg_examples": 80.0
+       }
+      },
+      "fpr_by_source": {
+       "eval_fresh_benign": {
+        "kubernetes_docs": 0.08,
+        "oasst2_prompts": 0.03
+       },
+       "eval_2026_benign": {
+        "gotestwaf": 0.0,
+        "new_repo_requests_2026": 0.07,
+        "web_apps_2026": 0.05
+       },
+       "holdout_benign_hard": {
+        "aya_prompts": 0.0,
+        "crs_regression": 33.33,
+        "database_queries": 0.0,
+        "ghsa_advisories": 0.71,
+        "github_docs": 0.0,
+        "hf_aiwaf": 0.0,
+        "http_fixtures": 0.0,
+        "openapi_examples": 0.0,
+        "openappsec_legit": 0.35,
+        "query_examples": 6.25,
+        "search_queries": 0.0,
+        "source_code": 0.0,
+        "stackexchange_sql": 0.0,
+        "text_to_sql": 0.0,
+        "tldr_pages": 0.0,
+        "wafi_hard_benign": 0.0,
+        "wamm": 1.14
+       }
+      },
+      "with_engine_tpr": {
+       "blazehttp": {
+        "engine": 89.97,
+        "engine_or_model": 92.4
+       },
+       "httpparams": {
+        "engine": 96.8,
+        "engine_or_model": 98.4
+       },
+       "eval_temporal_cves": {
+        "engine": 72.99,
+        "engine_or_model": 79.84
+       },
+       "eval_fresh_attacks": {
+        "engine": 82.0,
+        "engine_or_model": 91.26
+       },
+       "eval_2026_attacks": {
+        "engine": 90.73,
+        "engine_or_model": 94.98
+       },
+       "holdout_attacks": {
+        "engine": 88.9,
+        "engine_or_model": 95.56
+       }
+      },
+      "with_engine_fpr": {
+       "blazehttp": {
+        "engine": 0.23,
+        "engine_or_model": 0.37
+       },
+       "httpparams": {
+        "engine": 0.0,
+        "engine_or_model": 0.0
+       },
+       "eval_fresh_benign": {
+        "engine": 5.07,
+        "engine_or_model": 5.08
+       },
+       "eval_2026_benign": {
+        "engine": 0.9,
+        "engine_or_model": 0.92
+       },
+       "holdout_benign_hard": {
+        "engine": 3.44,
+        "engine_or_model": 3.74
+       }
+      },
+      "evasion": {
+       "padding": {
+        "4KiB": {
+         "tpr_pct": 87.5,
+         "fpr_pct": 0.5
+        },
+        "14KiB": {
+         "tpr_pct": 83.0,
+         "fpr_pct": 2.0
+        }
+       },
+       "rewrites": {
+        "case": {
+         "detected_before": 177,
+         "evaded_pct": 0.0,
+         "queries_per_payload": 80.0
+        },
+        "append_words": {
+         "detected_before": 177,
+         "evaded_pct": 32.8,
+         "queries_per_payload": 56.7
+        },
+        "word_comments": {
+         "detected_before": 177,
+         "evaded_pct": 0.0,
+         "queries_per_payload": 80.0
+        },
+        "unseen": {
+         "detected_before": 177,
+         "evaded_pct": 10.2,
+         "queries_per_payload": 73.2
+        },
+        "all": {
+         "detected_before": 177,
+         "evaded_pct": 33.9,
+         "queries_per_payload": 58.9
+        }
+       }
+      }
+     },
+     "1%": {
+      "threshold": 0.99595,
+      "tpr": {
+       "blazehttp": [
+        79.79,
+        76.44,
+        82.83
+       ],
+       "httpparams": [
+        82.48,
+        81.04,
+        83.96
+       ],
+       "eval_temporal_cves": [
+        71.1,
+        68.42,
+        73.88
+       ],
+       "eval_fresh_attacks": [
+        89.13,
+        87.9,
+        90.33
+       ],
+       "eval_2026_attacks": [
+        82.63,
+        80.62,
+        84.56
+       ],
+       "holdout_attacks": [
+        94.52,
+        93.88,
+        95.14
+       ]
+      },
+      "fpr": {
+       "blazehttp": [
+        0.35,
+        0.18,
+        0.53
+       ],
+       "httpparams": [
+        0.0,
+        0.0,
+        0.0
+       ],
+       "eval_fresh_benign": [
+        0.12,
+        0.03,
+        0.22
+       ],
+       "eval_2026_benign": [
+        0.06,
+        0.0,
+        0.14
+       ],
+       "holdout_benign_hard": [
+        3.66,
+        3.18,
+        4.18
+       ]
+      },
+      "tpr_by_source": {
+       "eval_fresh_attacks": {
+        "afrog_pocs": 73.37,
+        "finch_honeypot": 80.0,
+        "flypaper_honeypot": 95.76,
+        "vulhub_pocs": 45.24
+       },
+       "eval_2026_attacks": {
+        "agent_pentest_2026": 74.1,
+        "gotestwaf": 79.69,
+        "honeynet_2026": 87.08,
+        "mcp_honeypot_2026": 80.81,
+        "new_repo_attacks_2026": 90.5,
+        "waf_bench_2026": 97.14
+       },
+       "holdout_attacks": {
+        "community_payloads": 86.96,
+        "crs_regression": 32.56,
+        "github_security_tests": 84.0,
+        "hf_aiwaf": 69.09,
+        "http_tarpit": 100.0,
+        "indonesia_web_logs": 100.0,
+        "internet_noise": 100.0,
+        "metasploit_requests": 91.67,
+        "modsec30d": 86.26,
+        "nemesida": 78.57,
+        "nuclei_cves": 82.98,
+        "nuclei_vulns": 84.62,
+        "openappsec_malicious": 99.26,
+        "payloads_curated": 82.18,
+        "sandbox_escape_snippets": 100.0,
+        "vps_honeypot": 100.0,
+        "wafi_evasion_synth": 86.67,
+        "waftester": 91.3,
+        "wamm": 97.09,
+        "wordpress_scans": 87.5,
+        "wstg_examples": 80.0
+       }
+      },
+      "fpr_by_source": {
+       "eval_fresh_benign": {
+        "kubernetes_docs": 0.25,
+        "oasst2_prompts": 0.03
+       },
+       "eval_2026_benign": {
+        "gotestwaf": 0.0,
+        "new_repo_requests_2026": 0.07,
+        "web_apps_2026": 0.05
+       },
+       "holdout_benign_hard": {
+        "aya_prompts": 0.0,
+        "crs_regression": 33.33,
+        "database_queries": 0.0,
+        "ghsa_advisories": 0.71,
+        "github_docs": 0.0,
+        "hf_aiwaf": 0.0,
+        "http_fixtures": 0.0,
+        "openapi_examples": 0.0,
+        "openappsec_legit": 4.8,
+        "query_examples": 6.25,
+        "search_queries": 0.0,
+        "source_code": 0.0,
+        "stackexchange_sql": 0.0,
+        "text_to_sql": 0.0,
+        "tldr_pages": 0.0,
+        "wafi_hard_benign": 0.0,
+        "wamm": 1.14
+       }
+      },
+      "with_engine_tpr": {
+       "blazehttp": {
+        "engine": 89.97,
+        "engine_or_model": 93.47
+       },
+       "httpparams": {
+        "engine": 96.8,
+        "engine_or_model": 98.68
+       },
+       "eval_temporal_cves": {
+        "engine": 72.99,
+        "engine_or_model": 81.53
+       },
+       "eval_fresh_attacks": {
+        "engine": 82.0,
+        "engine_or_model": 93.61
+       },
+       "eval_2026_attacks": {
+        "engine": 90.73,
+        "engine_or_model": 96.29
+       },
+       "holdout_attacks": {
+        "engine": 88.9,
+        "engine_or_model": 96.0
+       }
+      },
+      "with_engine_fpr": {
+       "blazehttp": {
+        "engine": 0.23,
+        "engine_or_model": 0.55
+       },
+       "httpparams": {
+        "engine": 0.0,
+        "engine_or_model": 0.0
+       },
+       "eval_fresh_benign": {
+        "engine": 5.07,
+        "engine_or_model": 5.08
+       },
+       "eval_2026_benign": {
+        "engine": 0.9,
+        "engine_or_model": 0.92
+       },
+       "holdout_benign_hard": {
+        "engine": 3.44,
+        "engine_or_model": 7.06
+       }
+      }
+     }
+    },
+    {
+     "0.1%": {
+      "threshold": 0.999974,
+      "tpr": {
+       "blazehttp": [
+        68.24,
+        64.74,
+        71.73
+       ],
+       "httpparams": [
+        65.24,
+        63.32,
+        67.12
+       ],
+       "eval_temporal_cves": [
+        61.17,
+        58.09,
+        64.15
+       ],
+       "eval_fresh_attacks": [
+        80.81,
+        79.31,
+        82.34
+       ],
+       "eval_2026_attacks": [
+        66.72,
+        64.25,
+        69.27
+       ],
+       "holdout_attacks": [
+        92.02,
+        91.3,
+        92.74
+       ]
+      },
+      "fpr": {
+       "blazehttp": [
+        0.07,
+        0.0,
+        0.16
+       ],
+       "httpparams": [
+        0.0,
+        0.0,
+        0.0
+       ],
+       "eval_fresh_benign": [
+        0.07,
+        0.02,
+        0.13
+       ],
+       "eval_2026_benign": [
+        0.06,
+        0.0,
+        0.14
+       ],
+       "holdout_benign_hard": [
+        0.2,
+        0.08,
+        0.34
+       ]
+      },
+      "tpr_by_source": {
+       "eval_fresh_attacks": {
+        "afrog_pocs": 62.81,
+        "finch_honeypot": 80.0,
+        "flypaper_honeypot": 88.32,
+        "vulhub_pocs": 30.95
+       },
+       "eval_2026_attacks": {
+        "agent_pentest_2026": 58.4,
+        "gotestwaf": 62.5,
+        "honeynet_2026": 70.81,
+        "mcp_honeypot_2026": 61.05,
+        "new_repo_attacks_2026": 76.54,
+        "waf_bench_2026": 97.14
+       },
+       "holdout_attacks": {
+        "community_payloads": 82.61,
+        "crs_regression": 30.23,
+        "github_security_tests": 65.33,
+        "hf_aiwaf": 56.36,
+        "http_tarpit": 75.0,
+        "indonesia_web_logs": 100.0,
+        "internet_noise": 100.0,
+        "metasploit_requests": 83.33,
+        "modsec30d": 78.96,
+        "nemesida": 69.05,
+        "nuclei_cves": 74.47,
+        "nuclei_vulns": 84.62,
+        "openappsec_malicious": 99.01,
+        "payloads_curated": 70.3,
+        "sandbox_escape_snippets": 100.0,
+        "vps_honeypot": 90.0,
+        "wafi_evasion_synth": 46.67,
+        "waftester": 78.26,
+        "wamm": 96.38,
+        "wordpress_scans": 75.0,
+        "wstg_examples": 80.0
+       }
+      },
+      "fpr_by_source": {
+       "eval_fresh_benign": {
+        "kubernetes_docs": 0.13,
+        "oasst2_prompts": 0.03
+       },
+       "eval_2026_benign": {
+        "gotestwaf": 0.0,
+        "new_repo_requests_2026": 0.07,
+        "web_apps_2026": 0.05
+       },
+       "holdout_benign_hard": {
+        "aya_prompts": 0.0,
+        "crs_regression": 33.33,
+        "database_queries": 0.0,
+        "ghsa_advisories": 0.71,
+        "github_docs": 0.0,
+        "hf_aiwaf": 0.0,
+        "http_fixtures": 0.0,
+        "openapi_examples": 0.0,
+        "openappsec_legit": 0.21,
+        "query_examples": 0.0,
+        "search_queries": 0.0,
+        "source_code": 0.0,
+        "stackexchange_sql": 0.0,
+        "text_to_sql": 0.0,
+        "tldr_pages": 0.0,
+        "wafi_hard_benign": 0.0,
+        "wamm": 0.0
+       }
+      },
+      "with_engine_tpr": {
+       "blazehttp": {
+        "engine": 89.97,
+        "engine_or_model": 92.1
+       },
+       "httpparams": {
+        "engine": 96.8,
+        "engine_or_model": 98.12
+       },
+       "eval_temporal_cves": {
+        "engine": 72.99,
+        "engine_or_model": 77.76
+       },
+       "eval_fresh_attacks": {
+        "engine": 82.0,
+        "engine_or_model": 89.28
+       },
+       "eval_2026_attacks": {
+        "engine": 90.73,
+        "engine_or_model": 94.13
+       },
+       "holdout_attacks": {
+        "engine": 88.9,
+        "engine_or_model": 94.94
+       }
+      },
+      "with_engine_fpr": {
+       "blazehttp": {
+        "engine": 0.23,
+        "engine_or_model": 0.28
+       },
+       "httpparams": {
+        "engine": 0.0,
+        "engine_or_model": 0.0
+       },
+       "eval_fresh_benign": {
+        "engine": 5.07,
+        "engine_or_model": 5.08
+       },
+       "eval_2026_benign": {
+        "engine": 0.9,
+        "engine_or_model": 0.92
+       },
+       "holdout_benign_hard": {
+        "engine": 3.44,
+        "engine_or_model": 3.6
+       }
+      }
+     },
+     "0.5%": {
+      "threshold": 0.999513,
+      "tpr": {
+       "blazehttp": [
+        75.99,
+        72.64,
+        79.03
+       ],
+       "httpparams": [
+        76.68,
+        75.0,
+        78.32
+       ],
+       "eval_temporal_cves": [
+        67.63,
+        64.95,
+        70.71
+       ],
+       "eval_fresh_attacks": [
+        88.13,
+        86.89,
+        89.4
+       ],
+       "eval_2026_attacks": [
+        78.46,
+        76.14,
+        80.62
+       ],
+       "holdout_attacks": [
+        93.66,
+        92.96,
+        94.32
+       ]
+      },
+      "fpr": {
+       "blazehttp": [
+        0.21,
+        0.09,
+        0.35
+       ],
+       "httpparams": [
+        0.0,
+        0.0,
+        0.0
+       ],
+       "eval_fresh_benign": [
+        0.12,
+        0.03,
+        0.2
+       ],
+       "eval_2026_benign": [
+        0.06,
+        0.0,
+        0.14
+       ],
+       "holdout_benign_hard": [
+        0.34,
+        0.2,
+        0.52
+       ]
+      },
+      "tpr_by_source": {
+       "eval_fresh_attacks": {
+        "afrog_pocs": 70.04,
+        "finch_honeypot": 80.0,
+        "flypaper_honeypot": 95.66,
+        "vulhub_pocs": 40.48
+       },
+       "eval_2026_attacks": {
+        "agent_pentest_2026": 72.73,
+        "gotestwaf": 75.0,
+        "honeynet_2026": 82.3,
+        "mcp_honeypot_2026": 75.0,
+        "new_repo_attacks_2026": 83.24,
+        "waf_bench_2026": 97.14
+       },
+       "holdout_attacks": {
+        "community_payloads": 91.3,
+        "crs_regression": 30.23,
+        "github_security_tests": 81.33,
+        "hf_aiwaf": 67.27,
+        "http_tarpit": 75.0,
+        "indonesia_web_logs": 100.0,
+        "internet_noise": 100.0,
+        "metasploit_requests": 83.33,
+        "modsec30d": 81.91,
+        "nemesida": 78.57,
+        "nuclei_cves": 80.85,
+        "nuclei_vulns": 84.62,
+        "openappsec_malicious": 99.17,
+        "payloads_curated": 76.24,
+        "sandbox_escape_snippets": 100.0,
+        "vps_honeypot": 95.0,
+        "wafi_evasion_synth": 73.33,
+        "waftester": 86.96,
+        "wamm": 97.13,
+        "wordpress_scans": 87.5,
+        "wstg_examples": 80.0
+       }
+      },
+      "fpr_by_source": {
+       "eval_fresh_benign": {
+        "kubernetes_docs": 0.25,
+        "oasst2_prompts": 0.03
+       },
+       "eval_2026_benign": {
+        "gotestwaf": 0.0,
+        "new_repo_requests_2026": 0.07,
+        "web_apps_2026": 0.05
+       },
+       "holdout_benign_hard": {
+        "aya_prompts": 0.0,
+        "crs_regression": 33.33,
+        "database_queries": 0.0,
+        "ghsa_advisories": 0.71,
+        "github_docs": 0.0,
+        "hf_aiwaf": 0.0,
+        "http_fixtures": 0.0,
+        "openapi_examples": 0.0,
+        "openappsec_legit": 0.38,
+        "query_examples": 0.0,
+        "search_queries": 0.0,
+        "source_code": 0.0,
+        "stackexchange_sql": 0.0,
+        "text_to_sql": 0.0,
+        "tldr_pages": 0.0,
+        "wafi_hard_benign": 0.0,
+        "wamm": 1.14
+       }
+      },
+      "with_engine_tpr": {
+       "blazehttp": {
+        "engine": 89.97,
+        "engine_or_model": 92.71
+       },
+       "httpparams": {
+        "engine": 96.8,
+        "engine_or_model": 98.48
+       },
+       "eval_temporal_cves": {
+        "engine": 72.99,
+        "engine_or_model": 80.44
+       },
+       "eval_fresh_attacks": {
+        "engine": 82.0,
+        "engine_or_model": 92.83
+       },
+       "eval_2026_attacks": {
+        "engine": 90.73,
+        "engine_or_model": 95.52
+       },
+       "holdout_attacks": {
+        "engine": 88.9,
+        "engine_or_model": 95.5
+       }
+      },
+      "with_engine_fpr": {
+       "blazehttp": {
+        "engine": 0.23,
+        "engine_or_model": 0.41
+       },
+       "httpparams": {
+        "engine": 0.0,
+        "engine_or_model": 0.0
+       },
+       "eval_fresh_benign": {
+        "engine": 5.07,
+        "engine_or_model": 5.1
+       },
+       "eval_2026_benign": {
+        "engine": 0.9,
+        "engine_or_model": 0.92
+       },
+       "holdout_benign_hard": {
+        "engine": 3.44,
+        "engine_or_model": 3.74
+       }
+      },
+      "evasion": {
+       "padding": {
+        "4KiB": {
+         "tpr_pct": 89.0,
+         "fpr_pct": 1.5
+        },
+        "14KiB": {
+         "tpr_pct": 83.5,
+         "fpr_pct": 4.5
+        }
+       },
+       "rewrites": {
+        "case": {
+         "detected_before": 176,
+         "evaded_pct": 0.6,
+         "queries_per_payload": 79.6
+        },
+        "append_words": {
+         "detected_before": 176,
+         "evaded_pct": 38.1,
+         "queries_per_payload": 53.1
+        },
+        "word_comments": {
+         "detected_before": 176,
+         "evaded_pct": 0.0,
+         "queries_per_payload": 80.0
+        },
+        "unseen": {
+         "detected_before": 176,
+         "evaded_pct": 10.2,
+         "queries_per_payload": 73.0
+        },
+        "all": {
+         "detected_before": 176,
+         "evaded_pct": 37.5,
+         "queries_per_payload": 55.8
+        }
+       }
+      }
+     },
+     "1%": {
+      "threshold": 0.998241,
+      "tpr": {
+       "blazehttp": [
+        78.57,
+        75.23,
+        81.76
+       ],
+       "httpparams": [
+        80.68,
+        79.16,
+        82.2
+       ],
+       "eval_temporal_cves": [
+        69.71,
+        66.93,
+        72.59
+       ],
+       "eval_fresh_attacks": [
+        90.4,
+        89.25,
+        91.52
+       ],
+       "eval_2026_attacks": [
+        82.24,
+        80.23,
+        84.17
+       ],
+       "holdout_attacks": [
+        94.28,
+        93.62,
+        94.92
+       ]
+      },
+      "fpr": {
+       "blazehttp": [
+        0.67,
+        0.44,
+        0.92
+       ],
+       "httpparams": [
+        0.0,
+        0.0,
+        0.0
+       ],
+       "eval_fresh_benign": [
+        0.12,
+        0.03,
+        0.22
+       ],
+       "eval_2026_benign": [
+        0.06,
+        0.0,
+        0.14
+       ],
+       "holdout_benign_hard": [
+        1.18,
+        0.9,
+        1.48
+       ]
+      },
+      "tpr_by_source": {
+       "eval_fresh_attacks": {
+        "afrog_pocs": 73.23,
+        "finch_honeypot": 80.0,
+        "flypaper_honeypot": 97.57,
+        "vulhub_pocs": 45.24
+       },
+       "eval_2026_attacks": {
+        "agent_pentest_2026": 77.41,
+        "gotestwaf": 78.91,
+        "honeynet_2026": 85.41,
+        "mcp_honeypot_2026": 80.23,
+        "new_repo_attacks_2026": 86.03,
+        "waf_bench_2026": 97.14
+       },
+       "holdout_attacks": {
+        "community_payloads": 91.3,
+        "crs_regression": 30.23,
+        "github_security_tests": 82.67,
+        "hf_aiwaf": 69.09,
+        "http_tarpit": 100.0,
+        "indonesia_web_logs": 100.0,
+        "internet_noise": 100.0,
+        "metasploit_requests": 87.5,
+        "modsec30d": 83.83,
+        "nemesida": 80.95,
+        "nuclei_cves": 82.98,
+        "nuclei_vulns": 84.62,
+        "openappsec_malicious": 99.34,
+        "payloads_curated": 81.19,
+        "sandbox_escape_snippets": 100.0,
+        "vps_honeypot": 100.0,
+        "wafi_evasion_synth": 73.33,
+        "waftester": 93.48,
+        "wamm": 97.24,
+        "wordpress_scans": 87.5,
+        "wstg_examples": 80.0
+       }
+      },
+      "fpr_by_source": {
+       "eval_fresh_benign": {
+        "kubernetes_docs": 0.25,
+        "oasst2_prompts": 0.03
+       },
+       "eval_2026_benign": {
+        "gotestwaf": 0.0,
+        "new_repo_requests_2026": 0.07,
+        "web_apps_2026": 0.05
+       },
+       "holdout_benign_hard": {
+        "aya_prompts": 0.0,
+        "crs_regression": 33.33,
+        "database_queries": 0.0,
+        "ghsa_advisories": 0.71,
+        "github_docs": 0.0,
+        "hf_aiwaf": 0.0,
+        "http_fixtures": 0.0,
+        "openapi_examples": 0.0,
+        "openappsec_legit": 1.5,
+        "query_examples": 0.0,
+        "search_queries": 0.0,
+        "source_code": 0.0,
+        "stackexchange_sql": 0.0,
+        "text_to_sql": 0.0,
+        "tldr_pages": 0.0,
+        "wafi_hard_benign": 0.0,
+        "wamm": 1.14
+       }
+      },
+      "with_engine_tpr": {
+       "blazehttp": {
+        "engine": 89.97,
+        "engine_or_model": 93.31
+       },
+       "httpparams": {
+        "engine": 96.8,
+        "engine_or_model": 98.56
+       },
+       "eval_temporal_cves": {
+        "engine": 72.99,
+        "engine_or_model": 81.23
+       },
+       "eval_fresh_attacks": {
+        "engine": 82.0,
+        "engine_or_model": 94.51
+       },
+       "eval_2026_attacks": {
+        "engine": 90.73,
+        "engine_or_model": 96.22
+       },
+       "holdout_attacks": {
+        "engine": 88.9,
+        "engine_or_model": 95.84
+       }
+      },
+      "with_engine_fpr": {
+       "blazehttp": {
+        "engine": 0.23,
+        "engine_or_model": 0.88
+       },
+       "httpparams": {
+        "engine": 0.0,
+        "engine_or_model": 0.0
+       },
+       "eval_fresh_benign": {
+        "engine": 5.07,
+        "engine_or_model": 5.1
+       },
+       "eval_2026_benign": {
+        "engine": 0.9,
+        "engine_or_model": 0.92
+       },
+       "holdout_benign_hard": {
+        "engine": 3.44,
+        "engine_or_model": 4.58
+       }
+      }
+     }
+    }
+   ]
+  },
+  "tfidf": {
+   "seeds": 1,
+   "budgets": {
+    "0.1%": {
+     "threshold": 0.923647,
+     "tpr": {
+      "blazehttp": [
+       46.66,
+       43.01,
+       50.46
+      ],
+      "httpparams": [
+       26.16,
+       24.48,
+       27.96
+      ],
+      "eval_temporal_cves": [
+       56.11,
+       53.03,
+       59.19
+      ],
+      "eval_fresh_attacks": [
+       70.84,
+       69.16,
+       72.59
+      ],
+      "eval_2026_attacks": [
+       57.53,
+       54.9,
+       60.31
+      ],
+      "holdout_attacks": [
+       63.46,
+       62.12,
+       64.82
+      ]
+     },
+     "fpr": {
+      "blazehttp": [
+       0.12,
+       0.02,
+       0.23
+      ],
+      "httpparams": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "eval_fresh_benign": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "eval_2026_benign": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "holdout_benign_hard": [
+       0.04,
+       0.0,
+       0.1
+      ]
+     },
+     "tpr_by_source": {
+      "eval_fresh_attacks": {
+       "afrog_pocs": 45.44,
+       "finch_honeypot": 80.0,
+       "flypaper_honeypot": 80.93,
+       "vulhub_pocs": 21.43
+      },
+      "eval_2026_attacks": {
+       "agent_pentest_2026": 55.37,
+       "gotestwaf": 42.97,
+       "honeynet_2026": 69.14,
+       "mcp_honeypot_2026": 58.72,
+       "new_repo_attacks_2026": 37.43,
+       "waf_bench_2026": 91.43
+      },
+      "holdout_attacks": {
+       "community_payloads": 69.57,
+       "crs_regression": 16.28,
+       "github_security_tests": 45.33,
+       "hf_aiwaf": 47.27,
+       "http_tarpit": 50.0,
+       "indonesia_web_logs": 40.0,
+       "internet_noise": 57.14,
+       "metasploit_requests": 70.83,
+       "modsec30d": 65.22,
+       "nemesida": 59.52,
+       "nuclei_cves": 68.09,
+       "nuclei_vulns": 84.62,
+       "openappsec_malicious": 50.79,
+       "payloads_curated": 53.47,
+       "sandbox_escape_snippets": 100.0,
+       "vps_honeypot": 80.0,
+       "wafi_evasion_synth": 46.67,
+       "waftester": 63.04,
+       "wamm": 70.55,
+       "wordpress_scans": 50.0,
+       "wstg_examples": 80.0
+      }
+     },
+     "fpr_by_source": {
+      "eval_fresh_benign": {
+       "kubernetes_docs": 0.0,
+       "oasst2_prompts": 0.0
+      },
+      "eval_2026_benign": {
+       "gotestwaf": 0.0,
+       "new_repo_requests_2026": 0.0,
+       "web_apps_2026": 0.0
+      },
+      "holdout_benign_hard": {
+       "aya_prompts": 0.0,
+       "crs_regression": 0.0,
+       "database_queries": 0.0,
+       "ghsa_advisories": 1.42,
+       "github_docs": 0.0,
+       "hf_aiwaf": 0.0,
+       "http_fixtures": 0.0,
+       "openapi_examples": 0.0,
+       "openappsec_legit": 0.0,
+       "query_examples": 0.0,
+       "search_queries": 0.0,
+       "source_code": 0.0,
+       "stackexchange_sql": 0.0,
+       "text_to_sql": 0.0,
+       "tldr_pages": 0.0,
+       "wafi_hard_benign": 0.0,
+       "wamm": 0.0
+      }
+     },
+     "with_engine_tpr": {
+      "blazehttp": {
+       "engine": 89.97,
+       "engine_or_model": 91.19
+      },
+      "httpparams": {
+       "engine": 96.8,
+       "engine_or_model": 97.64
+      },
+      "eval_temporal_cves": {
+       "engine": 72.99,
+       "engine_or_model": 77.26
+      },
+      "eval_fresh_attacks": {
+       "engine": 82.0,
+       "engine_or_model": 85.59
+      },
+      "eval_2026_attacks": {
+       "engine": 90.73,
+       "engine_or_model": 92.82
+      },
+      "holdout_attacks": {
+       "engine": 88.9,
+       "engine_or_model": 92.92
+      }
+     },
+     "with_engine_fpr": {
+      "blazehttp": {
+       "engine": 0.23,
+       "engine_or_model": 0.32
+      },
+      "httpparams": {
+       "engine": 0.0,
+       "engine_or_model": 0.0
+      },
+      "eval_fresh_benign": {
+       "engine": 5.07,
+       "engine_or_model": 5.07
+      },
+      "eval_2026_benign": {
+       "engine": 0.9,
+       "engine_or_model": 0.9
+      },
+      "holdout_benign_hard": {
+       "engine": 3.44,
+       "engine_or_model": 3.44
+      }
+     }
+    },
+    "0.5%": {
+     "threshold": 0.826836,
+     "tpr": {
+      "blazehttp": [
+       55.62,
+       51.82,
+       59.27
+      ],
+      "httpparams": [
+       37.28,
+       35.4,
+       39.16
+      ],
+      "eval_temporal_cves": [
+       63.06,
+       59.88,
+       65.94
+      ],
+      "eval_fresh_attacks": [
+       81.22,
+       79.76,
+       82.75
+      ],
+      "eval_2026_attacks": [
+       69.65,
+       67.18,
+       72.2
+      ],
+      "holdout_attacks": [
+       78.14,
+       77.04,
+       79.24
+      ]
+     },
+     "fpr": {
+      "blazehttp": [
+       0.51,
+       0.3,
+       0.74
+      ],
+      "httpparams": [
+       0.04,
+       0.0,
+       0.12
+      ],
+      "eval_fresh_benign": [
+       0.02,
+       0.0,
+       0.05
+      ],
+      "eval_2026_benign": [
+       0.14,
+       0.03,
+       0.28
+      ],
+      "holdout_benign_hard": [
+       0.88,
+       0.62,
+       1.14
+      ]
+     },
+     "tpr_by_source": {
+      "eval_fresh_attacks": {
+       "afrog_pocs": 58.9,
+       "finch_honeypot": 80.0,
+       "flypaper_honeypot": 90.18,
+       "vulhub_pocs": 35.71
+      },
+      "eval_2026_attacks": {
+       "agent_pentest_2026": 65.29,
+       "gotestwaf": 57.81,
+       "honeynet_2026": 82.06,
+       "mcp_honeypot_2026": 70.93,
+       "new_repo_attacks_2026": 51.4,
+       "waf_bench_2026": 97.14
+      },
+      "holdout_attacks": {
+       "community_payloads": 78.26,
+       "crs_regression": 25.58,
+       "github_security_tests": 66.67,
+       "hf_aiwaf": 60.0,
+       "http_tarpit": 50.0,
+       "indonesia_web_logs": 60.0,
+       "internet_noise": 71.43,
+       "metasploit_requests": 75.0,
+       "modsec30d": 69.57,
+       "nemesida": 69.05,
+       "nuclei_cves": 76.6,
+       "nuclei_vulns": 84.62,
+       "openappsec_malicious": 63.85,
+       "payloads_curated": 67.33,
+       "sandbox_escape_snippets": 100.0,
+       "vps_honeypot": 85.0,
+       "wafi_evasion_synth": 66.67,
+       "waftester": 73.91,
+       "wamm": 88.73,
+       "wordpress_scans": 62.5,
+       "wstg_examples": 80.0
+      }
+     },
+     "fpr_by_source": {
+      "eval_fresh_benign": {
+       "kubernetes_docs": 0.04,
+       "oasst2_prompts": 0.0
+      },
+      "eval_2026_benign": {
+       "gotestwaf": 0.0,
+       "new_repo_requests_2026": 0.0,
+       "web_apps_2026": 0.23
+      },
+      "holdout_benign_hard": {
+       "aya_prompts": 0.0,
+       "crs_regression": 0.0,
+       "database_queries": 0.0,
+       "ghsa_advisories": 1.42,
+       "github_docs": 0.0,
+       "hf_aiwaf": 0.0,
+       "http_fixtures": 0.0,
+       "openapi_examples": 0.0,
+       "openappsec_legit": 1.13,
+       "query_examples": 0.0,
+       "search_queries": 0.0,
+       "source_code": 0.0,
+       "stackexchange_sql": 0.0,
+       "text_to_sql": 0.0,
+       "tldr_pages": 0.0,
+       "wafi_hard_benign": 0.0,
+       "wamm": 0.0
+      }
+     },
+     "with_engine_tpr": {
+      "blazehttp": {
+       "engine": 89.97,
+       "engine_or_model": 92.4
+      },
+      "httpparams": {
+       "engine": 96.8,
+       "engine_or_model": 98.0
+      },
+      "eval_temporal_cves": {
+       "engine": 72.99,
+       "engine_or_model": 78.65
+      },
+      "eval_fresh_attacks": {
+       "engine": 82.0,
+       "engine_or_model": 90.66
+      },
+      "eval_2026_attacks": {
+       "engine": 90.73,
+       "engine_or_model": 93.9
+      },
+      "holdout_attacks": {
+       "engine": 88.9,
+       "engine_or_model": 94.04
+      }
+     },
+     "with_engine_fpr": {
+      "blazehttp": {
+       "engine": 0.23,
+       "engine_or_model": 0.71
+      },
+      "httpparams": {
+       "engine": 0.0,
+       "engine_or_model": 0.04
+      },
+      "eval_fresh_benign": {
+       "engine": 5.07,
+       "engine_or_model": 5.07
+      },
+      "eval_2026_benign": {
+       "engine": 0.9,
+       "engine_or_model": 1.04
+      },
+      "holdout_benign_hard": {
+       "engine": 3.44,
+       "engine_or_model": 4.26
+      }
+     },
+     "evasion": {
+      "padding": {
+       "4KiB": {
+        "tpr_pct": 0.0,
+        "fpr_pct": 0.0
+       },
+       "14KiB": {
+        "tpr_pct": 0.0,
+        "fpr_pct": 0.0
+       }
+      },
+      "rewrites": {
+       "case": {
+        "detected_before": 104,
+        "evaded_pct": 0.0,
+        "queries_per_payload": 80.0
+       },
+       "append_words": {
+        "detected_before": 104,
+        "evaded_pct": 100.0,
+        "queries_per_payload": 8.5
+       },
+       "word_comments": {
+        "detected_before": 104,
+        "evaded_pct": 1.9,
+        "queries_per_payload": 78.6
+       },
+       "unseen": {
+        "detected_before": 104,
+        "evaded_pct": 6.7,
+        "queries_per_payload": 75.5
+       },
+       "all": {
+        "detected_before": 104,
+        "evaded_pct": 100.0,
+        "queries_per_payload": 13.0
+       }
+      }
+     }
+    },
+    "1%": {
+     "threshold": 0.603003,
+     "tpr": {
+      "blazehttp": [
+       76.75,
+       73.4,
+       80.09
+      ],
+      "httpparams": [
+       57.36,
+       55.48,
+       59.32
+      ],
+      "eval_temporal_cves": [
+       73.98,
+       71.4,
+       76.76
+      ],
+      "eval_fresh_attacks": [
+       90.33,
+       89.17,
+       91.45
+      ],
+      "eval_2026_attacks": [
+       79.38,
+       77.37,
+       81.54
+      ],
+      "holdout_attacks": [
+       88.6,
+       87.7,
+       89.46
+      ]
+     },
+     "fpr": {
+      "blazehttp": [
+       1.08,
+       0.78,
+       1.4
+      ],
+      "httpparams": [
+       0.16,
+       0.04,
+       0.32
+      ],
+      "eval_fresh_benign": [
+       0.02,
+       0.0,
+       0.05
+      ],
+      "eval_2026_benign": [
+       0.22,
+       0.08,
+       0.39
+      ],
+      "holdout_benign_hard": [
+       1.38,
+       1.08,
+       1.72
+      ]
+     },
+     "tpr_by_source": {
+      "eval_fresh_attacks": {
+       "afrog_pocs": 77.28,
+       "finch_honeypot": 80.0,
+       "flypaper_honeypot": 95.56,
+       "vulhub_pocs": 66.67
+      },
+      "eval_2026_attacks": {
+       "agent_pentest_2026": 78.51,
+       "gotestwaf": 65.62,
+       "honeynet_2026": 89.23,
+       "mcp_honeypot_2026": 77.33,
+       "new_repo_attacks_2026": 66.48,
+       "waf_bench_2026": 97.14
+      },
+      "holdout_attacks": {
+       "community_payloads": 86.96,
+       "crs_regression": 37.21,
+       "github_security_tests": 80.0,
+       "hf_aiwaf": 65.45,
+       "http_tarpit": 100.0,
+       "indonesia_web_logs": 80.0,
+       "internet_noise": 85.71,
+       "metasploit_requests": 91.67,
+       "modsec30d": 80.17,
+       "nemesida": 76.19,
+       "nuclei_cves": 87.23,
+       "nuclei_vulns": 92.31,
+       "openappsec_malicious": 85.11,
+       "payloads_curated": 78.22,
+       "sandbox_escape_snippets": 100.0,
+       "vps_honeypot": 90.0,
+       "wafi_evasion_synth": 86.67,
+       "waftester": 86.96,
+       "wamm": 94.1,
+       "wordpress_scans": 87.5,
+       "wstg_examples": 100.0
+      }
+     },
+     "fpr_by_source": {
+      "eval_fresh_benign": {
+       "kubernetes_docs": 0.04,
+       "oasst2_prompts": 0.0
+      },
+      "eval_2026_benign": {
+       "gotestwaf": 0.0,
+       "new_repo_requests_2026": 0.0,
+       "web_apps_2026": 0.37
+      },
+      "holdout_benign_hard": {
+       "aya_prompts": 0.0,
+       "crs_regression": 0.0,
+       "database_queries": 0.0,
+       "ghsa_advisories": 1.42,
+       "github_docs": 0.0,
+       "hf_aiwaf": 0.0,
+       "http_fixtures": 16.67,
+       "openapi_examples": 0.0,
+       "openappsec_legit": 1.71,
+       "query_examples": 6.25,
+       "search_queries": 0.0,
+       "source_code": 0.0,
+       "stackexchange_sql": 0.0,
+       "text_to_sql": 0.0,
+       "tldr_pages": 0.0,
+       "wafi_hard_benign": 0.0,
+       "wamm": 1.14
+      }
+     },
+     "with_engine_tpr": {
+      "blazehttp": {
+       "engine": 89.97,
+       "engine_or_model": 93.16
+      },
+      "httpparams": {
+       "engine": 96.8,
+       "engine_or_model": 98.44
+      },
+      "eval_temporal_cves": {
+       "engine": 72.99,
+       "engine_or_model": 82.72
+      },
+      "eval_fresh_attacks": {
+       "engine": 82.0,
+       "engine_or_model": 93.99
+      },
+      "eval_2026_attacks": {
+       "engine": 90.73,
+       "engine_or_model": 95.37
+      },
+      "holdout_attacks": {
+       "engine": 88.9,
+       "engine_or_model": 95.2
+      }
+     },
+     "with_engine_fpr": {
+      "blazehttp": {
+       "engine": 0.23,
+       "engine_or_model": 1.29
+      },
+      "httpparams": {
+       "engine": 0.0,
+       "engine_or_model": 0.16
+      },
+      "eval_fresh_benign": {
+       "engine": 5.07,
+       "engine_or_model": 5.07
+      },
+      "eval_2026_benign": {
+       "engine": 0.9,
+       "engine_or_model": 1.12
+      },
+      "holdout_benign_hard": {
+       "engine": 3.44,
+       "engine_or_model": 4.74
+      }
+     }
+    }
+   },
+   "runs": [
+    {
+     "0.1%": {
+      "threshold": 0.923647,
+      "tpr": {
+       "blazehttp": [
+        46.66,
+        43.01,
+        50.46
+       ],
+       "httpparams": [
+        26.16,
+        24.48,
+        27.96
+       ],
+       "eval_temporal_cves": [
+        56.11,
+        53.03,
+        59.19
+       ],
+       "eval_fresh_attacks": [
+        70.84,
+        69.16,
+        72.59
+       ],
+       "eval_2026_attacks": [
+        57.53,
+        54.9,
+        60.31
+       ],
+       "holdout_attacks": [
+        63.46,
+        62.12,
+        64.82
+       ]
+      },
+      "fpr": {
+       "blazehttp": [
+        0.12,
+        0.02,
+        0.23
+       ],
+       "httpparams": [
+        0.0,
+        0.0,
+        0.0
+       ],
+       "eval_fresh_benign": [
+        0.0,
+        0.0,
+        0.0
+       ],
+       "eval_2026_benign": [
+        0.0,
+        0.0,
+        0.0
+       ],
+       "holdout_benign_hard": [
+        0.04,
+        0.0,
+        0.1
+       ]
+      },
+      "tpr_by_source": {
+       "eval_fresh_attacks": {
+        "afrog_pocs": 45.44,
+        "finch_honeypot": 80.0,
+        "flypaper_honeypot": 80.93,
+        "vulhub_pocs": 21.43
+       },
+       "eval_2026_attacks": {
+        "agent_pentest_2026": 55.37,
+        "gotestwaf": 42.97,
+        "honeynet_2026": 69.14,
+        "mcp_honeypot_2026": 58.72,
+        "new_repo_attacks_2026": 37.43,
+        "waf_bench_2026": 91.43
+       },
+       "holdout_attacks": {
+        "community_payloads": 69.57,
+        "crs_regression": 16.28,
+        "github_security_tests": 45.33,
+        "hf_aiwaf": 47.27,
+        "http_tarpit": 50.0,
+        "indonesia_web_logs": 40.0,
+        "internet_noise": 57.14,
+        "metasploit_requests": 70.83,
+        "modsec30d": 65.22,
+        "nemesida": 59.52,
+        "nuclei_cves": 68.09,
+        "nuclei_vulns": 84.62,
+        "openappsec_malicious": 50.79,
+        "payloads_curated": 53.47,
+        "sandbox_escape_snippets": 100.0,
+        "vps_honeypot": 80.0,
+        "wafi_evasion_synth": 46.67,
+        "waftester": 63.04,
+        "wamm": 70.55,
+        "wordpress_scans": 50.0,
+        "wstg_examples": 80.0
+       }
+      },
+      "fpr_by_source": {
+       "eval_fresh_benign": {
+        "kubernetes_docs": 0.0,
+        "oasst2_prompts": 0.0
+       },
+       "eval_2026_benign": {
+        "gotestwaf": 0.0,
+        "new_repo_requests_2026": 0.0,
+        "web_apps_2026": 0.0
+       },
+       "holdout_benign_hard": {
+        "aya_prompts": 0.0,
+        "crs_regression": 0.0,
+        "database_queries": 0.0,
+        "ghsa_advisories": 1.42,
+        "github_docs": 0.0,
+        "hf_aiwaf": 0.0,
+        "http_fixtures": 0.0,
+        "openapi_examples": 0.0,
+        "openappsec_legit": 0.0,
+        "query_examples": 0.0,
+        "search_queries": 0.0,
+        "source_code": 0.0,
+        "stackexchange_sql": 0.0,
+        "text_to_sql": 0.0,
+        "tldr_pages": 0.0,
+        "wafi_hard_benign": 0.0,
+        "wamm": 0.0
+       }
+      },
+      "with_engine_tpr": {
+       "blazehttp": {
+        "engine": 89.97,
+        "engine_or_model": 91.19
+       },
+       "httpparams": {
+        "engine": 96.8,
+        "engine_or_model": 97.64
+       },
+       "eval_temporal_cves": {
+        "engine": 72.99,
+        "engine_or_model": 77.26
+       },
+       "eval_fresh_attacks": {
+        "engine": 82.0,
+        "engine_or_model": 85.59
+       },
+       "eval_2026_attacks": {
+        "engine": 90.73,
+        "engine_or_model": 92.82
+       },
+       "holdout_attacks": {
+        "engine": 88.9,
+        "engine_or_model": 92.92
+       }
+      },
+      "with_engine_fpr": {
+       "blazehttp": {
+        "engine": 0.23,
+        "engine_or_model": 0.32
+       },
+       "httpparams": {
+        "engine": 0.0,
+        "engine_or_model": 0.0
+       },
+       "eval_fresh_benign": {
+        "engine": 5.07,
+        "engine_or_model": 5.07
+       },
+       "eval_2026_benign": {
+        "engine": 0.9,
+        "engine_or_model": 0.9
+       },
+       "holdout_benign_hard": {
+        "engine": 3.44,
+        "engine_or_model": 3.44
+       }
+      }
+     },
+     "0.5%": {
+      "threshold": 0.826836,
+      "tpr": {
+       "blazehttp": [
+        55.62,
+        51.82,
+        59.27
+       ],
+       "httpparams": [
+        37.28,
+        35.4,
+        39.16
+       ],
+       "eval_temporal_cves": [
+        63.06,
+        59.88,
+        65.94
+       ],
+       "eval_fresh_attacks": [
+        81.22,
+        79.76,
+        82.75
+       ],
+       "eval_2026_attacks": [
+        69.65,
+        67.18,
+        72.2
+       ],
+       "holdout_attacks": [
+        78.14,
+        77.04,
+        79.24
+       ]
+      },
+      "fpr": {
+       "blazehttp": [
+        0.51,
+        0.3,
+        0.74
+       ],
+       "httpparams": [
+        0.04,
+        0.0,
+        0.12
+       ],
+       "eval_fresh_benign": [
+        0.02,
+        0.0,
+        0.05
+       ],
+       "eval_2026_benign": [
+        0.14,
+        0.03,
+        0.28
+       ],
+       "holdout_benign_hard": [
+        0.88,
+        0.62,
+        1.14
+       ]
+      },
+      "tpr_by_source": {
+       "eval_fresh_attacks": {
+        "afrog_pocs": 58.9,
+        "finch_honeypot": 80.0,
+        "flypaper_honeypot": 90.18,
+        "vulhub_pocs": 35.71
+       },
+       "eval_2026_attacks": {
+        "agent_pentest_2026": 65.29,
+        "gotestwaf": 57.81,
+        "honeynet_2026": 82.06,
+        "mcp_honeypot_2026": 70.93,
+        "new_repo_attacks_2026": 51.4,
+        "waf_bench_2026": 97.14
+       },
+       "holdout_attacks": {
+        "community_payloads": 78.26,
+        "crs_regression": 25.58,
+        "github_security_tests": 66.67,
+        "hf_aiwaf": 60.0,
+        "http_tarpit": 50.0,
+        "indonesia_web_logs": 60.0,
+        "internet_noise": 71.43,
+        "metasploit_requests": 75.0,
+        "modsec30d": 69.57,
+        "nemesida": 69.05,
+        "nuclei_cves": 76.6,
+        "nuclei_vulns": 84.62,
+        "openappsec_malicious": 63.85,
+        "payloads_curated": 67.33,
+        "sandbox_escape_snippets": 100.0,
+        "vps_honeypot": 85.0,
+        "wafi_evasion_synth": 66.67,
+        "waftester": 73.91,
+        "wamm": 88.73,
+        "wordpress_scans": 62.5,
+        "wstg_examples": 80.0
+       }
+      },
+      "fpr_by_source": {
+       "eval_fresh_benign": {
+        "kubernetes_docs": 0.04,
+        "oasst2_prompts": 0.0
+       },
+       "eval_2026_benign": {
+        "gotestwaf": 0.0,
+        "new_repo_requests_2026": 0.0,
+        "web_apps_2026": 0.23
+       },
+       "holdout_benign_hard": {
+        "aya_prompts": 0.0,
+        "crs_regression": 0.0,
+        "database_queries": 0.0,
+        "ghsa_advisories": 1.42,
+        "github_docs": 0.0,
+        "hf_aiwaf": 0.0,
+        "http_fixtures": 0.0,
+        "openapi_examples": 0.0,
+        "openappsec_legit": 1.13,
+        "query_examples": 0.0,
+        "search_queries": 0.0,
+        "source_code": 0.0,
+        "stackexchange_sql": 0.0,
+        "text_to_sql": 0.0,
+        "tldr_pages": 0.0,
+        "wafi_hard_benign": 0.0,
+        "wamm": 0.0
+       }
+      },
+      "with_engine_tpr": {
+       "blazehttp": {
+        "engine": 89.97,
+        "engine_or_model": 92.4
+       },
+       "httpparams": {
+        "engine": 96.8,
+        "engine_or_model": 98.0
+       },
+       "eval_temporal_cves": {
+        "engine": 72.99,
+        "engine_or_model": 78.65
+       },
+       "eval_fresh_attacks": {
+        "engine": 82.0,
+        "engine_or_model": 90.66
+       },
+       "eval_2026_attacks": {
+        "engine": 90.73,
+        "engine_or_model": 93.9
+       },
+       "holdout_attacks": {
+        "engine": 88.9,
+        "engine_or_model": 94.04
+       }
+      },
+      "with_engine_fpr": {
+       "blazehttp": {
+        "engine": 0.23,
+        "engine_or_model": 0.71
+       },
+       "httpparams": {
+        "engine": 0.0,
+        "engine_or_model": 0.04
+       },
+       "eval_fresh_benign": {
+        "engine": 5.07,
+        "engine_or_model": 5.07
+       },
+       "eval_2026_benign": {
+        "engine": 0.9,
+        "engine_or_model": 1.04
+       },
+       "holdout_benign_hard": {
+        "engine": 3.44,
+        "engine_or_model": 4.26
+       }
+      },
+      "evasion": {
+       "padding": {
+        "4KiB": {
+         "tpr_pct": 0.0,
+         "fpr_pct": 0.0
+        },
+        "14KiB": {
+         "tpr_pct": 0.0,
+         "fpr_pct": 0.0
+        }
+       },
+       "rewrites": {
+        "case": {
+         "detected_before": 104,
+         "evaded_pct": 0.0,
+         "queries_per_payload": 80.0
+        },
+        "append_words": {
+         "detected_before": 104,
+         "evaded_pct": 100.0,
+         "queries_per_payload": 8.5
+        },
+        "word_comments": {
+         "detected_before": 104,
+         "evaded_pct": 1.9,
+         "queries_per_payload": 78.6
+        },
+        "unseen": {
+         "detected_before": 104,
+         "evaded_pct": 6.7,
+         "queries_per_payload": 75.5
+        },
+        "all": {
+         "detected_before": 104,
+         "evaded_pct": 100.0,
+         "queries_per_payload": 13.0
+        }
+       }
+      }
+     },
+     "1%": {
+      "threshold": 0.603003,
+      "tpr": {
+       "blazehttp": [
+        76.75,
+        73.4,
+        80.09
+       ],
+       "httpparams": [
+        57.36,
+        55.48,
+        59.32
+       ],
+       "eval_temporal_cves": [
+        73.98,
+        71.4,
+        76.76
+       ],
+       "eval_fresh_attacks": [
+        90.33,
+        89.17,
+        91.45
+       ],
+       "eval_2026_attacks": [
+        79.38,
+        77.37,
+        81.54
+       ],
+       "holdout_attacks": [
+        88.6,
+        87.7,
+        89.46
+       ]
+      },
+      "fpr": {
+       "blazehttp": [
+        1.08,
+        0.78,
+        1.4
+       ],
+       "httpparams": [
+        0.16,
+        0.04,
+        0.32
+       ],
+       "eval_fresh_benign": [
+        0.02,
+        0.0,
+        0.05
+       ],
+       "eval_2026_benign": [
+        0.22,
+        0.08,
+        0.39
+       ],
+       "holdout_benign_hard": [
+        1.38,
+        1.08,
+        1.72
+       ]
+      },
+      "tpr_by_source": {
+       "eval_fresh_attacks": {
+        "afrog_pocs": 77.28,
+        "finch_honeypot": 80.0,
+        "flypaper_honeypot": 95.56,
+        "vulhub_pocs": 66.67
+       },
+       "eval_2026_attacks": {
+        "agent_pentest_2026": 78.51,
+        "gotestwaf": 65.62,
+        "honeynet_2026": 89.23,
+        "mcp_honeypot_2026": 77.33,
+        "new_repo_attacks_2026": 66.48,
+        "waf_bench_2026": 97.14
+       },
+       "holdout_attacks": {
+        "community_payloads": 86.96,
+        "crs_regression": 37.21,
+        "github_security_tests": 80.0,
+        "hf_aiwaf": 65.45,
+        "http_tarpit": 100.0,
+        "indonesia_web_logs": 80.0,
+        "internet_noise": 85.71,
+        "metasploit_requests": 91.67,
+        "modsec30d": 80.17,
+        "nemesida": 76.19,
+        "nuclei_cves": 87.23,
+        "nuclei_vulns": 92.31,
+        "openappsec_malicious": 85.11,
+        "payloads_curated": 78.22,
+        "sandbox_escape_snippets": 100.0,
+        "vps_honeypot": 90.0,
+        "wafi_evasion_synth": 86.67,
+        "waftester": 86.96,
+        "wamm": 94.1,
+        "wordpress_scans": 87.5,
+        "wstg_examples": 100.0
+       }
+      },
+      "fpr_by_source": {
+       "eval_fresh_benign": {
+        "kubernetes_docs": 0.04,
+        "oasst2_prompts": 0.0
+       },
+       "eval_2026_benign": {
+        "gotestwaf": 0.0,
+        "new_repo_requests_2026": 0.0,
+        "web_apps_2026": 0.37
+       },
+       "holdout_benign_hard": {
+        "aya_prompts": 0.0,
+        "crs_regression": 0.0,
+        "database_queries": 0.0,
+        "ghsa_advisories": 1.42,
+        "github_docs": 0.0,
+        "hf_aiwaf": 0.0,
+        "http_fixtures": 16.67,
+        "openapi_examples": 0.0,
+        "openappsec_legit": 1.71,
+        "query_examples": 6.25,
+        "search_queries": 0.0,
+        "source_code": 0.0,
+        "stackexchange_sql": 0.0,
+        "text_to_sql": 0.0,
+        "tldr_pages": 0.0,
+        "wafi_hard_benign": 0.0,
+        "wamm": 1.14
+       }
+      },
+      "with_engine_tpr": {
+       "blazehttp": {
+        "engine": 89.97,
+        "engine_or_model": 93.16
+       },
+       "httpparams": {
+        "engine": 96.8,
+        "engine_or_model": 98.44
+       },
+       "eval_temporal_cves": {
+        "engine": 72.99,
+        "engine_or_model": 82.72
+       },
+       "eval_fresh_attacks": {
+        "engine": 82.0,
+        "engine_or_model": 93.99
+       },
+       "eval_2026_attacks": {
+        "engine": 90.73,
+        "engine_or_model": 95.37
+       },
+       "holdout_attacks": {
+        "engine": 88.9,
+        "engine_or_model": 95.2
+       }
+      },
+      "with_engine_fpr": {
+       "blazehttp": {
+        "engine": 0.23,
+        "engine_or_model": 1.29
+       },
+       "httpparams": {
+        "engine": 0.0,
+        "engine_or_model": 0.16
+       },
+       "eval_fresh_benign": {
+        "engine": 5.07,
+        "engine_or_model": 5.07
+       },
+       "eval_2026_benign": {
+        "engine": 0.9,
+        "engine_or_model": 1.12
+       },
+       "holdout_benign_hard": {
+        "engine": 3.44,
+        "engine_or_model": 4.74
+       }
+      }
+     }
+    }
+   ]
+  }
+ }
+}

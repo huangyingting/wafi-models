@@ -1,4 +1,4 @@
-"""DeBERTa-v3 multi-task Teacher trainer, Super-Hard Negative Miner & `wafi-guard` exporter."""
+"""DeBERTa-v3 multi-task Teacher trainer, Super-Hard Negative Miner & `wafi-classifier` exporter."""
 
 from __future__ import annotations
 

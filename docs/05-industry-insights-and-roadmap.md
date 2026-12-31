@@ -16,7 +16,7 @@ Harness 用 **10 个安全场景 × 每场景 1,000 条样本** 评测了专门�
 | **4** | 8 KiB 大负载会稀释攻击、放大良性误报（90/250 良性反超 0.5） | ✅ 大幅改善 | `v4` 用小窗口和噪声训练：藏进 4 KiB 多样文本的攻击检出率从 34% 升到 83.5%，正常文本误报 0% |
 | **5** | 工单/文档“引用攻击”是最大误报源（JEV PI 引用 113/113、WAF 引用 23/92 全误报） | 🔜 证据不足 | `wafi_hard_benign` 加入了引用工单，但测试只有 8 条，且与训练模板相似 |
 | **6** | AI 替代不了确定性授权（JEV 对 `paid=true` 仅打 `0.03`、`emailVerified` `0.02`，且误拦 21/23 合法管理员） | ✅ 架构确认 | 语法混淆归语义引擎和 ML，业务字段只读（`readOnly`/BOPLA）与租户归属（`x-wafi-bind`/IDOR）永远由 OpenAPI **`ApiContract`** 死守 |
-| **7** | **AI Agent 安全是最值钱的新战场**：**意图偏离门禁（Intent Deviation）AUC 高达 100% / F1 99.8%**；纯自然语言间接注入比 `"ignore previous instructions"` 劫持率更高，且伪造分隔符漏报 91/91 | 🔜 **P2 重点** | 复用 `wafi-guard`（5–9 ms 纯 CPU）为 `wafi-llm` 构建 **Prompt Guard + Intent Deviation + Tool-Call 参数护栏** |
+| **7** | **AI Agent 安全是最值钱的新战场**：**意图偏离门禁（Intent Deviation）AUC 高达 100% / F1 99.8%**；纯自然语言间接注入比 `"ignore previous instructions"` 劫持率更高，且伪造分隔符漏报 91/91 | 🔜 **P2 重点** | 复用 `wafi-classifier`（5–9 ms 纯 CPU）为 `wafi-llm` 构建 **Prompt Guard + Intent Deviation + Tool-Call 参数护栏** |
 
 ---
 
@@ -46,8 +46,8 @@ flowchart TB
 
 ## 三、下一步行动计划（P0 → P3 落地路线图）
 
-### ✅ 已完成：修评测、扩数据、训练 `Student v4`
-统一评测、`eval_fresh` 新考卷、来源配平的 `v3.0` 数据和 `Student v4` 都已完成，结果见 [04 篇](./04-iterations-and-lessons.md)。
+### ✅ 已完成：修评测、修标签、扩数据、训练到 `Student v5`
+统一评测、`eval_fresh` 和 `eval_2026` 两份新考卷、`v3.1` 数据和 `Student v5` 都已完成，结果见 [04 篇](./04-iterations-and-lessons.md)。
 
 ### P0：接入网关
 1. 在主仓写 Student 的 Rust 内核，与 Python 侧逐值对齐，并实测端到端延迟。
@@ -55,7 +55,8 @@ flowchart TB
 3. 先以"只记录、不拦截"的方式上线，收集脱敏的真实流量。这是目前最缺的数据。
 
 ### P1：继续补弱点
-1. 降低改写后的绕过率，重点是在攻击后追加普通单词。
+1. 降低改写后的绕过率，重点是在攻击后追加普通单词。`v5` 在这一项比 `v4` 差（30.5% → 39.6%）。
+   同时压缩旧数据里的重复写法：训练攻击的 76% 来自两个来源，很多只是换标签、换列数。
 2. 修 `wafi-semantic` 的误报：新考卷上 5.07% 的正常请求被拦，其中 87% 来自 `shell.command_substitution`，Markdown 反引号里的行内代码被当成了命令替换。
 3. 只有证明 Teacher 能在 Student 之上多抓攻击，才重新训练它。
 
@@ -63,7 +64,7 @@ flowchart TB
 1. **`src/wafi_models/prompt_guard/`**：覆盖自然语言隐蔽间接注入（工具返回值 / RAG 文档劫持）与伪造分隔符清理，在 `wafi-llm` 支持**按输入通道独立阈值**。
 2. **`Intent Deviation` & `Tool-Call Safety` 专用小模型（基于 `DeBERTa-v3-xsmall`）**：
    - 输入 `USER_INTENT: <用户原话> [SEP] TOOL_CALL: <工具名 + 参数 JSON>`；
-   - 利用 `wafi-guard` `5–9 ms` 纯 CPU 能力在转发 Agent 工具调用前拦截越权/偏离意图动作，并用 **Garak / Promptfoo** 自动化红队验收。
+   - 利用 `wafi-classifier` `5–9 ms` 纯 CPU 能力在转发 Agent 工具调用前拦截越权/偏离意图动作，并用 **Garak / Promptfoo** 自动化红队验收。
 
 ### P3（持续演进）：自动化飞轮与版本化分发
 1. **HF Model Hub 版本分发**：通过 `wafi-ml publish-hf` 附带 SHA-256 校验发布经门禁验收的 `.safetensors` + 校准 JSON。
@@ -71,4 +72,4 @@ flowchart TB
 
 ---
 
-> **上一篇**：[04. 迭代复盘](./04-iterations-and-lessons.md) · **返回**：[文档中心首页](./README.md)
+> **上一篇**：[04. 迭代复盘](./04-iterations-and-lessons.md) · **下一篇**：[06. 训练排错实录](./06-troubleshooting-casebook.md)

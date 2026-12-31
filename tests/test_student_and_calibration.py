@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import numpy as np
+import pytest
 import torch
 from safetensors.torch import load_file
 
@@ -38,6 +39,14 @@ def test_ngram_hash_matches_a_plain_fnv1a_loop() -> None:
         assert sorted(hash_ngrams(text.encode(), spec).tolist()) == reference(text.encode(), spec)
     folded = FeatureSpec(lowercase=True)
     assert hash_ngrams(b"SeLeCt 1", folded).tolist() == hash_ngrams(b"select 1", folded).tolist()
+
+
+def test_a_config_without_every_text_setting_is_refused() -> None:
+    settings = FeatureSpec().to_config()
+    assert FeatureSpec.from_config(settings) == FeatureSpec()
+    del settings["fold_space"]
+    with pytest.raises(ValueError, match="fold_space"):
+        FeatureSpec.from_config(settings)
 
 
 def test_windows_cover_every_byte_of_a_16_kib_value() -> None:

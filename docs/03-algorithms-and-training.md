@@ -24,7 +24,7 @@ flowchart LR
 - **血泪实测对比**：
   - 把解码结果拼在原文后面（`<长Base64外壳> [B64:] <短攻击>`）时，长达 1.3–2 倍的编码外壳在 Student 词袋求和里直接把攻击特征稀释掉——Base64 检出率只有 **`20.4%`**、Hex 只有 **`7.6%`**！
   - 改成 **独立子视图单独打分取 `max`**（零重训、仅 5 行推理代码）后，Student 在 Base64 和 Hex 上的检出率立刻飙到 **`97.2% – 97.6%`**，而编码良性的两个视图都是良性，误报率维持在 **`0.0% – 0.4%`**！
-- **JSON `\u00XX` 解码（`v3` 新增）**：专门破解现代 JSON API 的 Unicode 转义绕过——例如 2026 真实 CVE `{"instruction":"\u007b\u007b(969545*938219)|int\u007d\u007d"}` 自动还原为 `{{(969545*938219)|int}}`，被 `wafi-guard` 当场以 `0.9434` 拦截。
+- **JSON `\u00XX` 解码（`v3` 新增）**：专门破解现代 JSON API 的 Unicode 转义绕过——例如 2026 真实 CVE `{"instruction":"\u007b\u007b(969545*938219)|int\u007d\u007d"}` 自动还原为 `{{(969545*938219)|int}}`，被 `wafi-classifier` 当场以 `0.9434` 拦截。
 - **去注释视图（`v4` 新增）**：`un/**/ion` 会额外生成一份去掉注释的文本 `un ion` 单独打分。原文也保留，因为注释本身就是线索。
 
 ---
@@ -38,7 +38,7 @@ flowchart LR
 - 所以同样包含 `SELECT` 和 `FROM`：
   - `1' UNION SELECT password FROM users--` → 前接引号与 `UNION`、尾接 `--` → 判为 **攻击 (`0.9929`)**；
   - `Support ticket #9012: customer reported WAF blocked ' OR 1=1-- on /login` → 包裹在自然语言报障句法中 → 判为 **良性 (`0.005–0.03`)**！
-- 上下文长度在 `v2/v3` 中设为 **`max_len = 384` tokens**，足以完整看清一篇工单或长 JSON 载荷；且主仓 `crates/wafi-guard` 已内置纯 Rust AVX-512 SIMD 推理内核，4 核 CPU 仅 **`5.1–9.4 ms`**！
+- 上下文长度在 `v2/v3` 中设为 **`max_len = 384` tokens**，足以完整看清一篇工单或长 JSON 载荷；且主仓 `crates/wafi-classifier` 已内置纯 Rust AVX-512 SIMD 推理内核，4 核 CPU 仅 **`5.1–9.4 ms`**！
 
 ---
 
@@ -81,7 +81,9 @@ flowchart LR
 
 ---
 
-## 算法 5：Student——不用分词器的小模型（`v4`）
+## 算法 5：Student——不用分词器的小模型（`v4` 起）
+
+> `v5` 沿用这个结构和训练配方，只换了数据。
 
 Student 把文字切成 2–5 个字节的小片段，每个片段查表得到一个向量，汇总后交给一个很小的神经网络打分。
 
@@ -156,4 +158,4 @@ Teacher 一次最多读 384 个 token。旧实现按 1152 字节切窗口，但 
 
 ---
 
-> **上一篇**：[02. 数据工程](./02-data-engineering.md) · **下一篇**：[04. 迭代复盘（`v1 → v4`）：真实成绩、更正与经验](./04-iterations-and-lessons.md)
+> **上一篇**：[02. 数据工程](./02-data-engineering.md) · **下一篇**：[04. 迭代复盘（`v1 → v5`）：真实成绩、更正与经验](./04-iterations-and-lessons.md)
