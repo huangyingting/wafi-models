@@ -26,6 +26,9 @@ model:
   hidden_dim: 96
   init_std: 0.01
 
+scoring:
+  min_value_chars: 4  # after URL decoding; shorter values score 0 and are left to the rule engine
+
 augmentation:
   noise_prob: 0.5
   noise_max_chars: 260

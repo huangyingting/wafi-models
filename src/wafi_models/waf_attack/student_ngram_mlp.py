@@ -9,6 +9,7 @@ from __future__ import annotations
 import json
 import random
 import time
+import urllib.parse
 from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
 from typing import Any, Dict, Iterable, List, Optional, Sequence, Tuple
@@ -117,6 +118,15 @@ def _score_store(model: WafiAttackStudent, store: BagStore, batch: int = 2048) -
     return np.concatenate(out) if out else np.zeros(0, dtype=np.float32)
 
 
+def too_short(texts: Sequence[str], min_value_chars: int) -> np.ndarray:
+    """Inputs whose URL-decoded value has fewer characters than the model may judge.
+
+    Two or three characters such as `||` or `0:` say nothing about intent, but one of them in a cookie blocks every
+    request of a site. The rule engine still inspects them.
+    """
+    return np.array([len(urllib.parse.unquote_plus(split_model_prefix(t)[1])) < min_value_chars for t in texts], dtype=bool)
+
+
 class StudentScorer:
     """Loads an exported Student and turns `[SLOT:..] [METHOD:..] value` inputs into calibrated probabilities."""
 
@@ -130,12 +140,15 @@ class StudentScorer:
         self.model.load_state_dict({k: v.float() for k, v in load_file(model_dir / self.config["weights_file"]).items()})
         self.temperature = float(self.config["temperature"])
         self.thresholds: Dict[str, float] = self.config["thresholds"]
+        self.min_value_chars = int((self.config.get("scoring") or {}).get("min_value_chars", 0))
         self.device, self.pool = device, pool
 
     def __call__(self, texts: Sequence[str]) -> np.ndarray:
         parts = featurize(texts, self.spec, pool=self.pool)
         scores = [sigmoid(_score_store(self.model, BagStore([p], self.device)) / self.temperature) for p in parts]
-        return np.concatenate(scores) if scores else np.zeros(0, dtype=np.float32)
+        if not scores:
+            return np.zeros(0, dtype=np.float32)
+        return np.where(too_short(texts, self.min_value_chars), 0.0, np.concatenate(scores))
 
 
 _WORKER: Dict[str, Any] = {}
@@ -246,9 +259,14 @@ def run_train_student(cfg: Dict[str, Any], *, repo_root: Path) -> Dict[str, Any]
             if s != "train" and rs
         }
 
+    scoring = {"min_value_chars": int((cfg.get("scoring") or {}).get("min_value_chars", 0))}
     val_y = np.array([int(r["label"]) for r in splits["val"]], dtype=np.int32)
     temperature = fit_temperature_binary(logits["val"], val_y)
-    thresholds = calibrate_fpr_thresholds(sigmoid(logits["val"] / temperature), val_y)
+    probs = {
+        s: np.where(too_short([r["model_input"] for r in splits[s]], scoring["min_value_chars"]), 0.0, sigmoid(lg / temperature))
+        for s, lg in logits.items()
+    }
+    thresholds = calibrate_fpr_thresholds(probs["val"], val_y)
     out_dir = (repo_root / cfg["output_dir"]).resolve()
     report = {
         "version": cfg["version"],
@@ -257,13 +275,14 @@ def run_train_student(cfg: Dict[str, Any], *, repo_root: Path) -> Dict[str, Any]
         "features": spec.to_config(),
         "model": {k: mcfg[k] for k in ("embed_dim", "hidden_dim")},
         "augmentation": aug,
+        "scoring": scoring,
         **export_student(model, out_dir),
         "temperature": round(temperature, 5),
         "thresholds": {k: round(v, 6) for k, v in thresholds.items()},
         "elapsed_sec": round(time.monotonic() - t0, 1),
         **{
-            s: evaluate_predictions(s, splits[s], sigmoid(lg / temperature), thresholds, include_error_samples=False)
-            for s, lg in logits.items()
+            s: evaluate_predictions(s, splits[s], p, thresholds, include_error_samples=False)
+            for s, p in probs.items()
         },
     }
     (out_dir / "student_config.json").write_text(json.dumps(report, indent=2) + "\n", "utf-8")

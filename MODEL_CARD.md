@@ -74,9 +74,27 @@ Hidden inside 4 KiB of varied benign text, attacks are detected in 89.2% of case
 
 Full report: [`reports/waf_attack_evaluation_v6.json`](reports/waf_attack_evaluation_v6.json).
 
+### Short values are not judged (added after the exam)
+
+Values with fewer than 4 characters after URL decoding score 0 (`scoring.min_value_chars`); the rule engine still inspects
+them. The weights are unchanged and the thresholds were set again on `val`. The tables above were measured **without** this
+rule. `eval_2026` was not scored again.
+
+| 0.5% budget | Without the rule | With the rule |
+| --- | ---: | ---: |
+| `locked_holdout` hard benign, false positives | 1.07% (0.24–1.94) | **0.28%** (0.24–0.36) |
+| The same together with `wafi-semantic` | 4.30% | **3.50%** |
+| `eval_fresh` attacks | 87.5% | 87.8% |
+| 2025–2026 CVEs | 67.5% | 67.7% |
+| `blazehttp` / `httpparams` attacks | 78.7% / 83.3% | 79.0% / 84.3% |
+
+The idea came from looking at the false alarms of this very exam, so expect less on other traffic. No difference is clear
+at the 95% level: most of the gain comes from one site. Engine here: WaFi with #177 fixed (`47e7c0d`).
+Full numbers: [`reports/waf_attack_short_values_v6.json`](reports/waf_attack_short_values_v6.json).
+
 ## Limitations
 
-- **More false alarms on hard benign requests than `v5`.** In one seed, 44 of the 54 additional alarms came from one cookie value,
+- **More false alarms on hard benign requests than `v5`** without the rule for short values. In one seed, 44 of the 54 additional alarms came from one cookie value,
   `||`, that a single shop sends with every page. Such a value blocks every visitor of that site.
 - **More false alarms in long text.** Benign text padded to 14 KiB raises an alarm in 6.3% of cases (`v5`: 3.2%).
 - **Evasion is still easy**, mainly by appending ordinary words. The rewrites were not executed against a database, so some may

@@ -21,7 +21,7 @@ from wafi_models.common.normalize import normalize_for_ml, split_model_prefix, s
 from wafi_models.waf_attack.evaluate import Requests, compare_models
 from wafi_models.waf_attack.features import FeatureSpec, featurize, hash_ngrams, split_windows, value_windows
 from wafi_models.waf_attack.mutate import TEST_MUTATORS, TEST_WORDS, NoiseSource, evasion_rate
-from wafi_models.waf_attack.student_ngram_mlp import BagStore, WafiAttackStudent, _score_store, export_student
+from wafi_models.waf_attack.student_ngram_mlp import BagStore, WafiAttackStudent, _score_store, export_student, too_short
 
 
 def test_ngram_hash_matches_a_plain_fnv1a_loop() -> None:
@@ -211,3 +211,10 @@ def test_one_value_repeated_by_a_site_is_not_many_mistakes() -> None:
     assert verdict(spread)["clear"]
     scores, cause = suites["holdout_benign_hard"].score_with_cause(lambda texts: np.array([0.9 if t == "cookie" else 0.1 for t in texts]))
     assert scores.min() == 0.9 and {suites["holdout_benign_hard"].texts[i] for i in cause} == {"cookie"}
+
+
+def test_short_values_are_judged_by_their_decoded_length() -> None:
+    values = ["||", "%7C%7C", "0:", "a%20b", "; id", "%3Bid%20", "\u4f60\u597d"]
+    texts = [f"[SLOT:COOKIE] [METHOD:GET] {v}" for v in values]
+    assert too_short(texts, 4).tolist() == [True, True, True, True, False, False, True]
+    assert not too_short(texts, 0).any()

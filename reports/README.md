@@ -3,6 +3,7 @@
 Small, deterministic JSON evaluation reports committed for every trained model release:
 
 - `waf_attack_evaluation_<version>.json`: `wafi-ml evaluate`. Every model on the same requests at the same request-level false-positive budget, with evasion tests. **Use this to compare versions.**
+- `waf_attack_short_values_v6.json`: `v6` before and after `scoring.min_value_chars`, on every exam except `eval_2026`.
 - `tfidf_baseline_<snapshot>.json`: Fast CPU Char N-gram (3–5) TF-IDF QA baseline on `val`, `locked_holdout`, and `eval_temporal`.
 - `waf_attack_teacher_<version>.json`: DeBERTa-v3-xsmall Teacher calibrated metrics (`locked_holdout`, `eval_temporal`, per-language recall, hard-benign FPR).
 - `waf_attack_student_<version>.json`: Distilled Hashed N-gram MLP Student calibrated metrics + weights size.

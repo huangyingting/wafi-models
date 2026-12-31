@@ -1,0 +1,1293 @@
+{
+ "note": "v6 with scoring.min_value_chars=4, weights unchanged. eval_2026 was not scored again.",
+ "before": {
+  "0.1%": {
+   "threshold": 1.0,
+   "tpr": {
+    "blazehttp": [
+     67.38,
+     65.96,
+     69.15
+    ],
+    "httpparams": [
+     72.29,
+     69.0,
+     76.16
+    ],
+    "eval_temporal_cves": [
+     59.39,
+     58.79,
+     60.08
+    ],
+    "eval_fresh_attacks": [
+     79.87,
+     79.16,
+     80.43
+    ],
+    "holdout_attacks": [
+     92.12,
+     92.06,
+     92.22
+    ]
+   },
+   "fpr": {
+    "blazehttp": [
+     0.07,
+     0.05,
+     0.09
+    ],
+    "httpparams": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "eval_fresh_benign": [
+     0.06,
+     0.03,
+     0.08
+    ],
+    "holdout_benign_hard": [
+     0.04,
+     0.02,
+     0.06
+    ]
+   },
+   "tpr_by_source": {
+    "eval_fresh_attacks": {
+     "afrog_pocs": 63.773,
+     "finch_honeypot": 80.0,
+     "flypaper_honeypot": 86.613,
+     "vulhub_pocs": 34.123
+    },
+    "holdout_attacks": {
+     "community_payloads": 91.11,
+     "crs_regression": 17.363,
+     "github_security_tests": 78.163,
+     "hf_aiwaf": 62.5,
+     "metasploit_requests": 78.16,
+     "modsec30d": 81.363,
+     "nemesida": 66.663,
+     "nuclei_cves": 70.21,
+     "nuclei_vulns": 84.62,
+     "openappsec_malicious": 98.567,
+     "payloads_curated": 63.027,
+     "sandbox_escape_snippets": 58.333,
+     "vps_honeypot": 82.223,
+     "wafi_evasion_synth": 84.21,
+     "waftester": 66.667,
+     "wamm": 96.39,
+     "wordpress_scans": 100.0,
+     "wstg_examples": 88.887
+    }
+   },
+   "fpr_by_source": {
+    "eval_fresh_benign": {
+     "kubernetes_docs": 0.113,
+     "oasst2_prompts": 0.03
+    },
+    "holdout_benign_hard": {
+     "aya_prompts": 0.0,
+     "crs_regression": 0.0,
+     "database_queries": 0.0,
+     "ghsa_advisories": 0.0,
+     "github_docs": 0.0,
+     "hf_aiwaf": 0.0,
+     "http_fixtures": 0.0,
+     "openapi_examples": 0.0,
+     "openappsec_legit": 0.053,
+     "query_examples": 0.0,
+     "search_queries": 0.0,
+     "source_code": 0.0,
+     "stackexchange_sql": 0.0,
+     "text_to_sql": 0.0,
+     "tldr_pages": 0.0,
+     "wafi_hard_benign": 0.0,
+     "wamm": 0.0
+    }
+   },
+   "with_engine_tpr": {
+    "blazehttp": {
+     "engine": 89.97,
+     "engine_or_model": 92.603
+    },
+    "httpparams": {
+     "engine": 96.8,
+     "engine_or_model": 98.093
+    },
+    "eval_temporal_cves": {
+     "engine": 72.99,
+     "engine_or_model": 77.393
+    },
+    "eval_fresh_attacks": {
+     "engine": 82.0,
+     "engine_or_model": 88.663
+    },
+    "holdout_attacks": {
+     "engine": 89.34,
+     "engine_or_model": 95.38
+    }
+   },
+   "distinct_false_alarms": {
+    "blazehttp": 3.0,
+    "httpparams": 0.0,
+    "eval_fresh_benign": 3.667,
+    "holdout_benign_hard": 2.0
+   },
+   "with_engine_fpr": {
+    "blazehttp": {
+     "engine": 0.23,
+     "engine_or_model": 0.277
+    },
+    "httpparams": {
+     "engine": 0.0,
+     "engine_or_model": 0.0
+    },
+    "eval_fresh_benign": {
+     "engine": 3.47,
+     "engine_or_model": 3.487
+    },
+    "holdout_benign_hard": {
+     "engine": 3.3,
+     "engine_or_model": 3.34
+    }
+   },
+   "format_alarm_pct": {
+    "all": 0.013,
+    "doctype": 0.0,
+    "java_name": 0.0,
+    "keyword_phrase": 0.0,
+    "layout_attributes": 0.0,
+    "php_serialized": 0.11,
+    "short_value": 0.0,
+    "text_big5": 0.0,
+    "text_cp1251": 0.0,
+    "text_cp1255": 0.0,
+    "text_cp1256": 0.0,
+    "text_cp874": 0.0,
+    "text_euc_jp": 0.0,
+    "text_euc_kr": 0.0,
+    "text_gbk": 0.0,
+    "text_iso8859_2": 0.0,
+    "text_iso8859_7": 0.0,
+    "text_iso8859_9": 0.0,
+    "text_js_escape": 0.0,
+    "text_koi8_r": 0.0,
+    "text_latin_1": 0.0,
+    "text_shift_jis": 0.0
+   }
+  },
+  "0.5%": {
+   "threshold": 0.999,
+   "tpr": {
+    "blazehttp": [
+     78.72,
+     78.42,
+     79.33
+    ],
+    "httpparams": [
+     83.32,
+     81.28,
+     85.68
+    ],
+    "eval_temporal_cves": [
+     67.53,
+     66.73,
+     69.02
+    ],
+    "eval_fresh_attacks": [
+     87.51,
+     86.89,
+     88.01
+    ],
+    "holdout_attacks": [
+     94.03,
+     93.66,
+     94.3
+    ]
+   },
+   "fpr": {
+    "blazehttp": [
+     0.14,
+     0.12,
+     0.16
+    ],
+    "httpparams": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "eval_fresh_benign": [
+     0.1,
+     0.1,
+     0.1
+    ],
+    "holdout_benign_hard": [
+     1.07,
+     0.24,
+     1.94
+    ]
+   },
+   "tpr_by_source": {
+    "eval_fresh_attacks": {
+     "afrog_pocs": 71.733,
+     "finch_honeypot": 80.0,
+     "flypaper_honeypot": 94.18,
+     "vulhub_pocs": 42.067
+    },
+    "holdout_attacks": {
+     "community_payloads": 97.777,
+     "crs_regression": 27.78,
+     "github_security_tests": 90.803,
+     "hf_aiwaf": 75.0,
+     "metasploit_requests": 85.06,
+     "modsec30d": 83.893,
+     "nemesida": 73.983,
+     "nuclei_cves": 73.05,
+     "nuclei_vulns": 84.62,
+     "openappsec_malicious": 99.383,
+     "payloads_curated": 70.31,
+     "sandbox_escape_snippets": 100.0,
+     "vps_honeypot": 93.33,
+     "wafi_evasion_synth": 87.717,
+     "waftester": 82.457,
+     "wamm": 97.367,
+     "wordpress_scans": 100.0,
+     "wstg_examples": 94.443
+    }
+   },
+   "fpr_by_source": {
+    "eval_fresh_benign": {
+     "kubernetes_docs": 0.21,
+     "oasst2_prompts": 0.03
+    },
+    "holdout_benign_hard": {
+     "aya_prompts": 0.0,
+     "crs_regression": 0.0,
+     "database_queries": 0.0,
+     "ghsa_advisories": 0.0,
+     "github_docs": 0.46,
+     "hf_aiwaf": 0.0,
+     "http_fixtures": 0.0,
+     "openapi_examples": 0.0,
+     "openappsec_legit": 1.32,
+     "query_examples": 6.67,
+     "search_queries": 0.0,
+     "source_code": 0.783,
+     "stackexchange_sql": 0.0,
+     "text_to_sql": 0.0,
+     "tldr_pages": 0.0,
+     "wafi_hard_benign": 0.0,
+     "wamm": 0.0
+    }
+   },
+   "with_engine_tpr": {
+    "blazehttp": {
+     "engine": 89.97,
+     "engine_or_model": 93.16
+    },
+    "httpparams": {
+     "engine": 96.8,
+     "engine_or_model": 98.64
+    },
+    "eval_temporal_cves": {
+     "engine": 72.99,
+     "engine_or_model": 79.807
+    },
+    "eval_fresh_attacks": {
+     "engine": 82.0,
+     "engine_or_model": 92.507
+    },
+    "holdout_attacks": {
+     "engine": 89.34,
+     "engine_or_model": 95.887
+    }
+   },
+   "distinct_false_alarms": {
+    "blazehttp": 6.0,
+    "httpparams": 0.0,
+    "eval_fresh_benign": 6.0,
+    "holdout_benign_hard": 13.333
+   },
+   "with_engine_fpr": {
+    "blazehttp": {
+     "engine": 0.23,
+     "engine_or_model": 0.347
+    },
+    "httpparams": {
+     "engine": 0.0,
+     "engine_or_model": 0.0
+    },
+    "eval_fresh_benign": {
+     "engine": 3.47,
+     "engine_or_model": 3.487
+    },
+    "holdout_benign_hard": {
+     "engine": 3.3,
+     "engine_or_model": 4.3
+    }
+   },
+   "format_alarm_pct": {
+    "all": 0.057,
+    "doctype": 0.0,
+    "java_name": 0.0,
+    "keyword_phrase": 0.0,
+    "layout_attributes": 0.0,
+    "php_serialized": 0.33,
+    "short_value": 0.11,
+    "text_big5": 0.0,
+    "text_cp1251": 0.0,
+    "text_cp1255": 0.0,
+    "text_cp1256": 0.0,
+    "text_cp874": 0.0,
+    "text_euc_jp": 0.0,
+    "text_euc_kr": 0.0,
+    "text_gbk": 0.0,
+    "text_iso8859_2": 0.0,
+    "text_iso8859_7": 0.0,
+    "text_iso8859_9": 0.0,
+    "text_js_escape": 0.0,
+    "text_koi8_r": 0.0,
+    "text_latin_1": 0.0,
+    "text_shift_jis": 0.0
+   }
+  },
+  "1%": {
+   "threshold": 0.995,
+   "tpr": {
+    "blazehttp": [
+     80.9,
+     79.79,
+     82.52
+    ],
+    "httpparams": [
+     87.0,
+     86.4,
+     87.8
+    ],
+    "eval_temporal_cves": [
+     70.44,
+     70.11,
+     71.0
+    ],
+    "eval_fresh_attacks": [
+     90.03,
+     88.24,
+     91.22
+    ],
+    "holdout_attacks": [
+     94.81,
+     94.56,
+     95.04
+    ]
+   },
+   "fpr": {
+    "blazehttp": [
+     0.28,
+     0.23,
+     0.32
+    ],
+    "httpparams": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "eval_fresh_benign": [
+     0.13,
+     0.1,
+     0.17
+    ],
+    "holdout_benign_hard": [
+     1.51,
+     1.14,
+     2.12
+    ]
+   },
+   "tpr_by_source": {
+    "eval_fresh_attacks": {
+     "afrog_pocs": 75.01,
+     "finch_honeypot": 80.0,
+     "flypaper_honeypot": 96.317,
+     "vulhub_pocs": 50.0
+    },
+    "holdout_attacks": {
+     "community_payloads": 100.0,
+     "crs_regression": 33.333,
+     "github_security_tests": 96.553,
+     "hf_aiwaf": 76.387,
+     "metasploit_requests": 88.51,
+     "modsec30d": 85.713,
+     "nemesida": 77.237,
+     "nuclei_cves": 76.597,
+     "nuclei_vulns": 84.62,
+     "openappsec_malicious": 99.633,
+     "payloads_curated": 73.39,
+     "sandbox_escape_snippets": 100.0,
+     "vps_honeypot": 93.33,
+     "wafi_evasion_synth": 91.227,
+     "waftester": 85.963,
+     "wamm": 97.677,
+     "wordpress_scans": 100.0,
+     "wstg_examples": 100.0
+    }
+   },
+   "fpr_by_source": {
+    "eval_fresh_benign": {
+     "kubernetes_docs": 0.28,
+     "oasst2_prompts": 0.03
+    },
+    "holdout_benign_hard": {
+     "aya_prompts": 0.0,
+     "crs_regression": 0.0,
+     "database_queries": 0.0,
+     "ghsa_advisories": 0.0,
+     "github_docs": 0.46,
+     "hf_aiwaf": 0.0,
+     "http_fixtures": 0.0,
+     "openapi_examples": 0.0,
+     "openappsec_legit": 1.863,
+     "query_examples": 8.89,
+     "search_queries": 0.0,
+     "source_code": 0.783,
+     "stackexchange_sql": 0.0,
+     "text_to_sql": 0.0,
+     "tldr_pages": 0.0,
+     "wafi_hard_benign": 0.0,
+     "wamm": 0.68
+    }
+   },
+   "with_engine_tpr": {
+    "blazehttp": {
+     "engine": 89.97,
+     "engine_or_model": 93.313
+    },
+    "httpparams": {
+     "engine": 96.8,
+     "engine_or_model": 98.76
+    },
+    "eval_temporal_cves": {
+     "engine": 72.99,
+     "engine_or_model": 80.703
+    },
+    "eval_fresh_attacks": {
+     "engine": 82.0,
+     "engine_or_model": 94.15
+    },
+    "holdout_attacks": {
+     "engine": 89.34,
+     "engine_or_model": 96.273
+    }
+   },
+   "distinct_false_alarms": {
+    "blazehttp": 10.333,
+    "httpparams": 0.0,
+    "eval_fresh_benign": 7.667,
+    "holdout_benign_hard": 19.0
+   },
+   "with_engine_fpr": {
+    "blazehttp": {
+     "engine": 0.23,
+     "engine_or_model": 0.483
+    },
+    "httpparams": {
+     "engine": 0.0,
+     "engine_or_model": 0.0
+    },
+    "eval_fresh_benign": {
+     "engine": 3.47,
+     "engine_or_model": 3.507
+    },
+    "holdout_benign_hard": {
+     "engine": 3.3,
+     "engine_or_model": 4.727
+    }
+   },
+   "format_alarm_pct": {
+    "all": 0.073,
+    "doctype": 0.877,
+    "java_name": 0.0,
+    "keyword_phrase": 0.0,
+    "layout_attributes": 0.0,
+    "php_serialized": 0.33,
+    "short_value": 0.11,
+    "text_big5": 0.0,
+    "text_cp1251": 0.0,
+    "text_cp1255": 0.0,
+    "text_cp1256": 0.0,
+    "text_cp874": 0.0,
+    "text_euc_jp": 0.0,
+    "text_euc_kr": 0.0,
+    "text_gbk": 0.0,
+    "text_iso8859_2": 0.0,
+    "text_iso8859_7": 0.0,
+    "text_iso8859_9": 0.0,
+    "text_js_escape": 0.0,
+    "text_koi8_r": 0.0,
+    "text_latin_1": 0.0,
+    "text_shift_jis": 0.0
+   }
+  }
+ },
+ "after": {
+  "0.1%": {
+   "threshold": 1.0,
+   "tpr": {
+    "blazehttp": [
+     67.28,
+     65.96,
+     69.0
+    ],
+    "httpparams": [
+     72.29,
+     69.0,
+     76.16
+    ],
+    "eval_temporal_cves": [
+     59.35,
+     58.69,
+     60.08
+    ],
+    "eval_fresh_attacks": [
+     79.74,
+     78.98,
+     80.32
+    ],
+    "holdout_attacks": [
+     92.12,
+     92.06,
+     92.22
+    ]
+   },
+   "fpr": {
+    "blazehttp": [
+     0.07,
+     0.05,
+     0.09
+    ],
+    "httpparams": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "eval_fresh_benign": [
+     0.06,
+     0.03,
+     0.08
+    ],
+    "holdout_benign_hard": [
+     0.04,
+     0.02,
+     0.06
+    ]
+   },
+   "tpr_by_source": {
+    "eval_fresh_attacks": {
+     "afrog_pocs": 63.34,
+     "finch_honeypot": 80.0,
+     "flypaper_honeypot": 86.58,
+     "vulhub_pocs": 34.123
+    },
+    "holdout_attacks": {
+     "community_payloads": 91.11,
+     "crs_regression": 17.363,
+     "github_security_tests": 78.163,
+     "hf_aiwaf": 62.5,
+     "metasploit_requests": 78.16,
+     "modsec30d": 81.363,
+     "nemesida": 66.663,
+     "nuclei_cves": 70.21,
+     "nuclei_vulns": 84.62,
+     "openappsec_malicious": 98.567,
+     "payloads_curated": 63.027,
+     "sandbox_escape_snippets": 58.333,
+     "vps_honeypot": 82.223,
+     "wafi_evasion_synth": 84.21,
+     "waftester": 66.667,
+     "wamm": 96.39,
+     "wordpress_scans": 100.0,
+     "wstg_examples": 88.887
+    }
+   },
+   "fpr_by_source": {
+    "eval_fresh_benign": {
+     "kubernetes_docs": 0.113,
+     "oasst2_prompts": 0.03
+    },
+    "holdout_benign_hard": {
+     "aya_prompts": 0.0,
+     "crs_regression": 0.0,
+     "database_queries": 0.0,
+     "ghsa_advisories": 0.0,
+     "github_docs": 0.0,
+     "hf_aiwaf": 0.0,
+     "http_fixtures": 0.0,
+     "openapi_examples": 0.0,
+     "openappsec_legit": 0.053,
+     "query_examples": 0.0,
+     "search_queries": 0.0,
+     "source_code": 0.0,
+     "stackexchange_sql": 0.0,
+     "text_to_sql": 0.0,
+     "tldr_pages": 0.0,
+     "wafi_hard_benign": 0.0,
+     "wamm": 0.0
+    }
+   },
+   "with_engine_tpr": {
+    "blazehttp": {
+     "engine": 89.97,
+     "engine_or_model": 92.5
+    },
+    "httpparams": {
+     "engine": 96.8,
+     "engine_or_model": 98.093
+    },
+    "eval_temporal_cves": {
+     "engine": 72.99,
+     "engine_or_model": 77.36
+    },
+    "eval_fresh_attacks": {
+     "engine": 82.0,
+     "engine_or_model": 88.587
+    },
+    "holdout_attacks": {
+     "engine": 89.34,
+     "engine_or_model": 95.38
+    }
+   },
+   "distinct_false_alarms": {
+    "blazehttp": 3.0,
+    "httpparams": 0.0,
+    "eval_fresh_benign": 3.667,
+    "holdout_benign_hard": 2.0
+   },
+   "with_engine_fpr": {
+    "blazehttp": {
+     "engine": 0.23,
+     "engine_or_model": 0.277
+    },
+    "httpparams": {
+     "engine": 0.0,
+     "engine_or_model": 0.0
+    },
+    "eval_fresh_benign": {
+     "engine": 3.47,
+     "engine_or_model": 3.487
+    },
+    "holdout_benign_hard": {
+     "engine": 3.3,
+     "engine_or_model": 3.34
+    }
+   },
+   "format_alarm_pct": {
+    "all": 0.013,
+    "doctype": 0.0,
+    "java_name": 0.0,
+    "keyword_phrase": 0.0,
+    "layout_attributes": 0.0,
+    "php_serialized": 0.11,
+    "short_value": 0.0,
+    "text_big5": 0.0,
+    "text_cp1251": 0.0,
+    "text_cp1255": 0.0,
+    "text_cp1256": 0.0,
+    "text_cp874": 0.0,
+    "text_euc_jp": 0.0,
+    "text_euc_kr": 0.0,
+    "text_gbk": 0.0,
+    "text_iso8859_2": 0.0,
+    "text_iso8859_7": 0.0,
+    "text_iso8859_9": 0.0,
+    "text_js_escape": 0.0,
+    "text_koi8_r": 0.0,
+    "text_latin_1": 0.0,
+    "text_shift_jis": 0.0
+   }
+  },
+  "0.5%": {
+   "threshold": 0.998,
+   "tpr": {
+    "blazehttp": [
+     78.98,
+     78.27,
+     79.33
+    ],
+    "httpparams": [
+     84.29,
+     81.96,
+     86.2
+    ],
+    "eval_temporal_cves": [
+     67.66,
+     66.93,
+     68.42
+    ],
+    "eval_fresh_attacks": [
+     87.82,
+     87.68,
+     87.94
+    ],
+    "holdout_attacks": [
+     94.31,
+     94.1,
+     94.52
+    ]
+   },
+   "fpr": {
+    "blazehttp": [
+     0.16,
+     0.12,
+     0.18
+    ],
+    "httpparams": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "eval_fresh_benign": [
+     0.1,
+     0.1,
+     0.1
+    ],
+    "holdout_benign_hard": [
+     0.28,
+     0.24,
+     0.36
+    ]
+   },
+   "tpr_by_source": {
+    "eval_fresh_attacks": {
+     "afrog_pocs": 71.393,
+     "finch_honeypot": 80.0,
+     "flypaper_honeypot": 94.677,
+     "vulhub_pocs": 43.653
+    },
+    "holdout_attacks": {
+     "community_payloads": 97.777,
+     "crs_regression": 28.473,
+     "github_security_tests": 92.53,
+     "hf_aiwaf": 76.387,
+     "metasploit_requests": 86.21,
+     "modsec30d": 84.657,
+     "nemesida": 76.423,
+     "nuclei_cves": 74.47,
+     "nuclei_vulns": 84.62,
+     "openappsec_malicious": 99.493,
+     "payloads_curated": 70.87,
+     "sandbox_escape_snippets": 100.0,
+     "vps_honeypot": 93.33,
+     "wafi_evasion_synth": 89.47,
+     "waftester": 84.21,
+     "wamm": 97.46,
+     "wordpress_scans": 100.0,
+     "wstg_examples": 100.0
+    }
+   },
+   "fpr_by_source": {
+    "eval_fresh_benign": {
+     "kubernetes_docs": 0.21,
+     "oasst2_prompts": 0.03
+    },
+    "holdout_benign_hard": {
+     "aya_prompts": 0.0,
+     "crs_regression": 0.0,
+     "database_queries": 0.0,
+     "ghsa_advisories": 0.0,
+     "github_docs": 0.46,
+     "hf_aiwaf": 0.0,
+     "http_fixtures": 0.0,
+     "openapi_examples": 0.0,
+     "openappsec_legit": 0.263,
+     "query_examples": 8.89,
+     "search_queries": 0.0,
+     "source_code": 0.783,
+     "stackexchange_sql": 0.0,
+     "text_to_sql": 0.0,
+     "tldr_pages": 0.0,
+     "wafi_hard_benign": 0.0,
+     "wamm": 0.0
+    }
+   },
+   "with_engine_tpr": {
+    "blazehttp": {
+     "engine": 89.97,
+     "engine_or_model": 93.01
+    },
+    "httpparams": {
+     "engine": 96.8,
+     "engine_or_model": 98.627
+    },
+    "eval_temporal_cves": {
+     "engine": 72.99,
+     "engine_or_model": 79.64
+    },
+    "eval_fresh_attacks": {
+     "engine": 82.0,
+     "engine_or_model": 92.767
+    },
+    "holdout_attacks": {
+     "engine": 89.34,
+     "engine_or_model": 96.0
+    }
+   },
+   "distinct_false_alarms": {
+    "blazehttp": 7.0,
+    "httpparams": 0.0,
+    "eval_fresh_benign": 6.0,
+    "holdout_benign_hard": 12.667
+   },
+   "with_engine_fpr": {
+    "blazehttp": {
+     "engine": 0.23,
+     "engine_or_model": 0.36
+    },
+    "httpparams": {
+     "engine": 0.0,
+     "engine_or_model": 0.0
+    },
+    "eval_fresh_benign": {
+     "engine": 3.47,
+     "engine_or_model": 3.487
+    },
+    "holdout_benign_hard": {
+     "engine": 3.3,
+     "engine_or_model": 3.5
+    }
+   },
+   "format_alarm_pct": {
+    "all": 0.057,
+    "doctype": 0.877,
+    "java_name": 0.0,
+    "keyword_phrase": 0.0,
+    "layout_attributes": 0.0,
+    "php_serialized": 0.33,
+    "short_value": 0.0,
+    "text_big5": 0.0,
+    "text_cp1251": 0.0,
+    "text_cp1255": 0.0,
+    "text_cp1256": 0.0,
+    "text_cp874": 0.0,
+    "text_euc_jp": 0.0,
+    "text_euc_kr": 0.0,
+    "text_gbk": 0.0,
+    "text_iso8859_2": 0.0,
+    "text_iso8859_7": 0.0,
+    "text_iso8859_9": 0.0,
+    "text_js_escape": 0.0,
+    "text_koi8_r": 0.0,
+    "text_latin_1": 0.0,
+    "text_shift_jis": 0.0
+   }
+  },
+  "1%": {
+   "threshold": 0.976,
+   "tpr": {
+    "blazehttp": [
+     82.32,
+     80.4,
+     83.43
+    ],
+    "httpparams": [
+     90.13,
+     86.56,
+     92.76
+    ],
+    "eval_temporal_cves": [
+     71.86,
+     70.21,
+     72.79
+    ],
+    "eval_fresh_attacks": [
+     92.12,
+     90.52,
+     93.2
+    ],
+    "holdout_attacks": [
+     95.47,
+     95.08,
+     95.98
+    ]
+   },
+   "fpr": {
+    "blazehttp": [
+     0.68,
+     0.28,
+     1.38
+    ],
+    "httpparams": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "eval_fresh_benign": [
+     0.17,
+     0.12,
+     0.2
+    ],
+    "holdout_benign_hard": [
+     1.39,
+     0.82,
+     2.48
+    ]
+   },
+   "tpr_by_source": {
+    "eval_fresh_attacks": {
+     "afrog_pocs": 77.907,
+     "finch_honeypot": 80.0,
+     "flypaper_honeypot": 98.073,
+     "vulhub_pocs": 54.76
+    },
+    "holdout_attacks": {
+     "community_payloads": 100.0,
+     "crs_regression": 38.89,
+     "github_security_tests": 97.127,
+     "hf_aiwaf": 76.387,
+     "metasploit_requests": 89.66,
+     "modsec30d": 87.007,
+     "nemesida": 81.3,
+     "nuclei_cves": 80.85,
+     "nuclei_vulns": 84.62,
+     "openappsec_malicious": 99.747,
+     "payloads_curated": 77.31,
+     "sandbox_escape_snippets": 100.0,
+     "vps_honeypot": 93.33,
+     "wafi_evasion_synth": 92.983,
+     "waftester": 91.23,
+     "wamm": 98.067,
+     "wordpress_scans": 100.0,
+     "wstg_examples": 100.0
+    }
+   },
+   "fpr_by_source": {
+    "eval_fresh_benign": {
+     "kubernetes_docs": 0.363,
+     "oasst2_prompts": 0.04
+    },
+    "holdout_benign_hard": {
+     "aya_prompts": 0.0,
+     "crs_regression": 0.0,
+     "database_queries": 0.0,
+     "ghsa_advisories": 0.0,
+     "github_docs": 0.46,
+     "hf_aiwaf": 0.0,
+     "http_fixtures": 0.0,
+     "openapi_examples": 0.0,
+     "openappsec_legit": 1.647,
+     "query_examples": 11.11,
+     "search_queries": 0.0,
+     "source_code": 1.573,
+     "stackexchange_sql": 2.38,
+     "text_to_sql": 0.0,
+     "tldr_pages": 0.0,
+     "wafi_hard_benign": 0.0,
+     "wamm": 1.02
+    }
+   },
+   "with_engine_tpr": {
+    "blazehttp": {
+     "engine": 89.97,
+     "engine_or_model": 93.417
+    },
+    "httpparams": {
+     "engine": 96.8,
+     "engine_or_model": 98.92
+    },
+    "eval_temporal_cves": {
+     "engine": 72.99,
+     "engine_or_model": 80.8
+    },
+    "eval_fresh_attacks": {
+     "engine": 82.0,
+     "engine_or_model": 95.47
+    },
+    "holdout_attacks": {
+     "engine": 89.34,
+     "engine_or_model": 96.627
+    }
+   },
+   "distinct_false_alarms": {
+    "blazehttp": 15.333,
+    "httpparams": 0.0,
+    "eval_fresh_benign": 10.0,
+    "holdout_benign_hard": 36.0
+   },
+   "with_engine_fpr": {
+    "blazehttp": {
+     "engine": 0.23,
+     "engine_or_model": 0.877
+    },
+    "httpparams": {
+     "engine": 0.0,
+     "engine_or_model": 0.0
+    },
+    "eval_fresh_benign": {
+     "engine": 3.47,
+     "engine_or_model": 3.517
+    },
+    "holdout_benign_hard": {
+     "engine": 3.3,
+     "engine_or_model": 4.587
+    }
+   },
+   "format_alarm_pct": {
+    "all": 0.087,
+    "doctype": 1.753,
+    "java_name": 0.0,
+    "keyword_phrase": 0.113,
+    "layout_attributes": 0.0,
+    "php_serialized": 0.33,
+    "short_value": 0.0,
+    "text_big5": 0.0,
+    "text_cp1251": 0.0,
+    "text_cp1255": 0.0,
+    "text_cp1256": 0.0,
+    "text_cp874": 0.0,
+    "text_euc_jp": 0.0,
+    "text_euc_kr": 0.0,
+    "text_gbk": 0.0,
+    "text_iso8859_2": 0.0,
+    "text_iso8859_7": 0.0,
+    "text_iso8859_9": 0.0,
+    "text_js_escape": 0.0,
+    "text_koi8_r": 0.0,
+    "text_latin_1": 0.0,
+    "text_shift_jis": 0.0
+   }
+  }
+ },
+ "comparison": {
+  "0.1%": {
+   "tpr": {
+    "blazehttp": {
+     "difference": -0.1,
+     "interval": [
+      -2.43,
+      2.43
+     ],
+     "clear": false
+    },
+    "httpparams": {
+     "difference": 0.0,
+     "interval": [
+      -4.75,
+      4.85
+     ],
+     "clear": false
+    },
+    "eval_temporal_cves": {
+     "difference": -0.03,
+     "interval": [
+      -1.27,
+      1.2
+     ],
+     "clear": false
+    },
+    "eval_fresh_attacks": {
+     "difference": -0.14,
+     "interval": [
+      -1.15,
+      0.86
+     ],
+     "clear": false
+    },
+    "holdout_attacks": {
+     "difference": 0.0,
+     "interval": [
+      -0.23,
+      0.22
+     ],
+     "clear": false
+    }
+   },
+   "fpr": {
+    "blazehttp": {
+     "difference": 0.0,
+     "interval": [
+      -0.05,
+      0.05
+     ],
+     "clear": false
+    },
+    "httpparams": {
+     "difference": 0.0,
+     "interval": [
+      0.0,
+      0.0
+     ],
+     "clear": false
+    },
+    "eval_fresh_benign": {
+     "difference": 0.0,
+     "interval": [
+      -0.04,
+      0.04
+     ],
+     "clear": false
+    },
+    "holdout_benign_hard": {
+     "difference": 0.0,
+     "interval": [
+      -0.04,
+      0.04
+     ],
+     "clear": false
+    }
+   }
+  },
+  "0.5%": {
+   "tpr": {
+    "blazehttp": {
+     "difference": 0.25,
+     "interval": [
+      -0.81,
+      1.37
+     ],
+     "clear": false
+    },
+    "httpparams": {
+     "difference": 0.97,
+     "interval": [
+      -1.99,
+      3.75
+     ],
+     "clear": false
+    },
+    "eval_temporal_cves": {
+     "difference": 0.13,
+     "interval": [
+      -1.64,
+      1.65
+     ],
+     "clear": false
+    },
+    "eval_fresh_attacks": {
+     "difference": 0.3,
+     "interval": [
+      -0.39,
+      1.05
+     ],
+     "clear": false
+    },
+    "holdout_attacks": {
+     "difference": 0.29,
+     "interval": [
+      -0.11,
+      0.76
+     ],
+     "clear": false
+    }
+   },
+   "fpr": {
+    "blazehttp": {
+     "difference": 0.02,
+     "interval": [
+      -0.05,
+      0.1
+     ],
+     "clear": false
+    },
+    "httpparams": {
+     "difference": 0.0,
+     "interval": [
+      0.0,
+      0.0
+     ],
+     "clear": false
+    },
+    "eval_fresh_benign": {
+     "difference": 0.0,
+     "interval": [
+      -0.02,
+      0.02
+     ],
+     "clear": false
+    },
+    "holdout_benign_hard": {
+     "difference": -0.79,
+     "interval": [
+      -2.1,
+      0.05
+     ],
+     "clear": false
+    }
+   }
+  },
+  "1%": {
+   "tpr": {
+    "blazehttp": {
+     "difference": 1.42,
+     "interval": [
+      -0.71,
+      3.65
+     ],
+     "clear": false
+    },
+    "httpparams": {
+     "difference": 3.13,
+     "interval": [
+      -0.31,
+      5.87
+     ],
+     "clear": false
+    },
+    "eval_temporal_cves": {
+     "difference": 1.42,
+     "interval": [
+      -0.23,
+      3.18
+     ],
+     "clear": false
+    },
+    "eval_fresh_attacks": {
+     "difference": 2.09,
+     "interval": [
+      0.2,
+      4.14
+     ],
+     "clear": true
+    },
+    "holdout_attacks": {
+     "difference": 0.67,
+     "interval": [
+      0.18,
+      1.35
+     ],
+     "clear": true
+    }
+   },
+   "fpr": {
+    "blazehttp": {
+     "difference": 0.39,
+     "interval": [
+      -0.03,
+      0.99
+     ],
+     "clear": false
+    },
+    "httpparams": {
+     "difference": 0.0,
+     "interval": [
+      0.0,
+      0.0
+     ],
+     "clear": false
+    },
+    "eval_fresh_benign": {
+     "difference": 0.04,
+     "interval": [
+      -0.02,
+      0.12
+     ],
+     "clear": false
+    },
+    "holdout_benign_hard": {
+     "difference": -0.11,
+     "interval": [
+      -1.72,
+      1.94
+     ],
+     "clear": false
+    }
+   }
+  }
+ }
+}
