@@ -47,10 +47,17 @@ class Requests:
         self.owner = np.repeat(np.arange(len(fields)), [len(f) for f in fields])
 
     def score(self, scorer: Scorer) -> np.ndarray:
-        out = np.zeros(len(self.ids), dtype=np.float64)
+        return self.score_with_cause(scorer)[0]
+
+    def score_with_cause(self, scorer: Scorer) -> Tuple[np.ndarray, np.ndarray]:
+        """The highest score of every request, and which value reached it (-1 for a request without values)."""
+        best, cause = np.zeros(len(self.ids), dtype=np.float64), np.full(len(self.ids), -1)
         if self.texts:
-            np.maximum.at(out, self.owner, scorer(self.texts))
-        return out
+            scores = np.asarray(scorer(self.texts), dtype=np.float64)
+            np.maximum.at(best, self.owner, scores)
+            top = np.flatnonzero(scores == best[self.owner])[::-1]
+            cause[self.owner[top]] = top
+        return best, cause
 
 
 def _datasets(repo: Optional[Path]) -> Any:
@@ -111,6 +118,12 @@ def _interval(hits: np.ndarray, rng: np.random.Generator) -> List[float]:
 
 def _source(case_id: str) -> str:
     return case_id.split(":", 1)[0]
+
+
+def _site(case_id: str) -> str:
+    """Site, host or repository of a request where the source names one, else the request itself."""
+    parts = case_id.split(":")
+    return ":".join(parts[:2]) if len(parts) > 2 else case_id
 
 
 def _by_source(req: Requests, hits: np.ndarray, attack: bool) -> Dict[str, float]:
@@ -182,14 +195,77 @@ class EvasionTest:
         return out
 
 
+def clean_addresses(datasets_repo: Path, export: Any) -> List[str]:
+    """Attack URLs of the holdout with the injection cut off, without addresses that training knows.
+
+    Nothing harmful is left, so every alarm means that a model has learned to fear an address instead of an attack.
+    """
+    data_dir = datasets_repo / "artifacts/03_ml/semantic_cascade_v1"
+    found: Dict[str, set[str]] = {}
+    for split in ("train", "locked_holdout"):
+        rows = load_ml_split(data_dir=data_dir, split=split)
+        found[split] = {a for r in rows if int(r["label"]) == 1 and (a := export.clean_address(r["value"]))}
+    return [f"[SLOT:URI_PATH] [METHOD:GET] {a}" for a in sorted(found["locked_holdout"] - found["train"])]
+
+
+def ordinary_formats(datasets_repo: Path) -> Dict[str, List[str]]:
+    """Ordinary content in formats that attacks also use, by kind (split `eval_formats`). Every alarm is false."""
+    out: Dict[str, List[str]] = {}
+    for r in load_ml_split(data_dir=datasets_repo / "artifacts/03_ml/semantic_cascade_v1", split="eval_formats"):
+        out.setdefault(r["split_group"].removeprefix("format_twin:"), []).append(r["model_input"])
+    return dict(sorted(out.items()))
+
+
+Hits = Dict[Tuple[float, str], np.ndarray]
+
+
+def compare_models(old: List[Hits], new: List[Hits], suites: Dict[str, Requests], draws: int = 2000) -> Dict[str, Any]:
+    """Difference between two models on the same requests, with a 95% interval over sites *and* seeds.
+
+    An interval that contains zero means that the exam cannot tell the two models apart. Requests of one site are drawn
+    together: one cookie that every page of a shop sends once turned a single false alarm into 116.
+    """
+    rng = np.random.default_rng(0)
+    out: Dict[str, Any] = {}
+    for fpr, name in old[0]:
+        for kind, wanted in (("tpr", True), ("fpr", False)):
+            mask = suites[name].is_attack == wanted
+            n = int(mask.sum())
+            if n == 0 or name not in (ATTACK_SUITES if wanted else BENIGN_SUITES):
+                continue
+            a = np.stack([h[fpr, name][mask] for h in old]).astype(np.float32)
+            b = np.stack([h[fpr, name][mask] for h in new]).astype(np.float32)
+            sites, site = np.unique([_site(suites[name].ids[i]) for i in np.flatnonzero(mask)], return_inverse=True)
+            size = np.bincount(site, minlength=len(sites)).astype(np.float64)
+            hits_a, hits_b = (np.stack([np.bincount(site, weights=row, minlength=len(sites)) for row in m]) for m in (a, b))
+            diffs = np.empty(draws)
+            for i in range(draws):
+                drawn = np.bincount(rng.integers(0, len(sites), len(sites)), minlength=len(sites))
+                pick_a, pick_b = rng.integers(0, len(a), len(a)), rng.integers(0, len(b), len(b))
+                diffs[i] = ((hits_b[pick_b].mean(0) - hits_a[pick_a].mean(0)) @ drawn) / (size @ drawn)
+            low, high = np.quantile(diffs, (0.025, 0.975))
+            out.setdefault(f"{100 * fpr:g}%", {}).setdefault(kind, {})[name] = {
+                "difference": round(100 * float(b.mean() - a.mean()), 2),
+                "interval": [round(100 * float(low), 2), round(100 * float(high), 2)],
+                "clear": bool(low > 0 or high < 0),
+            }
+    return out
+
+
 def evaluate_scorer(
     scorer: Scorer,
     suites: Dict[str, Requests],
     engine: Dict[str, np.ndarray],
     evasion: Optional[EvasionTest],
+    addresses: Sequence[str] = (),
+    hits_out: Optional[Hits] = None,
+    formats: Optional[Dict[str, List[str]]] = None,
 ) -> Dict[str, Any]:
     rng = np.random.default_rng(0)
-    scores = {name: req.score(scorer) for name, req in suites.items()}
+    scored = {name: req.score_with_cause(scorer) for name, req in suites.items()}
+    scores = {name: s for name, (s, _cause) in scored.items()}
+    address_scores = scorer(addresses) if addresses else np.zeros(0)
+    format_scores = {kind: scorer(texts) for kind, texts in (formats or {}).items()}
     budgets: Dict[str, Any] = {}
     for fpr in FPR_TARGETS:
         t = _threshold(scores["calibration"], fpr)
@@ -208,6 +284,8 @@ def evaluate_scorer(
         for name in BENIGN_SUITES:
             req, hits = suites[name], scores[name] >= t
             row["fpr"][name] = _interval(hits[~req.is_attack], rng)
+            blocked = np.flatnonzero(hits & ~req.is_attack)
+            row.setdefault("distinct_false_alarms", {})[name] = len({req.texts[scored[name][1][i]] for i in blocked})
             if by := _by_source(req, hits, False):
                 row["fpr_by_source"][name] = by
             if name in engine:
@@ -216,6 +294,15 @@ def evaluate_scorer(
                     "engine": round(100 * float(own.mean()), 2),
                     "engine_or_model": round(100 * float((own | hits[~req.is_attack]).mean()), 2),
                 }
+        if len(address_scores):
+            row["clean_address_alarm_pct"] = round(100 * float((address_scores >= t).mean()), 2)
+        if format_scores:
+            row["format_alarm_pct"] = {
+                "all": round(100 * float((np.concatenate(list(format_scores.values())) >= t).mean()), 2),
+                **{kind: round(100 * float((s >= t).mean()), 2) for kind, s in format_scores.items()},
+            }
+        if hits_out is not None:
+            hits_out.update({(fpr, name): s >= t for name, s in scores.items()})
         if evasion is not None and fpr == 0.005:
             row["evasion"] = evasion.run(scorer, t)
         budgets[f"{100 * fpr:g}%"] = row
@@ -256,6 +343,9 @@ def run_evaluate(
     verdicts = load_engine(engine_verdicts, engine, suites) if engine_verdicts else {}
     holdout = load_ml_split(data_dir=datasets_repo / "artifacts/03_ml/semantic_cascade_v1", split="locked_holdout")
     evasion = EvasionTest(holdout, suites, evasion_samples)
+    addresses = clean_addresses(datasets_repo, _datasets(datasets_repo)[2])
+    formats = ordinary_formats(datasets_repo)
+    hits: Dict[str, List[Hits]] = {}
     report: Dict[str, Any] = {
         "generated_at_utc": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
         "threshold_source": "benign val requests",
@@ -267,15 +357,23 @@ def run_evaluate(
     }
     with ProcessPoolExecutor(min(16, os.cpu_count() or 4)) as pool:
         for name, dirs in models.items():
-            runs = [evaluate_scorer(load_scorer(d, device, pool), suites, verdicts, evasion) for d in dirs]
+            hits[name] = [{} for _ in dirs]
+            runs = [
+                evaluate_scorer(load_scorer(d, device, pool), suites, verdicts, evasion, addresses, h, formats)
+                for d, h in zip(dirs, hits[name])
+            ]
             report["models"][name] = {
                 "seeds": len(runs), "budgets": _mean_over_seeds(runs) if len(runs) > 1 else runs[0], "runs": runs,
             }
             print(f"[evaluate] {name}: {len(runs)} run(s) done", flush=True)
         for name, scorer in (extra_scorers or {}).items():
-            run = evaluate_scorer(scorer, suites, verdicts, evasion)
+            run = evaluate_scorer(scorer, suites, verdicts, evasion, addresses, None, formats)
             report["models"][name] = {"seeds": 1, "budgets": run, "runs": [run]}
             print(f"[evaluate] {name}: done", flush=True)
+    names = list(models)
+    report["clean_addresses"] = len(addresses)
+    report["ordinary_formats"] = {kind: len(texts) for kind, texts in formats.items()}
+    report["comparisons"] = {f"{a} -> {b}": compare_models(hits[a], hits[b], suites) for a, b in zip(names, names[1:])}
     if out_path is not None:
         out_path.parent.mkdir(parents=True, exist_ok=True)
         out_path.write_text(json.dumps(report, indent=1) + "\n", "utf-8")
@@ -296,7 +394,17 @@ def summarize(report: Dict[str, Any], budget: str = "0.5%") -> str:
         if "with_engine_tpr" in b:
             lines.append("  with engine  " + "  ".join(f"{k}={v['engine']}->{v['engine_or_model']}" for k, v in b["with_engine_tpr"].items()))
             lines.append("  engine FPR   " + "  ".join(f"{k}={v['engine']}->{v['engine_or_model']}" for k, v in b["with_engine_fpr"].items()))
+        lines.append("  different values behind the false alarms  " + "  ".join(f"{k}={v}" for k, v in b["distinct_false_alarms"].items()))
+        if "clean_address_alarm_pct" in b:
+            lines.append(f"  alarm on clean addresses {b['clean_address_alarm_pct']}%")
+        if "format_alarm_pct" in b:
+            lines.append("  alarm on ordinary formats  " + "  ".join(f"{k}={v}" for k, v in b["format_alarm_pct"].items()))
         if "evasion" in b:
             lines.append(f"  padding {b['evasion']['padding']}")
             lines.append("  evaded  " + "  ".join(f"{k}={v['evaded_pct']}" for k, v in b["evasion"]["rewrites"].items()))
+    for pair, table in (report.get("comparisons") or {}).items():
+        for kind, rows in table.get(budget, {}).items():
+            for suite, d in rows.items():
+                verdict = "clear" if d["clear"] else "not distinguishable"
+                lines.append(f"{pair} {kind.upper()} {suite}: {d['difference']:+.2f} [{d['interval'][0]:+.2f}, {d['interval'][1]:+.2f}] {verdict}")
     return "\n".join(lines)

@@ -1,9 +1,9 @@
-# WaFi Model Card — `wafi-attack-student-v5`
+# WaFi Model Card — `wafi-attack-student-v6`
 
 ## Intended use
 
 Scores single HTTP field values as attack or benign, as a **supplement** to WaFi's deterministic `wafi-semantic`
-engine. **Do not use it as the only blocking control:** automated rewrites still evade it in about 40% of cases.
+engine. **Do not use it as the only blocking control:** automated rewrites still evade it in about a third of the cases.
 
 | Property | Value |
 | --- | --- |
@@ -14,79 +14,86 @@ engine. **Do not use it as the only blocking control:** automated rewrites still
 | Speed | 4.0 µs for 40 bytes, 8.3 µs for 128 bytes, 0.61 ms for 4 KiB, 2.5 ms for 16 KiB |
 | Weights | Not published |
 
-`v5` has the structure and training recipe of `v4`; only the data changed. Speed was measured on `v4` with a single-core C
+`v6` has the structure and training recipe of `v4` and `v5`; only the data changed. Speed was measured on `v4` with a single-core C
 reference kernel (SSE2 only, warm cache, AMD EPYC 9V84, decoding excluded). The Rust kernel for the gateway is not written yet.
 
 ## Training data
 
-[`wafi-datasets`](https://github.com/huangyingting/wafi-datasets) `v3.1`: 267,008 values (100,128 attack, 166,880 benign).
-Compared with `v3.0`, mislabelled families were repaired, and about 10,000 attacks and 14,000 benign values from public
-projects were added. Labels of the added attacks were checked by hand on random samples: about 2% were clearly wrong.
+[`wafi-datasets`](https://github.com/huangyingting/wafi-datasets) `v3.2`: 296,352 values (111,132 attack, 185,220 benign).
+Compared with `v3.1`, rare attacks that the pipeline had dropped by mistake are kept, and ordinary content was added that
+training lacked: legacy text encodings, PHP-serialized data, documents, and short values such as numbers.
 Thresholds and model choices use `val` only.
 
 ## Results
 
-Mean of three seeds, range over seeds in brackets. Thresholds allow the stated false-positive rate on 34,814 benign `val`
+Mean of three seeds, range over seeds in brackets. Thresholds allow the stated false-positive rate on 35,718 benign `val`
 **requests**. `eval_2026` holds values first seen or published after October 2026 plus GoTestWAF; `eval_fresh` holds older
-sources. Neither enters training.
+sources. Neither enters training. "Clear" means that the 95% interval over sites and seeds excludes zero.
 
-| Suite | Budget | Student `v4` | **Student `v5`** | TF-IDF baseline |
-| --- | ---: | ---: | ---: | ---: |
-| `eval_2026` attacks (1,295) | 0.1% | 59.0% (55.2–62.2) | 60.9% (56.8–66.7) | 57.5% |
-| `eval_2026` attacks | 0.5% | 69.7% (66.8–71.4) | **73.8%** (70.5–78.5) | 69.7% |
-| `eval_fresh` attacks (2,678) | 0.5% | 85.7% (84.4–86.7) | 85.8% (84.7–88.1) | 81.2% |
-| 2025–2026 CVEs (1,007) | 0.5% | 63.8% (62.6–65.0) | **66.1%** (64.3–67.6) | 63.1% |
-| `blazehttp` (658) | 0.5% | 70.9% (67.9–72.8) | 72.2% (69.5–76.0) | 55.6% |
-| `httpparams` (2,500) | 0.5% | 71.0% (65.6–75.0) | 73.1% (70.4–76.7) | 37.3% |
+| Suite | Budget | Student `v5` | **Student `v6`** | Difference | TF-IDF baseline |
+| --- | ---: | ---: | ---: | --- | ---: |
+| `eval_2026` attacks (1,295) | 0.1% | 60.9% (56.9–66.7) | **64.8%** (64.3–65.4) | not clear | 43.4% |
+| `eval_2026` attacks | 0.5% | 74.9% (72.6–78.5) | 77.8% (77.3–78.5) | not clear | **79.9%** |
+| `eval_fresh` attacks (2,678) | 0.5% | 86.4% (84.7–88.1) | 87.5% (86.9–88.0) | not clear | 85.6% |
+| 2025–2026 CVEs (1,007) | 0.5% | 66.5% (65.6–67.6) | 67.5% (66.7–69.0) | not clear | **70.3%** |
+| `blazehttp` (658) | 0.5% | 73.2% (71.3–76.0) | **78.7%** (78.4–79.3) | clear | 67.0% |
+| `httpparams` (2,500) | 0.5% | 74.1% (72.2–76.7) | **83.3%** (81.3–85.7) | clear | 67.6% |
 
-| Observed false positives at the 0.5% budget | `v4` | `v5` | TF-IDF |
+The `v5` numbers differ slightly from its own report, because the thresholds now come from the `v3.2` benign requests.
+
+| Observed false positives at the 0.5% budget | `v5` | `v6` | TF-IDF |
 | --- | ---: | ---: | ---: |
-| `eval_2026` benign (3,573) | 0.06% | 0.06% | 0.14% |
-| `eval_fresh` benign (6,000) | 0.06% | 0.08% | 0.02% |
-| `blazehttp` benign (4,342) | 0.38% | 0.20% | 0.51% |
-| `locked_holdout` hard benign (5,000) | 1.91% | **0.33%** | 0.88% |
+| `eval_formats`: ordinary formats and short values (2,247 values) | 7.85% | **0.06%** | 0.76% |
+| Attack URLs with the injection removed (221 values) | 2.3% | 1.2% | **0.5%** |
+| `eval_2026` benign (3,573) | 0.06% | 0.06% | 0.28% |
+| `eval_fresh` benign (6,000) | 0.08% | 0.10% | 0.03% |
+| `blazehttp` benign (4,342) | 0.20% | 0.14% | 0.60% |
+| `locked_holdout` hard benign (5,000) | **0.21%** | 1.07% (0.24–1.94) | 0.38% |
 
 ### Together with `wafi-semantic` (0.5% budget)
 
-| Suite | Engine alone | + `v4` | + `v5` |
+| Suite | Engine alone | + `v5` | + `v6` |
 | --- | ---: | ---: | ---: |
-| `eval_2026` attacks | 90.7% | 94.7% | **95.2%** |
-| `eval_fresh` attacks | 82.0% | **92.3%** | 91.6% |
-| 2025–2026 CVEs | 73.0% | 79.0% | **79.7%** |
-| `locked_holdout` hard benign, false positives | 3.44% | 5.31% | **3.73%** |
+| `eval_2026` attacks | 90.7% | 95.3% | **96.0%** |
+| `eval_fresh` attacks | 82.0% | 92.0% | **92.5%** |
+| 2025–2026 CVEs | 73.0% | 79.8% | 79.8% |
+| `locked_holdout` hard benign, false positives | 3.36% | **3.55%** | 4.36% |
 
 Engine: WaFi `dev` at `198bd70`. It counts as detecting when it answers 400, 403 or 413.
 
 ### Evasion (0.5% budget, up to 80 automated tries per payload)
 
-| Rewrite of SQL injections | `v4` evaded | `v5` evaded |
-| --- | ---: | ---: |
-| Random letter case | 0.4% | 0.2% |
-| Comments between keywords | 0% | 0% |
-| Ordinary words appended | **32.4%** | 39.5% |
-| Rewrites never used in training | 9.7% | 10.2% |
-| All combined | **30.5%** (25.7–37.2) | 39.6% (33.9–47.5) |
+| Rewrite of SQL injections | `v5` evaded | `v6` evaded | TF-IDF evaded |
+| --- | ---: | ---: | ---: |
+| Random letter case, comments between keywords | 0% | 0% | 0%, 12.6% |
+| Ordinary words appended | 40.4% (33.0–44.7) | **29.6%** (23.7–32.5) | 100% |
+| Rewrites never used in training | 13.0% | 11.7% | 13.8% |
+| All combined | 37.9% (33.5–42.0) | **32.0%** (28.4–35.1) | 99.4% |
 
-Hidden inside 4 KiB of varied benign text, attacks are detected in 87.2% of cases (`v4`: 86.8%).
+Hidden inside 4 KiB of varied benign text, attacks are detected in 89.2% of cases (`v5`: 84.2%).
 
-Full report: [`reports/waf_attack_evaluation_v5.json`](reports/waf_attack_evaluation_v5.json).
+Full report: [`reports/waf_attack_evaluation_v6.json`](reports/waf_attack_evaluation_v6.json).
 
 ## Limitations
 
-- **Evasion got worse than in `v4`**, mainly by appending ordinary words. The rewrites were not executed against a
-  database, so some may no longer work as attacks.
-- **Gains are modest.** Seed ranges overlap, and at the 0.1% budget `v5` equals `v4` within noise.
-- **Some addresses alarm by themselves.** When the injection is removed from attack URLs, about 5% of the remaining
-  harmless addresses still score above the threshold, for example `/openrtb2/auction`.
+- **More false alarms on hard benign requests than `v5`.** In one seed, 44 of the 54 additional alarms came from one cookie value,
+  `||`, that a single shop sends with every page. Such a value blocks every visitor of that site.
+- **More false alarms in long text.** Benign text padded to 14 KiB raises an alarm in 6.3% of cases (`v5`: 3.2%).
+- **Evasion is still easy**, mainly by appending ordinary words. The rewrites were not executed against a database, so some may
+  no longer work as attacks.
+- **Gains on new attacks are not proven.** On `eval_2026` the difference to `v5` is within the error interval, and at the 0.5%
+  budget a TF-IDF baseline detects slightly more there. That baseline fails at the 0.1% budget and against appended words.
 - **Business-logic abuse is invisible.** Only 41% of the Vulhub requests are detected; many contain no attack syntax.
-- **Repetitive training data.** 76% of the training attacks come from two sources, many of them variants of a few payloads.
+- **Repetitive training data.** Most of the training attacks come from two sources, many of them variants of a few payloads.
 - **No production traffic.** Run the model in log-only mode on your own traffic before blocking.
 - **Label bias.** Attack fields and the honeypots are labelled with explicit patterns, so attacks that those patterns
   miss are under-represented in both training and evaluation.
-- **`eval_2026` was opened twice.** The first result was void, because about 1,500 SQL injections labelled benign had
-  pushed the `v5` threshold to its maximum. The labels were fixed, the data rebuilt and `v5` retrained with the same recipe.
+- **`v6` was scored on `eval_2026` twice.** The first `v6` raised false alarms on hard benign requests to 1.72%, mostly from the
+  cookie value `0:`. The cause was that training held no short number. Short values were added and `v6` retrained; the table shows
+  the second result. The first detected 73.7% of `eval_2026` at the 0.5% budget. Nothing was changed because of an `eval_2026`
+  case, but the better second score may contain some luck. The next version needs a new exam.
 
 ## Earlier versions
 
-`v1`–`v4` reports remain in [`reports/`](reports/README.md). Several claims published for `v3` were wrong; the
+`v1`–`v5` reports remain in [`reports/`](reports/README.md). Several claims published for `v3` were wrong; the
 corrections are listed in [docs/04](docs/04-iterations-and-lessons.md).

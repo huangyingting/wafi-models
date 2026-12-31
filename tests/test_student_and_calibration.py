@@ -18,6 +18,7 @@ from wafi_models.common.calibration import (
 )
 from wafi_models.common.metrics import evaluate_predictions
 from wafi_models.common.normalize import normalize_for_ml, split_model_prefix, strip_inline_comments
+from wafi_models.waf_attack.evaluate import Requests, compare_models
 from wafi_models.waf_attack.features import FeatureSpec, featurize, hash_ngrams, split_windows, value_windows
 from wafi_models.waf_attack.mutate import TEST_MUTATORS, TEST_WORDS, NoiseSource, evasion_rate
 from wafi_models.waf_attack.student_ngram_mlp import BagStore, WafiAttackStudent, _score_store, export_student
@@ -178,3 +179,35 @@ def test_temperature_scaling_and_fpr_threshold_calibration() -> None:
     metrics = evaluate_predictions("synthetic_val", rows, probs, thrs)
     assert metrics["roc_auc"] > 0.9
     assert "SQL" in metrics["per_lang_recall_at_0.5pct_fpr"]
+
+
+def test_a_difference_is_called_clear_only_when_requests_and_seeds_agree() -> None:
+    n = 400
+    suites = {"eval_2026_attacks": Requests([str(i) for i in range(n)], [True] * n, [["x"]] * n)}
+    rng = np.random.default_rng(1)
+
+    def seeds(*rates: float) -> list:
+        return [{(0.005, "eval_2026_attacks"): rng.random(n) < r} for r in rates]
+
+    def verdict(old: list, new: list) -> dict:
+        return compare_models(old, new, suites, draws=400)["0.5%"]["tpr"]["eval_2026_attacks"]
+
+    assert verdict(seeds(0.5, 0.5, 0.5), seeds(0.8, 0.8, 0.8))["clear"]
+    assert not verdict(seeds(0.70, 0.70, 0.70), seeds(0.71, 0.70, 0.71))["clear"]
+    assert not verdict(seeds(0.55, 0.70, 0.85), seeds(0.60, 0.75, 0.90))["clear"], "one lucky seed is not progress"
+
+
+def test_one_value_repeated_by_a_site_is_not_many_mistakes() -> None:
+    ids = [f"shop:site_a:{i}" for i in range(100)] + [f"docs:{i}" for i in range(900)]
+    suites = {"holdout_benign_hard": Requests(ids, [False] * 1000, [["cookie", f"v{i}"] for i in range(1000)])}
+    clean, repeated = np.zeros(1000, bool), np.arange(1000) < 100
+    spread = np.arange(1000) % 10 == 9
+
+    def verdict(hits: np.ndarray) -> dict:
+        key = (0.005, "holdout_benign_hard")
+        return compare_models([{key: clean}] * 3, [{key: hits}] * 3, suites, draws=400)["0.5%"]["fpr"]["holdout_benign_hard"]
+
+    assert verdict(repeated)["difference"] == pytest.approx(10) and not verdict(repeated)["clear"]
+    assert verdict(spread)["clear"]
+    scores, cause = suites["holdout_benign_hard"].score_with_cause(lambda texts: np.array([0.9 if t == "cookie" else 0.1 for t in texts]))
+    assert scores.min() == 0.9 and {suites["holdout_benign_hard"].texts[i] for i in cause} == {"cookie"}

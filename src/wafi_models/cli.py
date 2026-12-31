@@ -6,13 +6,14 @@ import argparse
 import json
 import sys
 from pathlib import Path
-from typing import List, Optional
+from typing import Dict, List, Optional
 
 import yaml
 
 from wafi_models.common.hf_publish import publish_model_hf
 from wafi_models.waf_attack.baseline_tfidf import run_tfidf_baseline
 from wafi_models.waf_attack.evaluate import run_evaluate, summarize
+from wafi_models.waf_attack.selection import run_select, summarize_selection
 from wafi_models.waf_attack.residual_tagger import run_tag_residual
 from wafi_models.waf_attack.student_ngram_mlp import run_train_student
 from wafi_models.waf_attack.teacher_deberta import run_train_teacher
@@ -69,14 +70,22 @@ def _cmd_train_student(args: argparse.Namespace) -> int:
     return 0
 
 
-def _cmd_evaluate(args: argparse.Namespace) -> int:
+def _model_dirs(items: List[str]) -> Dict[str, List[Path]]:
     models = {}
-    for item in args.models:
+    for item in items:
         name, _, dirs = item.partition("=")
-        found = [Path(d) for d in dirs.split(",")]
-        models[name] = [s for d in found for s in (sorted(d.glob("seed*")) or [d])]
+        models[name] = [s for d in dirs.split(",") for s in (sorted(Path(d).glob("seed*")) or [Path(d)])]
+    return models
+
+
+def _cmd_select(args: argparse.Namespace) -> int:
+    print(summarize_selection(run_select(_model_dirs(args.models), data_dir=args.data_dir, out_path=args.out, formats=args.formats)))
+    return 0
+
+
+def _cmd_evaluate(args: argparse.Namespace) -> int:
     rep = run_evaluate(
-        models,
+        _model_dirs(args.models),
         datasets_repo=args.datasets_repo,
         raw_root=args.raw_root,
         engine_verdicts=args.engine_verdicts,
@@ -130,6 +139,13 @@ def build_parser() -> argparse.ArgumentParser:
     sp.add_argument("--config", required=True)
     sp.add_argument("--seeds", type=int, nargs="*", help="Default: the seed in the config")
     sp.set_defaults(func=_cmd_train_student)
+
+    sp = sub.add_parser("select", help="Choose between candidates on val, led by attacks from sources outside train")
+    sp.add_argument("--models", nargs="+", required=True, metavar="NAME=DIR[,DIR]")
+    sp.add_argument("--data-dir", type=Path, required=True)
+    sp.add_argument("--formats", type=Path, help="wafi-datasets/registry/benign_formats.tsv: false alarms on ordinary formats")
+    sp.add_argument("--out", type=Path, default=None)
+    sp.set_defaults(func=_cmd_select)
 
     sp = sub.add_parser("evaluate", help="Compare models on the same requests at the same false-positive budget")
     sp.add_argument("--models", nargs="+", required=True, metavar="NAME=DIR[,DIR]", help="A DIR with seed*/ counts as one model")
