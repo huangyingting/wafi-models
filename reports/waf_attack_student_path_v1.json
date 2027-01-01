@@ -1,0 +1,1451 @@
+{
+ "model_family": "waf_attack",
+ "artifact": "student_path",
+ "version": 1,
+ "dataset_snapshot_id": "20261231_v3.4",
+ "metric": "Mean of four 13-class macro detection rates: selection half and held-out sources, each at 0.1% and 0.5% of benign requests alarmed. Every benign request counts.",
+ "champion": {
+  "name": "a3_freq",
+  "replaces": "s0_start",
+  "recipe": {
+   "benign": "all",
+   "benign_per_epoch": 600000,
+   "hard_share": 0.2,
+   "freq_power": 0.5,
+   "attack_repeat": 1,
+   "class_power": 0.0,
+   "repeat_cap": 8,
+   "augment": 0.0,
+   "window": 512,
+   "overlap": 256,
+   "lowercase": true,
+   "shape": false,
+   "views": false,
+   "min_n": 2,
+   "max_n": 5,
+   "buckets": 65536,
+   "dim": 64,
+   "hidden": 96,
+   "epochs": 3,
+   "batch": 1024,
+   "lr": 0.004,
+   "decay": 0.0001,
+   "drop": 0.4,
+   "focal": 1.0,
+   "aux": 0.3,
+   "smooth": 0.0,
+   "attack_weight": 1.0,
+   "ema": 0.0
+  },
+  "score": 89.68
+ },
+ "selection_half": {
+  "s0_start": {
+   "score": 57.586,
+   "score_capped_10": 76.068,
+   "0.001": {
+    "select_macro": 65.843,
+    "holdout_macro": 43.662,
+    "detected": 91.116,
+    "new_source": 55.134,
+    "long_miss": 27.586,
+    "hold_long_miss": 73.678,
+    "long_benign_alarm": 0.02,
+    "alarm": 0.02,
+    "select_class": {
+     "sql": 95.767,
+     "lookup": 53.467,
+     "path": 92.8,
+     "xss": 96.467,
+     "shell": 59.333,
+     "template": 55.3,
+     "nosql": 51.433,
+     "ssrf": 56.9,
+     "xml": 85.9,
+     "deser": 50.533,
+     "ldap": 61.767,
+     "xpath": 49.033,
+     "code": 47.267
+    },
+    "holdout_class": {
+     "sql": 65.7,
+     "lookup": 48.067,
+     "path": 49.233,
+     "xss": 60.7,
+     "shell": 36.667,
+     "template": 42.867,
+     "nosql": 27.8,
+     "ssrf": 35.267,
+     "xml": 56.033,
+     "deser": 24.033,
+     "ldap": 36.733,
+     "xpath": 46.467,
+     "code": 38.067
+    }
+   },
+   "0.005": {
+    "select_macro": 71.598,
+    "holdout_macro": 49.241,
+    "detected": 92.506,
+    "new_source": 58.861,
+    "long_miss": 24.713,
+    "hold_long_miss": 71.587,
+    "long_benign_alarm": 0.032,
+    "alarm": 0.468,
+    "select_class": {
+     "sql": 96.433,
+     "lookup": 61.433,
+     "path": 94.1,
+     "xss": 97.4,
+     "shell": 64.133,
+     "template": 61.7,
+     "nosql": 61.933,
+     "ssrf": 62.367,
+     "xml": 89.3,
+     "deser": 59.767,
+     "ldap": 66.667,
+     "xpath": 59.8,
+     "code": 55.7
+    },
+    "holdout_class": {
+     "sql": 69.767,
+     "lookup": 54.0,
+     "path": 53.5,
+     "xss": 65.367,
+     "shell": 42.5,
+     "template": 48.167,
+     "nosql": 32.667,
+     "ssrf": 40.433,
+     "xml": 64.4,
+     "deser": 27.967,
+     "ldap": 44.133,
+     "xpath": 53.267,
+     "code": 44.067
+    }
+   }
+  },
+  "a3_freq": {
+   "score": 89.68,
+   "score_capped_10": 91.709,
+   "0.001": {
+    "select_macro": 94.605,
+    "holdout_macro": 81.636,
+    "detected": 98.016,
+    "new_source": 88.256,
+    "long_miss": 9.77,
+    "hold_long_miss": 56.212,
+    "long_benign_alarm": 0.019,
+    "alarm": 0.098,
+    "select_class": {
+     "sql": 98.833,
+     "lookup": 91.667,
+     "path": 98.867,
+     "xss": 99.533,
+     "shell": 91.1,
+     "template": 91.333,
+     "nosql": 97.6,
+     "ssrf": 89.267,
+     "xml": 99.533,
+     "deser": 84.5,
+     "ldap": 97.267,
+     "xpath": 99.033,
+     "code": 91.333
+    },
+    "holdout_class": {
+     "sql": 89.367,
+     "lookup": 85.133,
+     "path": 83.1,
+     "xss": 89.133,
+     "shell": 78.067,
+     "template": 82.667,
+     "nosql": 73.2,
+     "ssrf": 81.867,
+     "xml": 88.4,
+     "deser": 61.667,
+     "ldap": 82.967,
+     "xpath": 84.633,
+     "code": 81.1
+    }
+   },
+   "0.005": {
+    "select_macro": 95.743,
+    "holdout_macro": 86.735,
+    "detected": 98.358,
+    "new_source": 90.717,
+    "long_miss": 9.196,
+    "hold_long_miss": 50.184,
+    "long_benign_alarm": 0.026,
+    "alarm": 0.37,
+    "select_class": {
+     "sql": 98.933,
+     "lookup": 93.967,
+     "path": 99.067,
+     "xss": 99.567,
+     "shell": 93.2,
+     "template": 93.367,
+     "nosql": 98.567,
+     "ssrf": 90.833,
+     "xml": 99.767,
+     "deser": 86.2,
+     "ldap": 97.833,
+     "xpath": 99.033,
+     "code": 94.333
+    },
+    "holdout_class": {
+     "sql": 93.467,
+     "lookup": 89.2,
+     "path": 88.833,
+     "xss": 92.367,
+     "shell": 84.6,
+     "template": 87.433,
+     "nosql": 79.467,
+     "ssrf": 87.8,
+     "xml": 92.067,
+     "deser": 69.067,
+     "ldap": 87.933,
+     "xpath": 88.967,
+     "code": 86.433
+    }
+   }
+  },
+  "e1_base": {
+   "score": 89.438,
+   "score_capped_10": 91.617,
+   "0.001": {
+    "select_macro": 94.617,
+    "holdout_macro": 80.062,
+    "detected": 98.019,
+    "new_source": 87.483,
+    "long_miss": 6.322,
+    "hold_long_miss": 55.843,
+    "long_benign_alarm": 0.015,
+    "alarm": 0.067,
+    "select_class": {
+     "sql": 98.9,
+     "lookup": 92.2,
+     "path": 98.8,
+     "xss": 99.433,
+     "shell": 90.4,
+     "template": 90.267,
+     "nosql": 97.6,
+     "ssrf": 91.233,
+     "xml": 99.267,
+     "deser": 86.8,
+     "ldap": 95.633,
+     "xpath": 98.067,
+     "code": 91.367
+    },
+    "holdout_class": {
+     "sql": 87.733,
+     "lookup": 84.133,
+     "path": 75.4,
+     "xss": 89.3,
+     "shell": 76.9,
+     "template": 79.8,
+     "nosql": 70.0,
+     "ssrf": 81.367,
+     "xml": 89.133,
+     "deser": 58.767,
+     "ldap": 84.133,
+     "xpath": 84.733,
+     "code": 79.433
+    }
+   },
+   "0.005": {
+    "select_macro": 96.184,
+    "holdout_macro": 86.889,
+    "detected": 98.477,
+    "new_source": 90.506,
+    "long_miss": 5.172,
+    "hold_long_miss": 49.446,
+    "long_benign_alarm": 0.03,
+    "alarm": 0.432,
+    "select_class": {
+     "sql": 99.133,
+     "lookup": 94.933,
+     "path": 99.267,
+     "xss": 99.533,
+     "shell": 92.533,
+     "template": 92.867,
+     "nosql": 99.033,
+     "ssrf": 94.167,
+     "xml": 99.533,
+     "deser": 89.667,
+     "ldap": 96.733,
+     "xpath": 99.033,
+     "code": 94.067
+    },
+    "holdout_class": {
+     "sql": 93.2,
+     "lookup": 89.967,
+     "path": 85.167,
+     "xss": 93.0,
+     "shell": 85.467,
+     "template": 87.6,
+     "nosql": 79.4,
+     "ssrf": 89.067,
+     "xml": 92.4,
+     "deser": 68.933,
+     "ldap": 89.467,
+     "xpath": 89.033,
+     "code": 86.8
+    }
+   }
+  }
+ },
+ "confirmation_half": {
+  "note": "Looked at once, after the champion was fixed. e1_base is shown for reference and was not chosen from it.",
+  "s0_start": {
+   "score": 62.62,
+   "score_capped_10": 73.184,
+   "0.001": {
+    "select_macro": 69.248,
+    "holdout_macro": 43.998,
+    "detected": 89.196,
+    "new_source": 49.462,
+    "long_miss": 44.731,
+    "hold_long_miss": 73.432,
+    "long_benign_alarm": 0.039,
+    "alarm": 0.039,
+    "select_class": {
+     "sql": 93.933,
+     "lookup": 64.533,
+     "path": 87.367,
+     "xss": 96.433,
+     "shell": 61.733,
+     "template": 62.367,
+     "nosql": 46.5,
+     "ssrf": 51.767,
+     "xml": 86.167,
+     "deser": 62.3,
+     "ldap": 57.133,
+     "xpath": 67.3,
+     "code": 62.733
+    },
+    "holdout_class": {
+     "sql": 65.833,
+     "lookup": 48.867,
+     "path": 49.233,
+     "xss": 60.667,
+     "shell": 37.133,
+     "template": 43.733,
+     "nosql": 28.267,
+     "ssrf": 35.367,
+     "xml": 56.133,
+     "deser": 23.767,
+     "ldap": 37.433,
+     "xpath": 46.7,
+     "code": 38.9
+    }
+   },
+   "0.005": {
+    "select_macro": 79.45,
+    "holdout_macro": 57.786,
+    "detected": 92.879,
+    "new_source": 59.409,
+    "long_miss": 36.989,
+    "hold_long_miss": 68.143,
+    "long_benign_alarm": 0.068,
+    "alarm": 0.463,
+    "select_class": {
+     "sql": 96.1,
+     "lookup": 72.933,
+     "path": 92.5,
+     "xss": 98.133,
+     "shell": 72.7,
+     "template": 71.733,
+     "nosql": 63.467,
+     "ssrf": 69.033,
+     "xml": 90.5,
+     "deser": 77.367,
+     "ldap": 73.233,
+     "xpath": 78.833,
+     "code": 76.333
+    },
+    "holdout_class": {
+     "sql": 75.367,
+     "lookup": 63.667,
+     "path": 58.1,
+     "xss": 71.667,
+     "shell": 52.033,
+     "template": 58.767,
+     "nosql": 43.267,
+     "ssrf": 50.4,
+     "xml": 71.667,
+     "deser": 32.3,
+     "ldap": 58.1,
+     "xpath": 61.267,
+     "code": 54.533
+    }
+   },
+   "cutoff_from_selection_half": {
+    "0.001": {
+     "macro": 69.248,
+     "detected": 89.196,
+     "long_miss": 44.731,
+     "alarm": 0.039
+    },
+    "0.005": {
+     "macro": 74.614,
+     "detected": 91.052,
+     "long_miss": 42.151,
+     "alarm": 0.391
+    }
+   }
+  },
+  "a3_freq": {
+   "score": 84.322,
+   "score_capped_10": 85.507,
+   "0.001": {
+    "select_macro": 87.078,
+    "holdout_macro": 68.781,
+    "detected": 95.351,
+    "new_source": 69.221,
+    "long_miss": 32.903,
+    "hold_long_miss": 66.052,
+    "long_benign_alarm": 0.023,
+    "alarm": 0.096,
+    "select_class": {
+     "sql": 96.967,
+     "lookup": 80.1,
+     "path": 97.167,
+     "xss": 99.133,
+     "shell": 79.833,
+     "template": 79.433,
+     "nosql": 81.267,
+     "ssrf": 78.233,
+     "xml": 93.5,
+     "deser": 88.067,
+     "ldap": 83.933,
+     "xpath": 91.067,
+     "code": 83.333
+    },
+    "holdout_class": {
+     "sql": 81.933,
+     "lookup": 74.2,
+     "path": 69.9,
+     "xss": 81.267,
+     "shell": 63.333,
+     "template": 70.7,
+     "nosql": 55.933,
+     "ssrf": 65.8,
+     "xml": 77.967,
+     "deser": 45.333,
+     "ldap": 68.9,
+     "xpath": 72.1,
+     "code": 66.867
+    }
+   },
+   "0.005": {
+    "select_macro": 96.045,
+    "holdout_macro": 85.384,
+    "detected": 98.73,
+    "new_source": 86.156,
+    "long_miss": 25.376,
+    "hold_long_miss": 53.383,
+    "long_benign_alarm": 0.071,
+    "alarm": 0.447,
+    "select_class": {
+     "sql": 99.533,
+     "lookup": 92.6,
+     "path": 99.033,
+     "xss": 99.8,
+     "shell": 92.033,
+     "template": 91.033,
+     "nosql": 95.9,
+     "ssrf": 96.733,
+     "xml": 99.2,
+     "deser": 97.467,
+     "ldap": 95.8,
+     "xpath": 98.1,
+     "code": 91.433
+    },
+    "holdout_class": {
+     "sql": 92.333,
+     "lookup": 88.033,
+     "path": 87.333,
+     "xss": 91.833,
+     "shell": 82.233,
+     "template": 86.267,
+     "nosql": 78.233,
+     "ssrf": 86.9,
+     "xml": 91.5,
+     "deser": 64.6,
+     "ldap": 87.533,
+     "xpath": 88.467,
+     "code": 84.733
+    }
+   },
+   "cutoff_from_selection_half": {
+    "0.001": {
+     "macro": 95.325,
+     "detected": 98.398,
+     "long_miss": 26.667,
+     "alarm": 0.304
+    },
+    "0.005": {
+     "macro": 95.78,
+     "detected": 98.647,
+     "long_miss": 25.806,
+     "alarm": 0.389
+    }
+   }
+  },
+  "e1_base": {
+   "score": 86.629,
+   "score_capped_10": 87.343,
+   "0.001": {
+    "select_macro": 87.209,
+    "holdout_macro": 73.857,
+    "detected": 94.422,
+    "new_source": 67.406,
+    "long_miss": 32.473,
+    "hold_long_miss": 61.132,
+    "long_benign_alarm": 0.003,
+    "alarm": 0.098,
+    "select_class": {
+     "sql": 96.133,
+     "lookup": 79.8,
+     "path": 96.133,
+     "xss": 98.567,
+     "shell": 77.867,
+     "template": 79.033,
+     "nosql": 82.133,
+     "ssrf": 76.367,
+     "xml": 95.667,
+     "deser": 91.8,
+     "ldap": 86.9,
+     "xpath": 92.333,
+     "code": 81.0
+    },
+    "holdout_class": {
+     "sql": 83.8,
+     "lookup": 78.9,
+     "path": 67.867,
+     "xss": 85.4,
+     "shell": 69.867,
+     "template": 73.2,
+     "nosql": 62.033,
+     "ssrf": 73.267,
+     "xml": 84.867,
+     "deser": 49.567,
+     "ldap": 78.667,
+     "xpath": 79.867,
+     "code": 72.9
+    }
+   },
+   "0.005": {
+    "select_macro": 96.801,
+    "holdout_macro": 88.648,
+    "detected": 98.259,
+    "new_source": 86.895,
+    "long_miss": 19.785,
+    "hold_long_miss": 47.478,
+    "long_benign_alarm": 0.133,
+    "alarm": 0.463,
+    "select_class": {
+     "sql": 98.4,
+     "lookup": 93.167,
+     "path": 99.133,
+     "xss": 99.867,
+     "shell": 92.8,
+     "template": 93.667,
+     "nosql": 95.9,
+     "ssrf": 94.8,
+     "xml": 99.733,
+     "deser": 99.367,
+     "ldap": 98.8,
+     "xpath": 99.367,
+     "code": 93.333
+    },
+    "holdout_class": {
+     "sql": 94.733,
+     "lookup": 91.2,
+     "path": 87.467,
+     "xss": 94.267,
+     "shell": 87.667,
+     "template": 88.867,
+     "nosql": 81.633,
+     "ssrf": 90.467,
+     "xml": 93.367,
+     "deser": 73.2,
+     "ldap": 90.433,
+     "xpath": 90.6,
+     "code": 88.433
+    }
+   },
+   "cutoff_from_selection_half": {
+    "0.001": {
+     "macro": 95.184,
+     "detected": 97.545,
+     "long_miss": 21.29,
+     "alarm": 0.312
+    },
+    "0.005": {
+     "macro": 96.995,
+     "detected": 98.306,
+     "long_miss": 19.57,
+     "alarm": 0.497
+    }
+   }
+  },
+  "gain_capped_10": {
+   "delta": 12.323,
+   "per_seed": [
+    12.993,
+    12.536,
+    11.441
+   ],
+   "ci95": [
+    8.882,
+    17.591
+   ],
+   "strict_ci95": [
+    15.701,
+    29.075
+   ]
+  }
+ },
+ "without_benign_values_shared_with_validation": {
+  "note": "No benign value seen in validation trains, even when many training sites send it.",
+  "selection": {
+   "s0_start": [
+    52.97,
+    75.76
+   ],
+   "a3_freq": [
+    72.19,
+    88.69
+   ]
+  },
+  "confirmation": {
+   "s0_start": [
+    58.33,
+    72.82
+   ],
+   "a3_freq": [
+    76.19,
+    83.88
+   ]
+  },
+  "columns": [
+   "score",
+   "score_capped_10"
+  ]
+ },
+ "external": {
+  "note": "Evaluation only. Columns: detected, alarm, detected with the WAF, alarm with the WAF. WAF verdicts are from the snapshot 20261230_v2.1 replay. Key: run and budget.",
+  "blazehttp": {
+   "waf": [
+    91.03,
+    5.02
+   ],
+   "s0_start 0.001": [
+    57.25,
+    0.27,
+    94.02,
+    5.21
+   ],
+   "s0_start 0.005": [
+    62.71,
+    0.3,
+    94.42,
+    5.24
+   ],
+   "a3_freq 0.001": [
+    78.12,
+    0.68,
+    94.93,
+    5.56
+   ],
+   "a3_freq 0.005": [
+    79.59,
+    0.82,
+    95.09,
+    5.69
+   ],
+   "e1_base 0.001": [
+    86.68,
+    0.78,
+    96.76,
+    5.66
+   ],
+   "e1_base 0.005": [
+    88.09,
+    1.16,
+    97.27,
+    6.01
+   ]
+  },
+  "httpparams": {
+   "waf": [
+    97.16,
+    0.0
+   ],
+   "s0_start 0.001": [
+    60.85,
+    0.0,
+    98.32,
+    0.0
+   ],
+   "s0_start 0.005": [
+    65.65,
+    0.0,
+    98.41,
+    0.0
+   ],
+   "a3_freq 0.001": [
+    86.53,
+    0.04,
+    98.79,
+    0.04
+   ],
+   "a3_freq 0.005": [
+    88.47,
+    0.05,
+    98.93,
+    0.05
+   ],
+   "e1_base 0.001": [
+    85.73,
+    0.0,
+    98.79,
+    0.0
+   ],
+   "e1_base 0.005": [
+    88.79,
+    0.05,
+    98.97,
+    0.05
+   ]
+  },
+  "csic": {
+   "s0_start 0.001": [
+    9.33,
+    0.0
+   ],
+   "s0_start 0.005": [
+    10.83,
+    0.0
+   ],
+   "a3_freq 0.001": [
+    16.01,
+    0.03
+   ],
+   "a3_freq 0.005": [
+    16.74,
+    0.11
+   ],
+   "e1_base 0.001": [
+    15.93,
+    0.02
+   ],
+   "e1_base 0.005": [
+    16.65,
+    0.07
+   ]
+  }
+ },
+ "cpu_ms": {
+  "note": "One thread, hashing and forward pass of one parsed benign request.",
+  "s0_start": [
+   0.47,
+   2.35
+  ],
+  "a3_freq": [
+   0.47,
+   2.35
+  ],
+  "h4_overlap": [
+   0.46,
+   2.22
+  ],
+  "e1_base": [
+   0.49,
+   3.44
+  ],
+  "columns": [
+   "p50",
+   "p95"
+  ]
+ },
+ "request_stage_on_a3_again_seed1": {
+  "note": "Held-out attacks moved into real benign requests. Base 87.31, 90.30.",
+  "r1_request_b": [
+   90.86,
+   92.03
+  ],
+  "r2_move": [
+   90.69,
+   92.14
+  ],
+  "r3_blind_move": [
+   89.64,
+   91.72
+  ],
+  "r4_move9": [
+   90.5,
+   92.27
+  ],
+  "columns": [
+   "score",
+   "score_capped_10"
+  ]
+ },
+ "trials": [
+  {
+   "name": "a1_all_benign",
+   "seeds": [
+    1
+   ],
+   "changes": {
+    "benign": "all",
+    "benign_per_epoch": "600000",
+    "batch": "1024"
+   },
+   "against": "s0_start",
+   "score": 74.963,
+   "score_capped_10": 86.543,
+   "long_miss_at_0_005": 22.414,
+   "long_benign_alarm_at_0_005": 0.179,
+   "gain_capped_10": 9.936,
+   "ci95": [
+    8.41,
+    13.976
+   ],
+   "accepted": false
+  },
+  {
+   "name": "a2_hard",
+   "seeds": [
+    1
+   ],
+   "changes": {
+    "benign": "all",
+    "benign_per_epoch": "600000",
+    "batch": "1024",
+    "hard_share": "0.2"
+   },
+   "against": "s0_start",
+   "score": 79.668,
+   "score_capped_10": 90.509,
+   "long_miss_at_0_005": 12.069,
+   "long_benign_alarm_at_0_005": 0.195,
+   "gain_capped_10": 13.902,
+   "ci95": [
+    10.756,
+    18.043
+   ],
+   "accepted": false
+  },
+  {
+   "name": "a5_hard40",
+   "seeds": [
+    1
+   ],
+   "changes": {
+    "benign": "all",
+    "benign_per_epoch": "600000",
+    "batch": "1024",
+    "hard_share": "0.4"
+   },
+   "against": "s0_start",
+   "score": 79.651,
+   "score_capped_10": 90.696,
+   "long_miss_at_0_005": 18.966,
+   "long_benign_alarm_at_0_005": 0.184,
+   "gain_capped_10": 14.089,
+   "ci95": [
+    11.025,
+    18.064
+   ],
+   "accepted": false
+  },
+  {
+   "name": "a4_augment",
+   "seeds": [
+    1
+   ],
+   "changes": {
+    "benign": "all",
+    "benign_per_epoch": "600000",
+    "batch": "1024",
+    "hard_share": "0.2",
+    "augment": "0.4"
+   },
+   "against": "s0_start",
+   "score": 81.149,
+   "score_capped_10": 91.372,
+   "long_miss_at_0_005": 8.621,
+   "long_benign_alarm_at_0_005": 0.218,
+   "gain_capped_10": 14.765,
+   "ci95": [
+    11.142,
+    19.102
+   ],
+   "accepted": false
+  },
+  {
+   "name": "a3_freq",
+   "seeds": [
+    1,
+    2,
+    3
+   ],
+   "changes": {
+    "benign": "all",
+    "benign_per_epoch": 600000,
+    "hard_share": 0.2,
+    "freq_power": 0.5,
+    "batch": 1024
+   },
+   "against": "s0_start",
+   "score": 89.68,
+   "score_capped_10": 91.709,
+   "long_miss_at_0_005": 9.196,
+   "long_benign_alarm_at_0_005": 0.026,
+   "gain_capped_10": 15.641,
+   "ci95": [
+    11.833,
+    19.072
+   ],
+   "accepted": true
+  },
+  {
+   "name": "a7_freq1",
+   "seeds": [
+    1
+   ],
+   "changes": {
+    "benign": "all",
+    "benign_per_epoch": "600000",
+    "batch": "1024",
+    "hard_share": "0.2",
+    "freq_power": "1"
+   },
+   "against": "a3_freq",
+   "score": 88.308,
+   "score_capped_10": 90.837,
+   "long_miss_at_0_005": 8.621,
+   "long_benign_alarm_at_0_005": 0.034,
+   "gain_capped_10": -0.125,
+   "ci95": [
+    -1.629,
+    0.987
+   ],
+   "accepted": false
+  },
+  {
+   "name": "a8_freq_case",
+   "seeds": [
+    1
+   ],
+   "changes": {
+    "benign": "all",
+    "benign_per_epoch": "600000",
+    "batch": "1024",
+    "hard_share": "0.2",
+    "freq_power": "0.5",
+    "lowercase": "false"
+   },
+   "against": "a3_freq",
+   "score": 88.134,
+   "score_capped_10": 90.341,
+   "long_miss_at_0_005": 10.345,
+   "long_benign_alarm_at_0_005": 0.05,
+   "gain_capped_10": -0.621,
+   "ci95": [
+    -1.895,
+    0.495
+   ],
+   "accepted": false
+  },
+  {
+   "name": "a6_freq_augment",
+   "seeds": [
+    1
+   ],
+   "changes": {
+    "benign": "all",
+    "benign_per_epoch": "600000",
+    "batch": "1024",
+    "hard_share": "0.2",
+    "freq_power": "0.5",
+    "augment": "0.4"
+   },
+   "against": "a3_freq",
+   "score": 89.518,
+   "score_capped_10": 91.059,
+   "long_miss_at_0_005": 8.621,
+   "long_benign_alarm_at_0_005": 0.134,
+   "gain_capped_10": 0.097,
+   "ci95": [
+    -1.732,
+    2.023
+   ],
+   "accepted": false
+  },
+  {
+   "name": "a3_again",
+   "seeds": [
+    1
+   ],
+   "changes": {},
+   "against": "a3_freq",
+   "score": 87.58,
+   "score_capped_10": 90.607,
+   "long_miss_at_0_005": 8.621,
+   "long_benign_alarm_at_0_005": 0.017,
+   "gain_capped_10": -0.355,
+   "ci95": [
+    -1.186,
+    0.436
+   ],
+   "accepted": false
+  },
+  {
+   "name": "b2_weak_classes",
+   "seeds": [
+    1
+   ],
+   "changes": {
+    "class_power": "0.5"
+   },
+   "against": "a3_freq",
+   "score": 89.328,
+   "score_capped_10": 91.582,
+   "long_miss_at_0_005": 6.897,
+   "long_benign_alarm_at_0_005": 0.006,
+   "gain_capped_10": 0.62,
+   "ci95": [
+    -0.644,
+    1.47
+   ],
+   "accepted": false
+  },
+  {
+   "name": "b4_views",
+   "seeds": [
+    1
+   ],
+   "changes": {
+    "views": "true"
+   },
+   "against": "a3_freq",
+   "score": 89.939,
+   "score_capped_10": 92.116,
+   "long_miss_at_0_005": 5.172,
+   "long_benign_alarm_at_0_005": 0.011,
+   "gain_capped_10": 1.154,
+   "ci95": [
+    -0.105,
+    2.246
+   ],
+   "accepted": false
+  },
+  {
+   "name": "b3_shape",
+   "seeds": [
+    1
+   ],
+   "changes": {
+    "shape": "true"
+   },
+   "against": "a3_freq",
+   "score": 89.536,
+   "score_capped_10": 91.323,
+   "long_miss_at_0_005": 6.897,
+   "long_benign_alarm_at_0_005": 0.05,
+   "gain_capped_10": 0.361,
+   "ci95": [
+    -0.979,
+    1.845
+   ],
+   "accepted": false
+  },
+  {
+   "name": "b1_epochs6",
+   "seeds": [
+    1
+   ],
+   "changes": {
+    "epochs": "6"
+   },
+   "against": "a3_freq",
+   "score": 88.826,
+   "score_capped_10": 91.855,
+   "long_miss_at_0_005": 8.621,
+   "long_benign_alarm_at_0_005": 0.022,
+   "gain_capped_10": 0.893,
+   "ci95": [
+    -1.35,
+    2.091
+   ],
+   "accepted": false
+  },
+  {
+   "name": "c1_views_weak",
+   "seeds": [
+    1,
+    2,
+    3
+   ],
+   "changes": {
+    "views": "true",
+    "class_power": "0.5"
+   },
+   "against": "a3_freq",
+   "score": 89.801,
+   "score_capped_10": 92.028,
+   "long_miss_at_0_005": 4.023,
+   "long_benign_alarm_at_0_005": 0.017,
+   "gain_capped_10": 0.319,
+   "ci95": [
+    -0.466,
+    0.965
+   ],
+   "accepted": false
+  },
+  {
+   "name": "c2_views_weak_long",
+   "seeds": [
+    1
+   ],
+   "changes": {
+    "views": "true",
+    "class_power": "0.5",
+    "epochs": "6"
+   },
+   "against": "a3_freq",
+   "score": 90.347,
+   "score_capped_10": 91.997,
+   "long_miss_at_0_005": 3.448,
+   "long_benign_alarm_at_0_005": 0.022,
+   "gain_capped_10": 1.035,
+   "ci95": [
+    -0.523,
+    2.805
+   ],
+   "accepted": false
+  },
+  {
+   "name": "c3_all",
+   "seeds": [
+    1
+   ],
+   "changes": {
+    "views": "true",
+    "class_power": "0.5",
+    "epochs": "6",
+    "shape": "true"
+   },
+   "against": "a3_freq",
+   "score": 92.228,
+   "score_capped_10": 93.586,
+   "long_miss_at_0_005": 3.448,
+   "long_benign_alarm_at_0_005": 0.045,
+   "gain_capped_10": 2.624,
+   "ci95": [
+    1.055,
+    4.014
+   ],
+   "accepted": false
+  },
+  {
+   "name": "d2_shape_diff_3ep",
+   "seeds": [
+    1,
+    2,
+    3
+   ],
+   "changes": {
+    "views": "true",
+    "class_power": "0.5",
+    "shape": "true",
+    "shape_diff": "true",
+    "overlap": "64"
+   },
+   "against": "a3_freq",
+   "score": 90.635,
+   "score_capped_10": 92.419,
+   "long_miss_at_0_005": 4.597,
+   "long_benign_alarm_at_0_005": 0.017,
+   "gain_capped_10": 0.71,
+   "ci95": [
+    -0.135,
+    1.66
+   ],
+   "accepted": false
+  },
+  {
+   "name": "d1_shape_diff",
+   "seeds": [
+    1,
+    2,
+    3
+   ],
+   "changes": {
+    "views": "true",
+    "class_power": "0.5",
+    "shape": "true",
+    "shape_diff": "true",
+    "overlap": "64",
+    "epochs": "6"
+   },
+   "against": "a3_freq",
+   "score": 90.224,
+   "score_capped_10": 92.927,
+   "long_miss_at_0_005": 4.597,
+   "long_benign_alarm_at_0_005": 0.028,
+   "gain_capped_10": 1.218,
+   "ci95": [
+    0.159,
+    2.355
+   ],
+   "accepted": false
+  },
+  {
+   "name": "e1_base",
+   "seeds": [
+    1,
+    2,
+    3
+   ],
+   "changes": {
+    "views": "true",
+    "class_power": "0.5",
+    "overlap": "64"
+   },
+   "against": "a3_freq",
+   "score": 89.438,
+   "score_capped_10": 91.617,
+   "long_miss_at_0_005": 5.172,
+   "long_benign_alarm_at_0_005": 0.03,
+   "gain_capped_10": -0.092,
+   "ci95": [
+    -0.995,
+    0.71
+   ],
+   "accepted": false
+  },
+  {
+   "name": "e2_ema",
+   "seeds": [
+    1
+   ],
+   "changes": {
+    "views": "true",
+    "class_power": "0.5",
+    "overlap": "64",
+    "ema": "0.999"
+   },
+   "against": "a3_freq",
+   "score": 89.247,
+   "score_capped_10": 91.755,
+   "long_miss_at_0_005": 3.448,
+   "long_benign_alarm_at_0_005": 0.017,
+   "gain_capped_10": 0.793,
+   "ci95": [
+    -0.921,
+    1.857
+   ],
+   "accepted": false
+  },
+  {
+   "name": "e3_drop2",
+   "seeds": [
+    1
+   ],
+   "changes": {
+    "views": "true",
+    "class_power": "0.5",
+    "overlap": "64",
+    "drop": "0.2"
+   },
+   "against": "a3_freq",
+   "score": 88.505,
+   "score_capped_10": 91.18,
+   "long_miss_at_0_005": 3.448,
+   "long_benign_alarm_at_0_005": 0.039,
+   "gain_capped_10": 0.218,
+   "ci95": [
+    -1.985,
+    1.548
+   ],
+   "accepted": false
+  },
+  {
+   "name": "f1_buckets",
+   "seeds": [
+    1
+   ],
+   "changes": {
+    "views": "true",
+    "class_power": "0.5",
+    "overlap": "64",
+    "buckets": "262144"
+   },
+   "against": "a3_freq",
+   "score": 88.99,
+   "score_capped_10": 91.755,
+   "long_miss_at_0_005": 5.172,
+   "long_benign_alarm_at_0_005": 0.0,
+   "gain_capped_10": 0.793,
+   "ci95": [
+    -1.457,
+    2.17
+   ],
+   "accepted": false
+  },
+  {
+   "name": "f3_wide",
+   "seeds": [
+    1
+   ],
+   "changes": {
+    "views": "true",
+    "class_power": "0.5",
+    "overlap": "64",
+    "dim": "96",
+    "hidden": "192"
+   },
+   "against": "a3_freq",
+   "score": 89.729,
+   "score_capped_10": 92.185,
+   "long_miss_at_0_005": 3.448,
+   "long_benign_alarm_at_0_005": 0.011,
+   "gain_capped_10": 1.223,
+   "ci95": [
+    -0.332,
+    2.402
+   ],
+   "accepted": false
+  },
+  {
+   "name": "f2_six",
+   "seeds": [
+    1
+   ],
+   "changes": {
+    "views": "true",
+    "class_power": "0.5",
+    "overlap": "64",
+    "max_n": "6"
+   },
+   "against": "a3_freq",
+   "score": 89.029,
+   "score_capped_10": 91.54,
+   "long_miss_at_0_005": 3.448,
+   "long_benign_alarm_at_0_005": 0.006,
+   "gain_capped_10": 0.578,
+   "ci95": [
+    -0.36,
+    1.876
+   ],
+   "accepted": false
+  },
+  {
+   "name": "g1_request",
+   "seeds": [
+    1,
+    2,
+    3
+   ],
+   "changes": {
+    "stage": "request.py --move 0.5 on e1_base"
+   },
+   "against": "a3_freq",
+   "score": 90.36,
+   "score_capped_10": 92.22,
+   "long_miss_at_0_005": 3.448,
+   "long_benign_alarm_at_0_005": 0.117,
+   "gain_capped_10": 0.511,
+   "ci95": [
+    -0.433,
+    1.417
+   ],
+   "accepted": false
+  },
+  {
+   "name": "h4_overlap",
+   "seeds": [
+    1
+   ],
+   "changes": {
+    "overlap": "64"
+   },
+   "against": "a3_freq",
+   "score": 89.452,
+   "score_capped_10": 91.932,
+   "long_miss_at_0_005": 8.621,
+   "long_benign_alarm_at_0_005": 0.0,
+   "gain_capped_10": 0.97,
+   "ci95": [
+    -0.497,
+    2.02
+   ],
+   "accepted": false
+  },
+  {
+   "name": "h2_lr",
+   "seeds": [
+    1
+   ],
+   "changes": {
+    "lr": "0.002"
+   },
+   "against": "a3_freq",
+   "score": 87.468,
+   "score_capped_10": 91.029,
+   "long_miss_at_0_005": 8.621,
+   "long_benign_alarm_at_0_005": 0.022,
+   "gain_capped_10": 0.067,
+   "ci95": [
+    -1.461,
+    0.626
+   ],
+   "accepted": false
+  },
+  {
+   "name": "h3_focal0",
+   "seeds": [
+    1
+   ],
+   "changes": {
+    "focal": "0"
+   },
+   "against": "a3_freq",
+   "score": 87.306,
+   "score_capped_10": 90.543,
+   "long_miss_at_0_005": 8.621,
+   "long_benign_alarm_at_0_005": 0.006,
+   "gain_capped_10": -0.419,
+   "ci95": [
+    -1.665,
+    0.305
+   ],
+   "accepted": false
+  },
+  {
+   "name": "h1_window",
+   "seeds": [
+    1
+   ],
+   "changes": {
+    "window": "256",
+    "overlap": "64"
+   },
+   "against": "a3_freq",
+   "score": 87.163,
+   "score_capped_10": 89.807,
+   "long_miss_at_0_005": 6.897,
+   "long_benign_alarm_at_0_005": 0.017,
+   "gain_capped_10": -1.155,
+   "ci95": [
+    -2.115,
+    0.336
+   ],
+   "accepted": false
+  }
+ ]
+}
