@@ -21,7 +21,7 @@ from wafi_datasets.core.registry import load_registry
 from wafi_datasets.pipeline.replay import _load_suite_cases, load_baseline_config
 
 from export_pool import BINARY, clean
-from lib import BUDGETS, DEVICE, Recipe, Referee, Student, Values, by_request
+from lib import BUDGETS, DEVICE, Recipe, Referee, by_request
 from run import RUNS
 
 VERDICTS = WORK / "verdicts-v3"
@@ -81,7 +81,7 @@ def waf(name, ids):
     return np.array([status[i] == 403 for i in ids])
 
 
-def main():
+def main(find=lambda name: (name, RUNS, Recipe), out=OUT):
     referee = Referee()
     report = {}
     for name, attack, packets, ids in suites():
@@ -92,14 +92,15 @@ def main():
         report[name] = {"waf": rate(blocked)} if ids else {}
         if ids:
             print("  WAF alone                    detected %5.1f  alarm %5.2f" % tuple(report[name]["waf"]))
-        for run in sys.argv[1:]:
+        for arg in sys.argv[1:]:
+            run, runs, kind = find(arg)
             rows = {b: [] for b in BUDGETS}
             for seed in (1, 2, 3):
-                with np.load(RUNS / run / f"seed{seed}.npz") as f:
-                    r, val = Recipe(**json.loads(str(f["recipe"]))), f["val"]
-                model = Student(r).to(DEVICE)
-                model.load_state_dict(load_file(RUNS / run / f"seed{seed}.safetensors"))
-                score = by_request(Values(data, lengths, r, views).score(model, np.arange(len(views))), fields, counts)
+                with np.load(runs / run / f"seed{seed}.npz") as f:
+                    r, val = kind(**json.loads(str(f["recipe"]))), f["val"]
+                model = r.model().to(DEVICE)
+                model.load_state_dict(load_file(runs / run / f"seed{seed}.safetensors"))
+                score = by_request(r.table(data, lengths, views).score(model, np.arange(len(views))), fields, counts)
                 for b in BUDGETS:
                     hit = score > referee.cutoff(val[referee.benign], b, None)
                     rows[b].append(rate(hit) + (rate(hit | blocked) if ids else []))
@@ -107,7 +108,7 @@ def main():
                 m = np.mean(rows[b], 0).round(2).tolist()
                 report[name][f"{run} {b}"] = m
                 print(f"  {run:16s} budget {100 * b:.1f}%  detected {m[0]:5.1f}  alarm {m[1]:5.2f}" + (f"  | with the WAF {m[2]:5.1f}  {m[3]:5.2f}" if ids else ""), flush=True)
-    (OUT / "external.json").write_text(json.dumps(report, indent=2))
+    (out / "external.json").write_text(json.dumps(report, indent=2))
 
 
 if __name__ == "__main__":

@@ -29,10 +29,14 @@ class Recipe:
     benign_per_epoch: int = 0  # 0: every row
     hard_share: float = 0.0  # share of each epoch's benign rows that are the current worst false alarms
     freq_power: float = 0.0  # draw a benign value in proportion to (requests that sent it) ** power
+    length_power: float = 0.0  # and to (its length, at least 64) ** power; needs freq_power
     attack_repeat: int = 1
     class_power: float = 0.0  # repeat attacks of a class by (largest class / class size) ** power
+    source_power: float = 0.0  # draw attacks of a source in proportion to (its size) ** (1 - power); their total stays the same
     repeat_cap: int = 8
     augment: float = 0.0  # chance that a row is replaced by one of its rewritten copies
+    copies: str = "augmented"  # file with the copies
+    even_copies: bool = False  # replace attacks no more often than benign rows, of which only some have copies
     # features
     window: int = 512
     overlap: int = 256
@@ -68,6 +72,12 @@ class Recipe:
         return cls(**doc)
 
     dump = asdict
+
+    def model(self):
+        return Student(self)
+
+    def table(self, data, lengths, views):
+        return Values(data, lengths, self, views)
 
 
 class Student(nn.Module):
@@ -205,7 +215,7 @@ class Data:
         self.rows = np.flatnonzero(keep)
         self.copies = None
         if r.augment:
-            with np.load(OUT / "augmented.npz") as f:
+            with np.load(OUT / f"{r.copies}.npz") as f:
                 extra = dict(f)
             # Rewritten copies go in front of the decoded views, so a value id still names one value.
             n = len(views)
@@ -214,15 +224,24 @@ class Data:
             lengths = np.concatenate([lengths[:n], extra["lengths"], lengths[n:]])
             views = np.concatenate([views, np.zeros(len(extra["lengths"]), views.dtype)])
             self.copies = extra["first"] + np.where(extra["count"] > 0, n, 0), extra["count"]
-        self.train = Values(data, lengths, r, views)
-        self.val = Values(e["data"], e["lengths"], r, e["views"])
+            share = (extra["count"][t["label"] == 0] > 0).mean() if r.even_copies else 1
+            self.copy_chance = r.augment * np.where(t["label"] == 1, share, 1)
+        self.train = r.table(data, lengths, views)
+        self.val = r.table(e["data"], e["lengths"], e["views"])
         self.y = torch.as_tensor(t["label"], dtype=torch.float32, device=DEVICE)
+        if hasattr(self.train, "label"):
+            self.train.label(t, lengths, views, extra if r.augment else None)
         mask = torch.as_tensor(t["mask"], device=DEVICE)
         self.lang = (mask[:, None] >> torch.arange(CLASSES, device=DEVICE) & 1).float()
         per_class = np.array([(t["mask"] >> c & 1).sum() for c in range(CLASSES)])
         weight = (per_class.max() / per_class) ** r.class_power
         bits = t["mask"][:, None] >> np.arange(CLASSES) & 1
         self.repeat = np.minimum((bits * weight).max(1), r.repeat_cap) * r.attack_repeat
+        if r.source_power:
+            attack = t["label"] == 1
+            _, which, n = np.unique(t["source"][attack], return_inverse=True, return_counts=True)
+            share = n[which] ** -r.source_power
+            self.repeat[attack] *= np.minimum(share * len(share) / share.sum(), r.repeat_cap)
 
     def epoch(self, rng, rows, hard):
         """Row numbers and value numbers of one epoch."""
@@ -233,7 +252,7 @@ class Data:
         if r.benign_per_epoch and r.benign_per_epoch < len(benign):
             n_hard = int(r.benign_per_epoch * r.hard_share) if hard is not None else 0
             if r.freq_power:
-                edges = (t["freq"][benign].clip(1) ** r.freq_power).cumsum()
+                edges = (t["freq"][benign].clip(1) ** r.freq_power * (t["lengths"][t["value"][benign]].clip(64) / 64) ** r.length_power).cumsum()
                 pick = benign[np.searchsorted(edges, rng.random(r.benign_per_epoch - n_hard) * edges[-1], "right").clip(max=len(benign) - 1)]
             else:
                 pick = rng.choice(benign, r.benign_per_epoch - n_hard, replace=False)
@@ -243,7 +262,7 @@ class Data:
         value = t["value"][ids].copy()
         if self.copies:
             first, count = self.copies
-            swap = (count[ids] > 0) & (rng.random(len(ids)) < r.augment)
+            swap = (count[ids] > 0) & (rng.random(len(ids)) < self.copy_chance[ids])
             value[swap] = first[ids[swap]] + (rng.random(swap.sum()) * count[ids[swap]]).astype(int)
         return ids, value
 
@@ -252,7 +271,7 @@ def train(data, seed, fold=None, log=None):
     """One model. `fold` removes the attacks of one group of sources."""
     r, t = data.r, data.t
     torch.manual_seed(seed)
-    model = Student(r).to(DEVICE)
+    model = r.model().to(DEVICE)
     rows = data.rows if fold is None else data.rows[t["fold"][data.rows] != fold]
     opt = torch.optim.AdamW(model.parameters(), lr=r.lr, weight_decay=r.decay, fused=True)
     size = len(data.epoch(np.random.default_rng(0), rows, None)[0])
@@ -277,6 +296,8 @@ def train(data, seed, fold=None, log=None):
             if r.focal:
                 bce = (1 - torch.exp(-bce)) ** r.focal * bce
             loss = (bce * (1 + (r.attack_weight - 1) * y)).mean() + r.aux * F.binary_cross_entropy_with_logits(z[:, 1:], data.lang[at])
+            if hasattr(model, "extra_loss"):
+                loss = loss + model.extra_loss(y)
             opt.zero_grad(set_to_none=True)
             loss.backward()
             torch.nn.utils.clip_grad_norm_(model.parameters(), 2.0, error_if_nonfinite=True)

@@ -1,0 +1,9 @@
+[package]
+name = "syntax-labels"
+version = "0.0.0"
+edition = "2021"
+[dependencies]
+wafi-semantic = { path = "/data/wafi/crates/wafi-semantic" }
+[profile.release]
+debug = false
+[workspace]

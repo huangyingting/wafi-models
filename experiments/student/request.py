@@ -19,7 +19,7 @@ from torch import nn
 from torch.nn import functional as F
 
 from common import OUT
-from lib import DEVICE, Recipe, Referee, Student, Values, by_request
+from lib import DEVICE, Recipe, Referee, Student, by_request
 from run import RUNS, data_id, show
 
 NAMES = 4096
@@ -27,6 +27,10 @@ LIMIT = 192  # fields per request in training; scoring uses all
 
 
 class Encoder(Student):
+    @property
+    def size(self):
+        return 14 + self.fc1.out_features
+
     def forward(self, grams, lens):
         pos = lens.cumsum(0) - lens
         total = F.embedding_bag(grams, self.emb.weight, pos, mode="sum") / lens.clamp_min(1).sqrt()[:, None]
@@ -40,10 +44,10 @@ def encode(model, values, ids):
     """Vectors of the values `ids`, in a table indexed by value id."""
     where = np.full(len(values.counts), -1)
     where[ids] = np.arange(len(ids))
-    out = torch.empty((len(ids), 14 + model.fc1.out_features), dtype=torch.float16, device=DEVICE)
+    out = torch.empty((len(ids), model.size), dtype=torch.float16, device=DEVICE)
     order = np.argsort(values.counts[ids], kind="stable")
-    total = values.counts[ids][order].cumsum()
-    for part in np.split(order, np.flatnonzero(np.diff(total // 6000)) + 1):
+    size, pack = (values.bytes, 1 << 20) if hasattr(values, "bytes") else (values.counts, 6000)
+    for part in np.split(order, np.flatnonzero(np.diff(size[ids][order].cumsum() // pack)) + 1):
         out[torch.as_tensor(part, device=DEVICE)] = values.forward(model, ids[part]).half()
     return out, where
 
@@ -175,7 +179,7 @@ def judge_moved(net, reqs, table, where, attacks, hosts, htable, hwhere, rows, h
     return out
 
 
-def main():
+def main(kind=Recipe, encoder=Encoder, runs=RUNS):
     p = argparse.ArgumentParser()
     p.add_argument("student")
     p.add_argument("name")
@@ -187,9 +191,9 @@ def main():
     a = p.parse_args()
     torch.set_num_threads(2)
     torch.cuda.set_per_process_memory_fraction(a.memory)
-    with np.load(RUNS / a.student / f"seed{a.seed}.npz") as f:
+    with np.load(runs / a.student / f"seed{a.seed}.npz") as f:
         assert str(f["data_id"]) == data_id()
-        recipe, old = Recipe(**json.loads(str(f["recipe"]))), {k: f[k] for k in ("val", "val_long", "val_fold", "hold")}
+        recipe, old = kind(**json.loads(str(f["recipe"]))), {k: f[k] for k in ("val", "val_long", "val_fold", "hold")}
     with np.load(OUT / "train.npz") as f:
         t = {k: f[k] for k in ("data", "lengths", "views", "value", "label", "hold_source", "hold_group", "hold_fold", "hold_counts", "hold_fields")}
     with np.load(OUT / "exam.npz") as f:
@@ -218,7 +222,7 @@ def main():
     print("requests", len(train.label), "attacks", int(train.label.sum()), "fields", len(train.value), flush=True)
     # The holdout exam in the order of `train.npz`.
     key = lambda fields: hash(np.unique(fields).tobytes())
-    tv, vv = Values(t["data"], t["lengths"], recipe, t["views"]), Values(e["data"], e["lengths"], recipe, e["views"])
+    tv, vv = recipe.table(t["data"], t["lengths"], t["views"]), recipe.table(e["data"], e["lengths"], e["views"])
     used = np.unique(np.concatenate([train.value, t["hold_fields"]]))
     hold_first = t["hold_counts"].cumsum() - t["hold_counts"]
     exam_key = [(key(t["hold_fields"][s : s + n]), g) for s, n, g in zip(hold_first, t["hold_counts"], t["hold_group"])]
@@ -232,9 +236,9 @@ def main():
     rows = np.random.default_rng(9).choice(quiet[val.counts[quiet] > 0], len(exam))
     blind = a.hide == 1
     for k in (None, 0, 1, 2):
-        model = Encoder(recipe).to(DEVICE).eval()
+        model = encoder(recipe).to(DEVICE).eval()
         tail = "" if k is None else f"_fold{k}"
-        model.load_state_dict(load_file(RUNS / a.student / f"seed{a.seed}{tail}.safetensors"))
+        model.load_state_dict(load_file(runs / a.student / f"seed{a.seed}{tail}.safetensors"))
         vec, where = encode(model, tv, used)
         net = fit(train, vec, where, np.flatnonzero(fold != k) if k is not None else np.arange(len(fold)), a.seed, a.move, a.hide)
         vvec, vwhere = encode(model, vv, np.arange(len(e["views"])))
@@ -259,8 +263,8 @@ def main():
                 checks[name][pick] = top[exam[pick]]
             checks["field_moved"][pick] = np.maximum(checks["field_moved"][pick], base[rows[pick]])
     result["val_fold"] = np.stack(result["val_fold"])
-    (RUNS / a.name).mkdir(exist_ok=True)
-    np.savez(RUNS / a.name / f"seed{a.seed}.npz", recipe=json.dumps(recipe.dump() | {"request": a.benign, "move": a.move, "hide": a.hide}), data_id=data_id(), stripped=stripped, **checks, **result)
+    (runs / a.name).mkdir(exist_ok=True)
+    np.savez(runs / a.name / f"seed{a.seed}.npz", recipe=json.dumps(recipe.dump() | {"request": a.benign, "move": a.move, "hide": a.hide}), data_id=data_id(), stripped=stripped, **checks, **result)
     referee = Referee()
     show(a.student, referee.report(old))
     show(a.name, referee.report(result))
