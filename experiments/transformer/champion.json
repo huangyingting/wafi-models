@@ -1,19 +1,20 @@
 {
-  "name": "g1_mix",
-  "replaces": "d1_long6",
+  "name": "k2_splicehard",
+  "replaces": "g1_mix",
   "recipe": {
     "benign": "all",
     "benign_per_epoch": 600000,
-    "hard_share": 0.2,
+    "hard_share": 0.4,
     "freq_power": 0.5,
     "length_power": 0.0,
     "attack_repeat": 1,
     "class_power": 0.0,
     "source_power": 0.0,
     "repeat_cap": 8,
-    "augment": 0.0,
-    "copies": "augmented",
-    "even_copies": false,
+    "augment": 0.1,
+    "copies": "hosted",
+    "plain_last": 0,
+    "even_copies": true,
     "window": 512,
     "overlap": 256,
     "lowercase": true,
@@ -59,11 +60,11 @@
     "coarse": 3,
     "shift": true,
     "dense": 0.0,
-    "init": "",
+    "init": "mix",
     "heads": 4,
     "near": "rope",
     "lag": 0,
     "plan": "ca"
   },
-  "score": 91.859
+  "score": 93.299
 }
