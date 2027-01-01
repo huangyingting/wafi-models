@@ -36,6 +36,10 @@ class TransformerRecipe(CnnRecipe):
 
     home = OUT
 
+    @property
+    def pack(self):
+        return 1 << 20 if self.patch == 1 else 1 << 22
+
     def model(self):
         return Former(self)
 

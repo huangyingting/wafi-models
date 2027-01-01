@@ -59,6 +59,7 @@ class CnnRecipe(Recipe):
     init: str = ""  # pretrained encoder
 
     home = OUT  # folder of the path
+    pack = 1 << 20  # bytes per scoring batch
 
     def model(self):
         if self.net == "byte":
@@ -81,7 +82,8 @@ class Packed(Values):
         self.bytes = np.bincount(np.repeat(np.arange(len(self.counts)), self.counts), self.size.cpu().numpy())
 
     @torch.inference_mode()
-    def score(self, model, ids, pack=1 << 20):
+    def score(self, model, ids, pack=None):
+        pack = pack or self.r.pack
         model.eval()
         out = torch.empty(len(ids), device=DEVICE)
         order = np.argsort(self.bytes[ids], kind="stable")
