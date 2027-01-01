@@ -767,7 +767,38 @@
   "columns": [
    "p50",
    "p95"
-  ]
+  ],
+  "ratio_to_start": {
+   "s0_start": [
+    1.0,
+    1.0
+   ],
+   "a3_freq": [
+    0.99,
+    1.0
+   ],
+   "h4_overlap": [
+    0.98,
+    0.95
+   ],
+   "e1_base": [
+    1.02,
+    1.46
+   ],
+   "c1_views_weak": [
+    1.03,
+    1.82
+   ],
+   "d1_shape_diff": [
+    1.6,
+    2.49
+   ],
+   "c3_all": [
+    1.87,
+    3.72
+   ]
+  },
+  "ratio_note": "One later run of cpu.py with every recipe on the same 2000 requests; the first ratios were within 0.02."
  },
  "request_stage_on_a3_again_seed1": {
   "note": "Held-out attacks moved into real benign requests. Base 87.31, 90.30.",
