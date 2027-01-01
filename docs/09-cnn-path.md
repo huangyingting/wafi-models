@@ -472,7 +472,7 @@ uv run --no-sync --with matplotlib python experiments/cnn/figures.py
 - 补“看起来像攻击的正常内容”：编号列表、源代码、安全公告、技术文章。
 - 挑模型只看单独检出。四条路径完成后，再把 WAF 能拦住的攻击和它漏掉的攻击分开算，看要不要针对后者专门训练。
 
-下一条路径是 Transformer：[wafi-models#4](https://github.com/huangyingting/wafi-models/issues/4)。
+下一条路径是 Transformer，已经完成，见 [10 篇](10-transformer-path.md)。其中“Transformer 看得更远，应该在长攻击上赢”的期待没有实现：长字段的改善来自填充训练，不是注意力。
 
 ---
 
