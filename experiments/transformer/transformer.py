@@ -18,6 +18,7 @@ from common import WORK
 OUT = WORK / "transformer"
 CHAMPION = Path(__file__).with_name("champion.json")
 FAR = 32  # relative distances from here on share one learned bias
+torch.backends.cuda.enable_cudnn_sdp(False)  # it compiles a kernel for every new shape, and every batch has new shapes
 
 
 @dataclass(frozen=True)
@@ -52,21 +53,25 @@ class Attention(nn.Module):
         q, k, v = self.qkv(x).view(len(x), 3, self.heads, -1).unbind(1)
         if self.near == "rope":
             q, k = turn(q, *layout.angle), turn(k, *layout.angle)
-        y = torch.zeros_like(v)
-        for at, valid in layout.groups:
+        # One row with room for the padding of every rectangle. Each position is copied once: indexing padding with a shared
+        # position would make its gradient wait for all of them.
+        line = v.new_zeros(layout.room, 3, *v.shape[1:]).index_copy(0, layout.slot, torch.stack([q, k, v], 1))
+        out, start = [], 0
+        for valid in layout.groups:
             mask = valid[:, None, None, :]
             if self.near == "bias":
-                i = torch.arange(at.shape[1], device=x.device)
+                i = torch.arange(valid.shape[1], device=x.device)
                 near = self.bias[:, (i[:, None] - i).clamp(-FAR, FAR) + FAR].to(v.dtype)
                 mask = near[None].masked_fill(~mask, -torch.inf)
-            a = F.scaled_dot_product_attention(*(z[at].transpose(1, 2) for z in (q, k, v)), attn_mask=mask)
-            y[at[valid]] = a.transpose(1, 2)[valid]
-        return self.out(y.flatten(1))
+            part = line[start : start + valid.numel()].view(*valid.shape, 3, *v.shape[1:]).permute(2, 0, 3, 1, 4)
+            out.append(F.scaled_dot_product_attention(*part, attn_mask=mask).transpose(1, 2).flatten(0, 1).flatten(1))
+            start += valid.numel()
+        return self.out(torch.cat(out).index_select(0, layout.slot))
 
 
 def turn(x, cos, sin):
     a, b = x.chunk(2, -1)
-    return torch.cat([a * cos - b * sin, a * sin + b * cos], -1)
+    return torch.cat([a * cos - b * sin, a * sin + b * cos], -1).to(x.dtype)
 
 
 class AttentionBlock(nn.Module):
@@ -88,14 +93,17 @@ class Layout:
     def __init__(self, owner, sizes, turn_dim):
         first = sizes.cumsum(0) - sizes
         level = torch.ceil(torch.log2(sizes.clamp_min(4).float())).long()
-        self.groups = []
+        place = torch.arange(len(owner), device=owner.device) - first[owner]
+        begin = torch.zeros_like(sizes)  # of each window in the row with room for padding
+        self.groups, self.room = [], 0
         for n in level.unique().tolist():
             rows = (level == n).nonzero()[:, 0]
-            i = torch.arange(int(sizes[rows].max()), device=sizes.device)
-            valid = i < sizes[rows][:, None]
-            self.groups.append((torch.where(valid, first[rows][:, None] + i, 0), valid))
+            longest = int(sizes[rows].max())
+            self.groups.append(torch.arange(longest, device=sizes.device) < sizes[rows][:, None])
+            begin[rows] = self.room + torch.arange(len(rows), device=sizes.device) * longest
+            self.room += len(rows) * longest
+        self.slot = begin[owner] + place
         if turn_dim:
-            place = torch.arange(len(owner), device=owner.device) - first[owner]
             angle = place[:, None, None] * 1000.0 ** -(torch.arange(turn_dim, device=owner.device) / turn_dim)
             self.angle = angle.cos(), angle.sin()
 

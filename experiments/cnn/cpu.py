@@ -1,4 +1,4 @@
-"""Single-thread CPU time of one parsed request, relative to the first CNN. The Student champion runs along for reference.
+"""Single-thread CPU time of one parsed request, relative to the first recipe of its path. The Student champion runs along for reference.
 
     CUDA_VISIBLE_DEVICES= cpu.py RUN ... [--requests N]
 
@@ -19,7 +19,8 @@ from lib import DEVICE, Recipe
 
 
 @torch.inference_mode()
-def main():
+def main(kind=CnnRecipe, folder=OUT, start="n0_start", others=()):
+    """`others`: name, recipe type and folder of more runs to time next to this path's."""
     p = argparse.ArgumentParser()
     p.add_argument("names", nargs="*")
     p.add_argument("--requests", type=int, default=1000)
@@ -29,12 +30,12 @@ def main():
     with np.load(SHARED / "exam.npz") as f:
         e = {k: f[k] for k in ("data", "lengths", "views", "fields", "counts", "ok", "label", "confirm")}
     n = len(e["views"])
-    start = e["lengths"].cumsum() - e["lengths"]
+    at = e["lengths"].cumsum() - e["lengths"]
     first, first_view = e["counts"].cumsum() - e["counts"], e["views"].cumsum() - e["views"]
-    get = lambda i: e["data"][start[i] : start[i] + e["lengths"][i]]
+    get = lambda i: e["data"][at[i] : at[i] + e["lengths"][i]]
     pool = np.flatnonzero(e["ok"] & (e["counts"] > 0) & (e["label"] == 0) & (e["confirm"] == 0))
     runs = {}
-    for name, kind, folder in [("n0_start", CnnRecipe, OUT), ("a3_freq", Recipe, SHARED), *((x, CnnRecipe, OUT) for x in a.names)]:
+    for name, kind, folder in [(start, kind, folder), ("a3_freq", Recipe, SHARED), *others, *((x, kind, folder) for x in a.names)]:
         with np.load(folder / "runs" / name / "seed1.npz") as f:
             r, want = kind(**json.loads(str(f["recipe"]))), f["val"]
         model = r.model().eval()
@@ -55,7 +56,7 @@ def main():
                 took.append(perf_counter_ns() - t)
             times.append(min(took) / 1e6)
             gaps.append(abs(score - want[i]))
-    base = np.percentile(runs["n0_start"][3], [50, 95])
+    base = np.percentile(runs[start][3], [50, 95])
     for name, (*_, times, gaps) in runs.items():
         p = np.percentile(times, [50, 95])
         print(f"{name:22s} P50 {p[0]:6.2f} ms  P95 {p[1]:6.2f} ms  mean {np.mean(times):6.2f} | against the start {p[0] / base[0]:.2f}x {p[1] / base[1]:.2f}x"
