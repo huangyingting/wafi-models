@@ -15,12 +15,12 @@ import torch
 from safetensors import safe_open
 from safetensors.torch import save_file
 
-from common import OUT
+from common import OUT, WORK
 from lib import DEVICE, Data, Recipe, Referee, exam_scores, holdout_scores, train
 
 CHAMPION = Path(__file__).with_name("champion.json")
 RUNS = OUT / "runs"
-FEW_ALARMS = 0.03  # percent of long benign fields; below this a ratio compares a handful of requests
+FEW_ALARMS = 0.1  # percent of long benign requests, which are 29% of all, so at most 0.03% of all requests
 LEDGER = OUT / "ledger.jsonl"
 
 
@@ -86,13 +86,28 @@ def mean(reports):
     return np.round(np.mean(reports, 0), 3).tolist()
 
 
-def verdict(new, old, diff, seeds):
-    """Reasons for not replacing the champion. Empty when every rule holds."""
+def hidden(folder, name):
+    """Percent of attacks found inside padding at each budget, from `transformer/hide.py`."""
+    file = WORK / "hide" / f"{folder.name}.{name}.json"
+    if not file.exists():
+        return None
+    return {b: (d["trained"] + d["new"]) / 2 for b, d in json.loads(file.read_text())["mean"].items()}
+
+
+def verdict(new, old, diff, seeds, pads=(None, None)):
+    """Reasons for not replacing the champion. Empty when every rule holds. `pads`: `hidden` of both."""
     why = []
-    if diff["delta"] < 0.3 or diff["ci95"][0] <= 0:
+    gain = None if None in pads else min(pads[0][b] - pads[1][b] for b in pads[0])
+    # Finding attacks that hide in long content is worth a champion of its own, if the score holds within the noise of a rerun.
+    closes = gain is not None and gain >= 10 and diff["delta"] >= 0 and diff["ci95"][0] > -1
+    if gain is None:
+        why.append("run transformer/hide.py on both first")
+    elif gain < -2:
+        why.append("padding hides more attacks")
+    if not closes and (diff["delta"] < 0.3 or diff["ci95"][0] <= 0):
         why.append("gain is below 0.3 or not certain")
     for cap, score in new["caps"].items():
-        if score < old["caps"][cap]:
+        if score < old["caps"][cap] - 0.5 * closes:
             why.append(f"score falls when a value counts at most {cap} times" if cap != "None" else "score falls when every request counts")
     for b in ("0.001", "0.005"):
         if new[b]["long_miss"] > old[b]["long_miss"] + 2:
@@ -146,11 +161,12 @@ def main(kind=Recipe, home=CHAMPION, folder=OUT):
     show(a.name, result)
     diff = referee.compare(new, old)
     diff["to_average"] = {c: round(result["caps"][c] - base["caps"][c], 3) for c in result["caps"]}
-    why = verdict(result, base, diff, seeds)
+    pads = hidden(folder, a.name), hidden(folder, doc["name"])
+    why = verdict(result, base, diff, seeds, pads)
     print("difference", diff, "| replace champion:", "yes" if not why else "no, " + "; ".join(why), flush=True)
     with (folder / "ledger.jsonl").open("a") as f:
         f.write(json.dumps(dict(time=time.strftime("%F %T"), action=a.action, name=a.name, against=doc["name"], changes=changes, why=a.why,
-                                seeds=seeds, difference=diff, blocked=why, result=result, data=data_id())) + "\n")
+                                seeds=seeds, difference=diff, padded=pads, blocked=why, result=result, data=data_id())) + "\n")
     if a.action == "promote":
         assert not why, why
         home.write_text(json.dumps(dict(name=a.name, replaces=doc["name"], recipe=recipe.dump(), score=result["score"]), indent=2) + "\n")

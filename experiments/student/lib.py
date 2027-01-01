@@ -36,6 +36,7 @@ class Recipe:
     repeat_cap: int = 8
     augment: float = 0.0  # chance that a row is replaced by one of its rewritten copies
     copies: str = "augmented"  # file with the copies
+    plain_last: int = 0  # the last epochs train on the original values only
     even_copies: bool = False  # replace attacks no more often than benign rows, of which only some have copies
     # features
     window: int = 512
@@ -243,7 +244,7 @@ class Data:
             share = n[which] ** -r.source_power
             self.repeat[attack] *= np.minimum(share * len(share) / share.sum(), r.repeat_cap)
 
-    def epoch(self, rng, rows, hard):
+    def epoch(self, rng, rows, hard, copies=True):
         """Row numbers and value numbers of one epoch."""
         r, t = self.r, self.t
         attack, benign = rows[t["label"][rows] == 1], rows[t["label"][rows] == 0]
@@ -260,7 +261,7 @@ class Data:
         ids = np.concatenate([attack, benign])
         rng.shuffle(ids)
         value = t["value"][ids].copy()
-        if self.copies:
+        if self.copies and copies:
             first, count = self.copies
             swap = (count[ids] > 0) & (rng.random(len(ids)) < self.copy_chance[ids])
             value[swap] = first[ids[swap]] + (rng.random(swap.sum()) * count[ids[swap]]).astype(int)
@@ -285,7 +286,7 @@ def train(data, seed, fold=None, log=None):
         if r.hard_share and epoch:
             pool = rows[t["label"][rows] == 0]
             hard = pool[np.argsort(-data.train.score(model, t["value"][pool]), kind="stable")]
-        ids, value = data.epoch(rng, rows, hard)
+        ids, value = data.epoch(rng, rows, hard, epoch < r.epochs - r.plain_last)
         model.train()
         total = torch.zeros((), device=DEVICE)
         for part in np.array_split(np.arange(len(ids)), steps):
