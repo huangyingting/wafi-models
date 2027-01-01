@@ -1,20 +1,27 @@
 {
-  "name": "a3_freq",
-  "replaces": "s0_start",
+  "name": "t2_pad3",
+  "replaces": "a3_freq",
   "recipe": {
     "benign": "all",
     "benign_per_epoch": 600000,
     "hard_share": 0.2,
     "freq_power": 0.5,
+    "length_power": 0.0,
     "attack_repeat": 1,
     "class_power": 0.0,
+    "source_power": 0.0,
     "repeat_cap": 8,
-    "augment": 0.0,
+    "augment": 0.3,
+    "copies": "padded",
+    "plain_last": 0,
+    "even_copies": true,
     "window": 512,
     "overlap": 256,
     "lowercase": true,
     "shape": false,
+    "shape_diff": false,
     "views": false,
+    "view_limit": 0,
     "min_n": 2,
     "max_n": 5,
     "buckets": 65536,
@@ -31,5 +38,5 @@
     "attack_weight": 1.0,
     "ema": 0.0
   },
-  "score": 89.68
+  "score": 90.666
 }
