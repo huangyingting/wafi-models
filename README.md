@@ -11,9 +11,22 @@ Part of WaFi's 3-repository architecture:
 
 ---
 
+## Published Models on Hugging Face
+
+All four top WAF attack detection models are published publicly at [**`huggingface.co/huangyingting/wafi-models`**](https://huggingface.co/huangyingting/wafi-models) (SafeTensors FP32, calibrated selection-half thresholds, `SHA256SUMS.txt`):
+
+| Hugging Face Folder | Former Experiment ID | Params | Role |
+| --- | --- | ---: | --- |
+| [`waf-attack-transformer`](https://huggingface.co/huangyingting/wafi-models/tree/main/waf-attack-transformer) | `k2_splicehard` | 2.27M | **Overall winner** (91.84 confirm cap10, 95.0% padding recall, 2.87 ms CPU P50) |
+| [`waf-attack-cnn`](https://huggingface.co/huangyingting/wafi-models/tree/main/waf-attack-cnn) | `u1_k2data` | 2.34M | 1D dilated CNN runner-up (86.79 confirm cap10, 91.4% padding recall, 2.77 ms CPU P50) |
+| [`waf-attack-student`](https://huggingface.co/huangyingting/wafi-models/tree/main/waf-attack-student) | `t2_pad3` | 4.21M | **Fastest CPU** (~3× lower latency: 0.86 ms P50; 87.31 confirm cap10) |
+| [`waf-attack-deberta-v3-xsmall`](https://huggingface.co/huangyingting/wafi-models/tree/main/waf-attack-deberta-v3-xsmall) | `deberta_pad` | 70.84M | **Offline teacher** (standard HF `DebertaV2ForSequenceClassification` + tokenizer + 13-class aux head) |
+
+---
+
 ## Architecture & Engineering Docs
 
-**Result so far:** training has ended. The offline winner at finding attacks on its own is the small Transformer `k2_splicehard`; it is not released and the gateway cannot run it yet. The released model is still Student `v6` ([MODEL_CARD.md](MODEL_CARD.md)).
+**Result so far:** training has ended and all four champion models above are published on Hugging Face ([`huangyingting/wafi-models`](https://huggingface.co/huangyingting/wafi-models)). The standalone winner is `waf-attack-transformer` (former `k2_splicehard`); the Rust gateway runtime for it is not written yet (`waf-attack-deberta-v3-xsmall` loads directly in `transformers` and `crates/wafi-classifier`). Legacy Student `v6` notes remain in [MODEL_CARD.md](MODEL_CARD.md).
 
 Zero ML/LLM background required. The documentation is organized in four layers from conclusions to raw numbers — start at [**`docs/README.md`**](docs/README.md), or go straight to:
 

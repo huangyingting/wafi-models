@@ -11,9 +11,22 @@ Part of WaFi's 3-repository architecture:
 
 ---
 
+## Hugging Face 公开模型权重
+
+四条路线的最终优胜模型已统一重命名并公开发布至 [**`huggingface.co/huangyingting/wafi-models`**](https://huggingface.co/huangyingting/wafi-models)（FP32 SafeTensors、选择半校验阈值、`SHA256SUMS.txt`）：
+
+| Hugging Face 目录 | 原实验代号 | 参数量 | 定位 |
+| --- | --- | ---: | --- |
+| [`waf-attack-transformer`](https://huggingface.co/huangyingting/wafi-models/tree/main/waf-attack-transformer) | `k2_splicehard` | 2.27M | **总冠军**（确认半 cap10 91.84、填充最差检出 95.0%、CPU P50 2.87 ms） |
+| [`waf-attack-cnn`](https://huggingface.co/huangyingting/wafi-models/tree/main/waf-attack-cnn) | `u1_k2data` | 2.34M | 1D 空洞卷积路线优胜（确认半 cap10 86.79、填充最差 91.4%、CPU P50 2.77 ms） |
+| [`waf-attack-student`](https://huggingface.co/huangyingting/wafi-models/tree/main/waf-attack-student) | `t2_pad3` | 4.21M | **CPU 最快**（延迟低约 3 倍：P50 0.86 ms；确认半 cap10 87.31） |
+| [`waf-attack-deberta-v3-xsmall`](https://huggingface.co/huangyingting/wafi-models/tree/main/waf-attack-deberta-v3-xsmall) | `deberta_pad` | 70.84M | **离线老师**（标准 HF `DebertaV2ForSequenceClassification` 格式 + tokenizer + 13 类辅助头） |
+
+---
+
 ## Architecture & Engineering Docs (深入浅出指南)
 
-**Result so far:** training has ended. The offline winner at finding attacks on its own is the small Transformer `k2_splicehard`; it is not released and the gateway cannot run it yet. The released model is still Student `v6` ([MODEL_CARD.md](MODEL_CARD.md)).
+**Result so far:** 训练已收官，四款最终优胜模型均已发布到公开 Hugging Face 仓库 [`huangyingting/wafi-models`](https://huggingface.co/huangyingting/wafi-models)。单独检出总冠军是 `waf-attack-transformer`（原 `k2_splicehard`），网关侧 Rust 推理代码尚未编写（`waf-attack-deberta-v3-xsmall` 可直接由 `transformers` 和 `crates/wafi-classifier` 加载）。早期 Student `v6` 说明见 [MODEL_CARD.md](MODEL_CARD.md)。
 
 Zero ML/LLM background required. The documents are in Chinese, in four layers from conclusions to raw numbers — start at [**`docs/README.md`**](docs/zh/README.md), or go straight to:
 

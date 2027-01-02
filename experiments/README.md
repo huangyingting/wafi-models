@@ -115,6 +115,7 @@ All scripts read local artifacts from `WAFI_WORK` (default `/data/wafi-work`) an
 | `collect_every_run.py` | Re-score every run across all 4 paths → `reports/waf_attack_every_run_v1.json` |
 | `build_bilingual_tables.py` | Generate all bilingual Markdown tables under `docs/data/` and `docs/zh/data/` |
 | `plot_overview_figures.py` | Generate EN & ZH cross-model SVG figures for Docs 01, 02, 03, 06 §8.1, and 07 |
+| `export_hf_release.py` | Package, verify bit-exact parity, and publish the 4 renamed champion models to `huangyingting/wafi-models` on Hugging Face |
 
 ---
 
