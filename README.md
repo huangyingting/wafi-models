@@ -11,14 +11,19 @@ Part of WaFi's 3-repository architecture:
 
 ## Architecture & Engineering Docs (深入浅出指南)
 
-Zero ML/LLM background required — start at [**`docs/README.md`**](docs/README.md) or read in order:
+**Result so far:** training has ended. The offline winner at finding attacks on its own is the small Transformer `k2_splicehard`; it is not released and the gateway cannot run it yet. The released model is still Student `v6` ([MODEL_CARD.md](MODEL_CARD.md)).
 
-1. [**01. 整体架构：为什么 WaFi 要做“三层安检门”？**](docs/01-architecture.md) — 三层漏斗、连续分 + 13 语言、与 `ApiContract` 边界及三仓分工
-2. [**02. 数据工程：144 万条原始 HTTP 流量是如何去噪防作弊的？**](docs/02-data-engineering.md) — 8 种真实毒噪声、Issue #2 精确 `3:5` 配平（`AUC=0.5000`）与四重防泄题（`v1.0 → v2.1`）
-3. [**03. 算法与训练原理：零公式看懂 7 项核心技术**](docs/03-algorithms-and-training.md) — 解码、DeBERTa、Focal Loss、难负样本挖掘、`v4` Student 的四处关键设计、按请求定阈值
-4. [**04. 迭代复盘（`v1 → v6`）：真实成绩、更正与经验**](docs/04-iterations-and-lessons.md) — 同一份考卷上的对比、被更正的旧结论、对抗测试、单项消融与经验
-5. [**05. 行业启发（Harness JEV）、统一评测框架与 P0–P3 路线图**](docs/05-industry-insights-and-roadmap.md) — JEV 7 条启发对照、安全 + 性能统一评测体系与 P0–P3 演进计划
-6. [**06. 训练排错实录**](docs/06-troubleshooting-casebook.md) — 45 个真实问题的现象、原因、解决办法和效果，附症状速查表、试过但没用的方法和训练检查清单
+Zero ML/LLM background required. The documents are in Chinese, in four layers from conclusions to raw numbers — start at [**`docs/README.md`**](docs/README.md), or go straight to:
+
+| I want… | Read |
+| --- | --- |
+| The conclusions, what works, and the checklist for the next training | [**12. 训练经验总表**](docs/12-training-playbook.md) |
+| How the **model** was chosen, step by step | [**13. 模型训练全程**](docs/13-how-we-got-here.md) |
+| How the **data** was cleaned, why, and what each change brought | [**14. 数据处理全程**](docs/14-data-journey.md) |
+| One model in depth: data, architecture, recipe, how to rerun | [08 Student](docs/08-student-path.md) · [09 CNN](docs/09-cnn-path.md) · [10 Transformer](docs/10-transformer-path.md) · [11 Distillation & teacher](docs/11-distillation-and-teacher.md) |
+| The reasoning of every round, and every number | [`docs/rounds/`](docs/rounds/student.md) · [`docs/data/`](docs/data/README.md) |
+| Terms, exams and scoring rules | [**00. 用词、考卷和评分规则**](docs/00-terms-and-scoring.md) |
+| Architecture and the released `v1`–`v6` models | [01 Architecture](docs/01-architecture.md) · [02 Data](docs/02-data-engineering.md) · [03 Algorithms](docs/03-algorithms-and-training.md) · [04 Iterations](docs/04-iterations-and-lessons.md) · [05 Roadmap](docs/05-industry-insights-and-roadmap.md) · [06 Troubleshooting](docs/06-troubleshooting-casebook.md) |
 
 See also: [MODEL_CARD.md](MODEL_CARD.md) · [CONVENTIONS.md](CONVENTIONS.md) · [reports/README.md](reports/README.md)
 
@@ -29,6 +34,7 @@ See also: [MODEL_CARD.md](MODEL_CARD.md) · [CONVENTIONS.md](CONVENTIONS.md) · 
 | Family | Module | Purpose | Target Runtime |
 | --- | --- | --- | --- |
 | **WAF Attack Detector** | `src/wafi_models/waf_attack/` | Hashed n-gram Student (`4.2 MiB` `int8`) that supplements `wafi-semantic`; optional `DeBERTa-v3-xsmall` Teacher | Rust Student kernel (not written yet); `crates/wafi-classifier` for the Teacher |
+| **WAF Attack Detector, offline candidate** | `experiments/transformer/` | Small convolution + attention model `k2_splicehard`, chosen for what it detects on its own; not released | Not written yet |
 | **Prompt Guard** *(planned)* | `src/wafi_models/prompt_guard/` | LLM prompt-injection & jailbreak classifier | `crates/wafi-classifier` |
 | **Response DLP** *(planned)* | `src/wafi_models/response_dlp/` | Context-aware PII / secret leakage disambiguation | `wafi-semantic::response` |
 

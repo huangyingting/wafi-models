@@ -1,0 +1,423 @@
+{
+ "model_family": "waf_attack",
+ "artifact": "data_versions",
+ "version": 1,
+ "note": "Counts of the `train` files of each version, with today's rules for shapes and formats. An attack of several classes counts in each. Versions before v3.0 were not kept as files; their numbers are in the dataset card and the commit messages of wafi-datasets.",
+ "versions": {
+  "v3.0": {
+   "benign": 148180,
+   "attacks": 47054,
+   "augmented_attacks": 41854,
+   "benign_sources": 14,
+   "attack_sources": 13,
+   "largest_benign_sources": [
+    [
+     "openappsec_legit",
+     56789,
+     38.3
+    ],
+    [
+     "wamm",
+     23834,
+     16.1
+    ],
+    [
+     "github_docs",
+     12529,
+     8.5
+    ]
+   ],
+   "largest_attack_sources": [
+    [
+     "wamm",
+     24501,
+     52.1
+    ],
+    [
+     "openappsec_malicious",
+     15247,
+     32.4
+    ],
+    [
+     "payloads_curated",
+     1156,
+     2.5
+    ]
+   ],
+   "attack_shapes": {
+    "code": 1131,
+    "deser": 992,
+    "ldap": 649,
+    "lookup": 1331,
+    "nosql": 679,
+    "path": 8692,
+    "shell": 2151,
+    "sql": 13978,
+    "ssrf": 857,
+    "template": 1444,
+    "xml": 944,
+    "xpath": 614,
+    "xss": 11685
+   },
+   "formats_benign_attack": {
+    "not UTF-8": [
+     51,
+     1929
+    ],
+    "%uXXXX": [
+     0,
+     474
+    ],
+    "PHP serialized": [
+     12,
+     27
+    ],
+    "DOCTYPE": [
+     73,
+     484
+    ]
+   },
+   "benign_numbers": 0,
+   "benign_up_to_8_characters": 620,
+   "attacks_over_512_bytes": 170,
+   "shortcut_audit": {
+    "place_only_auc": 0.5,
+    "length_only_train_auc": 0.5058,
+    "length_only_exam_auc": 0.5866,
+    "auc_if_parameter_names_were_shown": 0.8898
+   }
+  },
+  "v3.1": {
+   "benign": 166880,
+   "attacks": 54826,
+   "augmented_attacks": 45302,
+   "benign_sources": 20,
+   "attack_sources": 23,
+   "largest_benign_sources": [
+    [
+     "openappsec_legit",
+     60278,
+     36.1
+    ],
+    [
+     "wamm",
+     23411,
+     14.0
+    ],
+    [
+     "github_docs",
+     14525,
+     8.7
+    ]
+   ],
+   "largest_attack_sources": [
+    [
+     "wamm",
+     26326,
+     48.0
+    ],
+    [
+     "openappsec_malicious",
+     15277,
+     27.9
+    ],
+    [
+     "github_security_tests",
+     2069,
+     3.8
+    ]
+   ],
+   "attack_shapes": {
+    "code": 1298,
+    "deser": 1373,
+    "ldap": 552,
+    "lookup": 2013,
+    "nosql": 823,
+    "path": 9182,
+    "shell": 3475,
+    "sql": 15592,
+    "ssrf": 867,
+    "template": 2256,
+    "xml": 851,
+    "xpath": 548,
+    "xss": 11829
+   },
+   "formats_benign_attack": {
+    "not UTF-8": [
+     69,
+     1937
+    ],
+    "%uXXXX": [
+     0,
+     473
+    ],
+    "PHP serialized": [
+     13,
+     767
+    ],
+    "DOCTYPE": [
+     88,
+     589
+    ]
+   },
+   "benign_numbers": 0,
+   "benign_up_to_8_characters": 729,
+   "attacks_over_512_bytes": 504,
+   "shortcut_audit": {
+    "place_only_auc": 0.5,
+    "length_only_train_auc": 0.5043,
+    "length_only_exam_auc": 0.5844,
+    "auc_if_parameter_names_were_shown": 0.8786
+   }
+  },
+  "v3.2": {
+   "benign": 185220,
+   "attacks": 59928,
+   "augmented_attacks": 51204,
+   "benign_sources": 21,
+   "attack_sources": 20,
+   "largest_benign_sources": [
+    [
+     "openappsec_legit",
+     61672,
+     33.3
+    ],
+    [
+     "wamm",
+     23528,
+     12.7
+    ],
+    [
+     "github_docs",
+     15972,
+     8.6
+    ]
+   ],
+   "largest_attack_sources": [
+    [
+     "wamm",
+     27956,
+     46.6
+    ],
+    [
+     "openappsec_malicious",
+     15277,
+     25.5
+    ],
+    [
+     "github_security_tests",
+     3461,
+     5.8
+    ]
+   ],
+   "attack_shapes": {
+    "code": 1538,
+    "deser": 1595,
+    "ldap": 813,
+    "lookup": 2326,
+    "nosql": 1052,
+    "path": 9655,
+    "shell": 3727,
+    "sql": 16966,
+    "ssrf": 1144,
+    "template": 2632,
+    "xml": 906,
+    "xpath": 682,
+    "xss": 11972
+   },
+   "formats_benign_attack": {
+    "not UTF-8": [
+     3654,
+     1896
+    ],
+    "%uXXXX": [
+     887,
+     466
+    ],
+    "PHP serialized": [
+     2510,
+     811
+    ],
+    "DOCTYPE": [
+     243,
+     628
+    ]
+   },
+   "benign_numbers": 281,
+   "benign_up_to_8_characters": 2677,
+   "attacks_over_512_bytes": 533,
+   "shortcut_audit": {
+    "place_only_auc": 0.5,
+    "length_only_train_auc": 0.5082,
+    "length_only_exam_auc": 0.5884,
+    "auc_if_parameter_names_were_shown": 0.9174
+   }
+  },
+  "v3.3": {
+   "benign": 177585,
+   "attacks": 55214,
+   "augmented_attacks": 51337,
+   "benign_sources": 21,
+   "attack_sources": 20,
+   "largest_benign_sources": [
+    [
+     "openappsec_legit",
+     61877,
+     34.8
+    ],
+    [
+     "github_docs",
+     15999,
+     9.0
+    ],
+    [
+     "wamm",
+     15670,
+     8.8
+    ]
+   ],
+   "largest_attack_sources": [
+    [
+     "wamm",
+     23268,
+     42.1
+    ],
+    [
+     "openappsec_malicious",
+     15277,
+     27.7
+    ],
+    [
+     "github_security_tests",
+     3403,
+     6.2
+    ]
+   ],
+   "attack_shapes": {
+    "code": 1542,
+    "deser": 1572,
+    "ldap": 811,
+    "lookup": 2334,
+    "nosql": 1064,
+    "path": 9216,
+    "shell": 3694,
+    "sql": 14714,
+    "ssrf": 1115,
+    "template": 2643,
+    "xml": 883,
+    "xpath": 681,
+    "xss": 11966
+   },
+   "formats_benign_attack": {
+    "not UTF-8": [
+     3642,
+     1896
+    ],
+    "%uXXXX": [
+     886,
+     466
+    ],
+    "PHP serialized": [
+     2510,
+     810
+    ],
+    "DOCTYPE": [
+     239,
+     601
+    ]
+   },
+   "benign_numbers": 279,
+   "benign_up_to_8_characters": 2669,
+   "attacks_over_512_bytes": 514,
+   "shortcut_audit": {
+    "place_only_auc": 0.5,
+    "length_only_train_auc": 0.5025,
+    "length_only_exam_auc": 0.5881,
+    "auc_if_parameter_names_were_shown": 0.9208
+   }
+  },
+  "v3.4": {
+   "benign": 182525,
+   "attacks": 53379,
+   "augmented_attacks": 56136,
+   "benign_sources": 21,
+   "attack_sources": 20,
+   "largest_benign_sources": [
+    [
+     "openappsec_legit",
+     71162,
+     39.0
+    ],
+    [
+     "wamm",
+     15852,
+     8.7
+    ],
+    [
+     "github_docs",
+     14228,
+     7.8
+    ]
+   ],
+   "largest_attack_sources": [
+    [
+     "wamm",
+     23290,
+     43.6
+    ],
+    [
+     "openappsec_malicious",
+     14583,
+     27.3
+    ],
+    [
+     "github_security_tests",
+     3235,
+     6.1
+    ]
+   ],
+   "attack_shapes": {
+    "code": 1492,
+    "deser": 1568,
+    "ldap": 795,
+    "lookup": 2169,
+    "nosql": 915,
+    "path": 8767,
+    "shell": 3494,
+    "sql": 14637,
+    "ssrf": 1101,
+    "template": 2513,
+    "xml": 881,
+    "xpath": 635,
+    "xss": 11862
+   },
+   "formats_benign_attack": {
+    "not UTF-8": [
+     5853,
+     1373
+    ],
+    "%uXXXX": [
+     886,
+     438
+    ],
+    "PHP serialized": [
+     2510,
+     809
+    ],
+    "DOCTYPE": [
+     284,
+     535
+    ]
+   },
+   "benign_numbers": 280,
+   "benign_up_to_8_characters": 3496,
+   "attacks_over_512_bytes": 393,
+   "shortcut_audit": {
+    "place_only_auc": 0.5,
+    "length_only_train_auc": 0.5095,
+    "length_only_exam_auc": 0.5832,
+    "auc_if_parameter_names_were_shown": 0.9208
+   }
+  }
+ }
+}

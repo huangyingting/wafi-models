@@ -418,7 +418,7 @@ def shell_page(doc):
     p = doc.doc["pilots"]
     parts = {"recall": "检出", "unseen": "新来源", "mid_recall": "129–512 字节", "long_recall": "长攻击检出", "fpr": "误报", "attacks": "检出", "benign": "误报", "new_source": "新来源", "novel": "不像训练的"}
     text = ["# 数据：正式比较之前的小规模探索\n", NOTE,
-            "时间：2026-12-31 晚到 2027-01-01 凌晨。先用全部类别比较了 512 字节窗口的几种输入，再**只拿 Shell 这一类**快速试模型和训练方法，因为规模小，一轮只要几分钟。为什么这么做、得出了什么，见 [12 篇第 8 节](../12-training-playbook.md#8-全程思路每一步为什么这么走)。\n",
+            "时间：2026-12-31 晚到 2027-01-01 凌晨。先用全部类别比较了 512 字节窗口的几种输入，再**只拿 Shell 这一类**快速试模型和训练方法，因为规模小，一轮只要几分钟。为什么这么做、得出了什么，见 [13 篇第 1、2 节](../13-how-we-got-here.md#1-起点四种模型一起比却比不清楚)。\n",
             "**这里的数字不能和四条路径的表直接比**：考卷、正常流量、计分方法都不同，Shell 部分还只有 1 个种子。\n",
             "“同误报”是事后把各模型调到完全相同的误报率再比，只用来比较模型，不能当上线成绩。CPU 含请求切窗口和模型，不含 HTTP 解析；不同小节的计时方法不同，只在同一张表里比。\n"]
     x = p["input512"]
@@ -428,7 +428,7 @@ def shell_page(doc):
                       each(r["recall"]), each(r["fpr"], 3), each(r["unseen"]), each(r["novel"]), each(r["long_miss"]), num(r["cpu_p50_ms"], 3), num(r["cpu_p95_ms"], 3)] for r in x["rows"]], 3))
     text.append("两两比较，误报预算 0.5%，单位百分点，方括号是 95% 区间：\n\n" + table(["谁减谁", *[parts[k] for k in ("attacks", "new_source", "novel", "benign")]], [[f"`{k}`", *[f"{signed(v[m]['mean_pp'])} {span(v[m]['ci95_pp'])}" for m in (
         "attacks", "new_source", "novel", "benign")]] for k, v in x["paired_at_0_5"].items()]))
-    text.append("把误报都对齐到 0.5% 再比，每格是各个种子的成绩，括号里是平均。对应的图在 [12 篇第 8.1 节](../12-training-playbook.md#81-起点四种模型一起比却比不清楚)。\n\n" + table(["做法", "种子", *[parts[k] for k in ("attacks", "new_source", "novel")]], [
+    text.append("把误报都对齐到 0.5% 再比，每格是各个种子的成绩，括号里是平均。对应的图在 [13 篇第 1 节](../13-how-we-got-here.md#1-起点四种模型一起比却比不清楚)。\n\n" + table(["做法", "种子", *[parts[k] for k in ("attacks", "new_source", "novel")]], [
         [f"`{r['name']}`", " ".join(map(str, r["seeds"])), *[f"{each(v[k])}（{num(sum(v[k]) / len(v[k]))}）" for k in ("attacks", "new_source", "novel")]] for r in x["rows"] if float(r["budget"]) == 0.005 for v in [x["aligned_at_0_5"][r["name"]]]], 2))
     text.append("## 2. Shell：看最可疑的字段，还是看整条请求\n\n从这里开始只有 Shell 对正常，种子 71。训练 14,490 条请求，其中攻击 2,490 条；考卷 1,415 条攻击、13,251 条正常请求，另外 7,083 条正常请求定阈值。新来源攻击 408 条，长攻击 71 条。\n")
     text.append(pilot_table(p["shell_pilot"]["rows"], "model", PILOT["shell_pilot"]))
@@ -463,7 +463,7 @@ def page(doc, path):
     file, label, guide, short = PAGES[path]
     rows = doc.of(path)
     text = [f"# 数据：{label} 每次测试的全部数字\n", NOTE,
-            f"这里有 {len({r['name'] for r in rows} - AGAIN)} 个做法、{sum(len(r['seeds']) for r in rows if r['judged'] == 'as is')} 次训练（每个种子算一次）的全部成绩，按实际先后排列。**为什么这么试、从数据里看出了什么，见 [{short}](../{guide})。**\n"]
+            f"这里有 {len({r['name'] for r in rows} - AGAIN)} 个做法、{sum(len(r['seeds']) for r in rows if r['judged'] == 'as is')} 次训练（每个种子算一次）的全部成绩，按实际先后排列。**每一轮为什么这么试，见[逐轮记录](../rounds/{file}.md)；从数据里看出了什么，见 [{short}](../{guide})。**用词和算分见 [00 篇](../00-terms-and-scoring.md)。\n"]
     text += main_tables(doc, path)
     n = 8 if any("hidden_in_padding" in r for r in rows) else 7
     text += cost(path, n) + training(doc, path, n + 1)
@@ -484,10 +484,10 @@ def readme(doc):
     runs = doc.runs
     total = sum(len(r["seeds"]) for r in runs if r["judged"] == "as is")
     text = ["# 每次测试的全部数据\n", "> 本目录由 `experiments/transformer/every_run_tables.py` 生成，**不要手改**。原始数字在 `reports/waf_attack_every_run_v1.json`。\n",
-            f"四条路径一共 {len({(r['path'], r['name']) for r in runs if r['name'] not in AGAIN})} 个做法、{total} 次训练。`r1_request_b` 是 `r1_request` 的原样重跑，算同一个做法，所以 JSON 里有 161 个名字。**这里只有数据；怎么想的、得出了什么，在 08–12 篇。**\n",
-            table(["数据", "内容", "分析过程"], [["[Student](student.md)", "每个做法改了什么、逐个种子的成绩、13 类检出、填充、CPU、训练损失、确认集、外部套件", "[08 篇](../08-student-path.md)"], ["[CNN](cnn.md)", "同上，另有和 WAF 合用", "[09 篇](../09-cnn-path.md)"],
-                  ["[Transformer](transformer.md)", "同上，另有逐项去掉、加层加头、三条路径最终对比", "[10 篇](../10-transformer-path.md)"], ["[蒸馏和老师](distillation.md)", "6 个学生、DeBERTa xsmall 和 base", "[11 篇](../11-distillation-and-teacher.md)"],
-                  ["[小规模探索](shell.md)", "正式比较之前，512 字节窗口和 Shell 单类的 5 组试验", "[12 篇第 8 节](../12-training-playbook.md#8-全程思路每一步为什么这么走)"]], 3),
+            f"四条路径一共 {len({(r['path'], r['name']) for r in runs if r['name'] not in AGAIN})} 个做法、{total} 次训练。`r1_request_b` 是 `r1_request` 的原样重跑，算同一个做法，所以 JSON 里有 161 个名字。**这里只有数据；怎么想的、得出了什么，在 08–13 篇和逐轮记录。**\n",
+            table(["数据", "内容", "分析过程"], [["[Student](student.md)", "每个做法改了什么、逐个种子的成绩、13 类检出、填充、CPU、训练损失、确认集、外部套件", "[08 篇](../08-student-path.md)、[逐轮记录](../rounds/student.md)"], ["[CNN](cnn.md)", "同上，另有和 WAF 合用", "[09 篇](../09-cnn-path.md)、[逐轮记录](../rounds/cnn.md)"],
+                  ["[Transformer](transformer.md)", "同上，另有逐项去掉、加层加头、三条路径最终对比", "[10 篇](../10-transformer-path.md)、[逐轮记录](../rounds/transformer.md)"], ["[蒸馏和老师](distillation.md)", "6 个学生、DeBERTa xsmall 和 base", "[11 篇](../11-distillation-and-teacher.md)、[逐轮记录](../rounds/distillation.md)"],
+                  ["[小规模探索](shell.md)", "正式比较之前，512 字节窗口和 Shell 单类的 5 组试验", "[13 篇第 1、2 节](../13-how-we-got-here.md#1-起点四种模型一起比却比不清楚)"]], 3),
             "## 1. 这些数字怎么来的\n",
             "- **全部用同一份代码重算了一遍**，不是抄当时的记录。重算结果和当时的记录、三份路径报告对了 207 处，全部一致。\n- 95% 区间是把考卷按站点、请求组整组重抽 200 次算出来的；“加注意力层、加头”那组重抽了 2,000 次，末位会和第 1 节的表差一点。\n- 每个种子训练 4 个模型：一个用全部训练数据，考选拔集；另外三个各去掉一组来源，考这组“没见过的来源”。\n- 阈值只由正常请求决定：让误报正好不超过预算，再看能认出多少攻击。\n- 确认集、外部套件只在定下擂主后用，**不参与挑选**，所以大多数做法没有这些数字。\n",
             "## 2. 每一列的意思\n",

@@ -1,4 +1,4 @@
-"""Charts that compare the four paths: `docs/12-training-playbook.md`, `docs/11-distillation-and-teacher.md` and section 8.1 of `docs/10-transformer-path.md`.
+"""Charts about more than one path, for `docs/10` to `docs/14`.
 
     uv run --no-sync --with matplotlib python experiments/transformer/overview_figures.py
 
@@ -430,10 +430,39 @@ def teacher(d):
     save(fig, "teacher-path/02-teacher")
 
 
+def dataset(d):
+    versions = read("data_versions")["versions"]
+    alarms = {v: json.loads((ROOT / "reports/waf_attack_evaluation_v6.json").read_text())["models"][v]["budgets"]["0.5%"]["format_alarm_pct"] for v in ("v5", "v6")}
+    percent = lambda v, k: 100 * versions[v]["formats_benign_attack"][k][1] / sum(versions[v]["formats_benign_attack"][k])
+    held = [("老编码的文字（不是 UTF-8）", "not UTF-8"), ("老网站的 %uXXXX", "%uXXXX"), ("PHP 序列化数据", "PHP serialized"), ("带 DOCTYPE 的文档", "DOCTYPE")]
+    hits = [("俄文，windows-1251", "text_cp1251"), ("俄文，KOI8-R", "text_koi8_r"), ("PHP 序列化数据", "php_serialized"), ("中文，GBK", "text_gbk"), ("老网站的 %uXXXX", "text_js_escape")]
+    rare = [("反序列化", "deser"), ("命令注入", "shell"), ("模板注入", "template"), ("Log4j 等查找", "lookup"), ("NoSQL", "nosql"), ("代码注入", "code"), ("SSRF", "ssrf"), ("LDAP", "ldap"), ("XPath", "xpath")]
+    panels = [
+        ("训练集里，这种格式有多少是攻击", "%", [(n, percent("v3.1", k), percent("v3.2", k)) for n, k in held], "{:.0f}%", 118, ("v3.1 数据", "v3.2 数据")),
+        ("于是正常内容被误报多少", "%", [(n, alarms["v5"][k], alarms["v6"][k]) for n, k in hits], "{:.1f}%", 42, ("用 v3.1 训练的 v5", "用 v3.2 训练的 v6")),
+        ("较少见的攻击，有多少种不同写法", "种", [(n, versions["v3.0"]["attack_shapes"][k], versions["v3.4"]["attack_shapes"][k]) for n, k in rare], "{:,.0f}", 4300, ("v3.0 数据", "v3.4 数据"))]
+    fig, axes = plt.subplots(1, 3, figsize=(15, 4.8), gridspec_kw=dict(wspace=0.62))
+    for ax, (title, unit, rows, fmt, top, names) in zip(axes, panels):
+        for y, (label, before, after) in enumerate(rows):
+            for v, dy, color in (before, -0.19, OLD), (after, 0.19, BLUE):
+                ax.barh(y + dy, v, 0.36, color=color)
+                ax.text(v + 0.015 * top, y + dy, fmt.format(v), va="center", fontsize=9, color=GREY if color == OLD else BLUE)
+        ax.set_yticks(range(len(rows)), [r[0] for r in rows])
+        ax.tick_params(axis="y", length=0)
+        ax.set_ylim(len(rows) - 0.45, -0.6)
+        ax.set_xlim(0, top)
+        ax.set_xticks([])
+        ax.spines["bottom"].set_visible(False)
+        ax.set_title(title)
+        ax.legend(handles=[plt.Rectangle((0, 0), 1, 1, color=c, label=n) for c, n in zip((OLD, BLUE), names)], loc="upper center", bbox_to_anchor=(0.5, -0.01), ncol=2, frameon=False, fontsize=9.5)
+    fig.text(0.5, -0.05, "中图：v5 和 v6 的模型、训练配方完全相同，只换数据；误报预算 0.5%，3 个种子平均。一条攻击可以同时算进几类。", ha="center", color=GREY, fontsize=9.5)
+    save(fig, "data-path/01-what-train-held")
+
+
 if __name__ == "__main__":
     font_manager.fontManager.addfont(FONT)
     plt.rcParams.update({"font.family": [font_manager.FontProperties(fname=FONT).get_name(), "DejaVu Sans"], "axes.unicode_minus": False, "axes.spines.top": False, "axes.spines.right": False,
                          "axes.edgecolor": "#8c959f", "text.color": INK, "axes.axisbelow": True, "font.size": 10.5, "axes.titlesize": 12})
     reports = Reports()
-    for draw in climb, steps, aligned, shell, padding, confirm, goals, classes, attention, distill, teacher:
+    for draw in climb, steps, aligned, shell, padding, confirm, goals, classes, attention, distill, teacher, dataset:
         draw(reports)
