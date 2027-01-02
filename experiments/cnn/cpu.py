@@ -56,10 +56,10 @@ def main(kind=CnnRecipe, folder=OUT, start="n0_start", others=()):
                 took.append(perf_counter_ns() - t)
             times.append(min(took) / 1e6)
             gaps.append(abs(score - want[i]))
-    base = np.percentile(runs[start][3], [50, 95])
+    base = np.percentile(runs[start][3], [50, 95, 99])
     for name, (*_, times, gaps) in runs.items():
-        p = np.percentile(times, [50, 95])
-        print(f"{name:22s} P50 {p[0]:6.2f} ms  P95 {p[1]:6.2f} ms  mean {np.mean(times):6.2f} | against the start {p[0] / base[0]:.2f}x {p[1] / base[1]:.2f}x"
+        p = np.percentile(times, [50, 95, 99])
+        print(f"{name:22s} P50 {p[0]:6.2f} ms  P95 {p[1]:6.2f} ms  P99 {p[2]:6.2f} ms  mean {np.mean(times):6.2f} | against the start {p[0] / base[0]:.2f}x {p[1] / base[1]:.2f}x"
               f" | largest score difference from the GPU {max(gaps):.4f}", flush=True)
 
 
