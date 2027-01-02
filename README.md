@@ -1,5 +1,7 @@
 # WaFi Models
 
+**English** · [中文](README.zh.md)
+
 Model training, calibration, evaluation and SafeTensors export for WaFi.
 
 Part of WaFi's 3-repository architecture:
@@ -9,20 +11,20 @@ Part of WaFi's 3-repository architecture:
 
 ---
 
-## Architecture & Engineering Docs (深入浅出指南)
+## Architecture & Engineering Docs
 
 **Result so far:** training has ended. The offline winner at finding attacks on its own is the small Transformer `k2_splicehard`; it is not released and the gateway cannot run it yet. The released model is still Student `v6` ([MODEL_CARD.md](MODEL_CARD.md)).
 
-Zero ML/LLM background required. The documents are in Chinese, in four layers from conclusions to raw numbers — start at [**`docs/README.md`**](docs/README.md), or go straight to:
+Zero ML/LLM background required. The documentation is organized in four layers from conclusions to raw numbers — start at [**`docs/README.md`**](docs/README.md), or go straight to:
 
 | I want… | Read |
 | --- | --- |
-| The conclusions, what works, and the checklist for the next training | [**12. 训练经验总表**](docs/12-training-playbook.md) |
-| How the **model** was chosen, step by step | [**13. 模型训练全程**](docs/13-how-we-got-here.md) |
-| How the **data** was cleaned, why, and what each change brought | [**14. 数据处理全程**](docs/14-data-journey.md) |
+| The conclusions, what works, and the checklist for the next training | [**12. Training Playbook**](docs/12-training-playbook.md) |
+| How the **model** was chosen, step by step | [**13. How We Got Here**](docs/13-how-we-got-here.md) |
+| How the **data** was cleaned, why, and what each change brought | [**14. Data Journey**](docs/14-data-journey.md) |
 | One model in depth: data, architecture, recipe, how to rerun | [08 Student](docs/08-student-path.md) · [09 CNN](docs/09-cnn-path.md) · [10 Transformer](docs/10-transformer-path.md) · [11 Distillation & teacher](docs/11-distillation-and-teacher.md) |
 | The reasoning of every round, and every number | [`docs/rounds/`](docs/rounds/student.md) · [`docs/data/`](docs/data/README.md) |
-| Terms, exams and scoring rules | [**00. 用词、考卷和评分规则**](docs/00-terms-and-scoring.md) |
+| Terms, exams and scoring rules | [**00. Terms, Exams, and Scoring Rules**](docs/00-terms-and-scoring.md) |
 | Architecture and the released `v1`–`v6` models | [01 Architecture](docs/01-architecture.md) · [02 Data](docs/02-data-engineering.md) · [03 Algorithms](docs/03-algorithms-and-training.md) · [04 Iterations](docs/04-iterations-and-lessons.md) · [05 Roadmap](docs/05-industry-insights-and-roadmap.md) · [06 Troubleshooting](docs/06-troubleshooting-casebook.md) |
 
 See also: [MODEL_CARD.md](MODEL_CARD.md) · [CONVENTIONS.md](CONVENTIONS.md) · [reports/README.md](reports/README.md)

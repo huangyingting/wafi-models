@@ -1,0 +1,333 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="998px" height="483px" viewBox="0 0 798.37 386.10" version="1.1" role="img">
+ <title>How a few repeated benign values dominate the false-alarm budget</title><defs>
+  <style type="text/css">*{stroke-linejoin: round; stroke-linecap: butt}</style>
+ </defs>
+ <rect x="0.5" y="0.5" width="797.37" height="385.10" rx="12" ry="12" fill="#ffffff" stroke="#e2e8f0" stroke-width="1" /><g id="figure_1" transform="translate(22.00, 22.00)">
+  <g id="axes_1">
+   <g id="patch_2">
+    <path d="M 63.936 299.808  L 355.973383 299.808  L 355.973383 55.872  L 63.936 55.872  z " style="fill: #ffffff" />
+   </g>
+   <g id="matplotlib.axis_1">
+    <g id="xtick_1">
+     <g id="line2d_1" />
+     <g id="text_1">
+      <text style="font-size: 10px; font-family: Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Helvetica Neue', 'Liberation Sans', Arial, sans-serif; text-anchor: middle; fill: #64748b" x="63.936" y="313.088273" transform="rotate(-0 63.936 313.088273)">0</text>
+     </g>
+    </g>
+    <g id="xtick_2">
+     <g id="line2d_2" />
+     <g id="text_2">
+      <text style="font-size: 10px; font-family: Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Helvetica Neue', 'Liberation Sans', Arial, sans-serif; text-anchor: middle; fill: #64748b" x="112.608897" y="313.088273" transform="rotate(-0 112.608897 313.088273)">10</text>
+     </g>
+    </g>
+    <g id="xtick_3">
+     <g id="line2d_3" />
+     <g id="text_3">
+      <text style="font-size: 10px; font-family: Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Helvetica Neue', 'Liberation Sans', Arial, sans-serif; text-anchor: middle; fill: #64748b" x="161.281794" y="313.088273" transform="rotate(-0 161.281794 313.088273)">20</text>
+     </g>
+    </g>
+    <g id="xtick_4">
+     <g id="line2d_4" />
+     <g id="text_4">
+      <text style="font-size: 10px; font-family: Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Helvetica Neue', 'Liberation Sans', Arial, sans-serif; text-anchor: middle; fill: #64748b" x="209.954692" y="313.088273" transform="rotate(-0 209.954692 313.088273)">30</text>
+     </g>
+    </g>
+    <g id="xtick_5">
+     <g id="line2d_5" />
+     <g id="text_5">
+      <text style="font-size: 10px; font-family: Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Helvetica Neue', 'Liberation Sans', Arial, sans-serif; text-anchor: middle; fill: #64748b" x="258.627589" y="313.088273" transform="rotate(-0 258.627589 313.088273)">40</text>
+     </g>
+    </g>
+    <g id="xtick_6">
+     <g id="line2d_6" />
+     <g id="text_6">
+      <text style="font-size: 10px; font-family: Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Helvetica Neue', 'Liberation Sans', Arial, sans-serif; text-anchor: middle; fill: #64748b" x="307.300486" y="313.088273" transform="rotate(-0 307.300486 313.088273)">50</text>
+     </g>
+    </g>
+    <g id="xtick_7">
+     <g id="line2d_7" />
+     <g id="text_7">
+      <text style="font-size: 10px; font-family: Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Helvetica Neue', 'Liberation Sans', Arial, sans-serif; text-anchor: middle; fill: #64748b" x="355.973383" y="313.088273" transform="rotate(-0 355.973383 313.088273)">60</text>
+     </g>
+    </g>
+    <g id="text_8">
+     <text style="font-size: 10px; font-family: Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Helvetica Neue', 'Liberation Sans', Arial, sans-serif; text-anchor: middle; fill: #334155" x="209.954692" y="328.473039" transform="rotate(-0 209.954692 328.473039)">Rank of distinct benign value (highest score first)</text>
+    </g>
+   </g>
+   <g id="matplotlib.axis_2">
+    <g id="ytick_1">
+     <g id="line2d_8">
+      <path d="M 63.936 299.808  L 355.973383 299.808  " clip-path="url(#p1d4a5589d3)" style="fill: none; stroke: #e2e8f0; stroke-opacity: 0.9; stroke-width: 0.8; stroke-linecap: square" />
+     </g>
+     <g id="line2d_9" />
+     <g id="text_9">
+      <text style="font-size: 10px; font-family: Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Helvetica Neue', 'Liberation Sans', Arial, sans-serif; text-anchor: end; fill: #334155" x="57.936" y="303.448137" transform="rotate(-0 57.936 303.448137)">0</text>
+     </g>
+    </g>
+    <g id="ytick_2">
+     <g id="line2d_10">
+      <path d="M 63.936 260.463484  L 355.973383 260.463484  " clip-path="url(#p1d4a5589d3)" style="fill: none; stroke: #e2e8f0; stroke-opacity: 0.9; stroke-width: 0.8; stroke-linecap: square" />
+     </g>
+     <g id="line2d_11" />
+     <g id="text_10">
+      <text style="font-size: 10px; font-family: Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Helvetica Neue', 'Liberation Sans', Arial, sans-serif; text-anchor: end; fill: #334155" x="57.936" y="264.103621" transform="rotate(-0 57.936 264.103621)">100</text>
+     </g>
+    </g>
+    <g id="ytick_3">
+     <g id="line2d_12">
+      <path d="M 63.936 221.118968  L 355.973383 221.118968  " clip-path="url(#p1d4a5589d3)" style="fill: none; stroke: #e2e8f0; stroke-opacity: 0.9; stroke-width: 0.8; stroke-linecap: square" />
+     </g>
+     <g id="line2d_13" />
+     <g id="text_11">
+      <text style="font-size: 10px; font-family: Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Helvetica Neue', 'Liberation Sans', Arial, sans-serif; text-anchor: end; fill: #334155" x="57.936" y="224.759104" transform="rotate(-0 57.936 224.759104)">200</text>
+     </g>
+    </g>
+    <g id="ytick_4">
+     <g id="line2d_14">
+      <path d="M 63.936 181.774452  L 355.973383 181.774452  " clip-path="url(#p1d4a5589d3)" style="fill: none; stroke: #e2e8f0; stroke-opacity: 0.9; stroke-width: 0.8; stroke-linecap: square" />
+     </g>
+     <g id="line2d_15" />
+     <g id="text_12">
+      <text style="font-size: 10px; font-family: Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Helvetica Neue', 'Liberation Sans', Arial, sans-serif; text-anchor: end; fill: #334155" x="57.936" y="185.414588" transform="rotate(-0 57.936 185.414588)">300</text>
+     </g>
+    </g>
+    <g id="ytick_5">
+     <g id="line2d_16">
+      <path d="M 63.936 142.429935  L 355.973383 142.429935  " clip-path="url(#p1d4a5589d3)" style="fill: none; stroke: #e2e8f0; stroke-opacity: 0.9; stroke-width: 0.8; stroke-linecap: square" />
+     </g>
+     <g id="line2d_17" />
+     <g id="text_13">
+      <text style="font-size: 10px; font-family: Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Helvetica Neue', 'Liberation Sans', Arial, sans-serif; text-anchor: end; fill: #334155" x="57.936" y="146.070072" transform="rotate(-0 57.936 146.070072)">400</text>
+     </g>
+    </g>
+    <g id="ytick_6">
+     <g id="line2d_18">
+      <path d="M 63.936 103.085419  L 355.973383 103.085419  " clip-path="url(#p1d4a5589d3)" style="fill: none; stroke: #e2e8f0; stroke-opacity: 0.9; stroke-width: 0.8; stroke-linecap: square" />
+     </g>
+     <g id="line2d_19" />
+     <g id="text_14">
+      <text style="font-size: 10px; font-family: Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Helvetica Neue', 'Liberation Sans', Arial, sans-serif; text-anchor: end; fill: #334155" x="57.936" y="106.725556" transform="rotate(-0 57.936 106.725556)">500</text>
+     </g>
+    </g>
+    <g id="ytick_7">
+     <g id="line2d_20">
+      <path d="M 63.936 63.740903  L 355.973383 63.740903  " clip-path="url(#p1d4a5589d3)" style="fill: none; stroke: #e2e8f0; stroke-opacity: 0.9; stroke-width: 0.8; stroke-linecap: square" />
+     </g>
+     <g id="line2d_21" />
+     <g id="text_15">
+      <text style="font-size: 10px; font-family: Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Helvetica Neue', 'Liberation Sans', Arial, sans-serif; text-anchor: end; fill: #334155" x="57.936" y="67.38104" transform="rotate(-0 57.936 67.38104)">600</text>
+     </g>
+    </g>
+    <g id="text_16">
+     <text style="font-size: 10px; font-family: Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Helvetica Neue', 'Liberation Sans', Arial, sans-serif; text-anchor: middle; fill: #334155" x="33.148695" y="177.84" transform="rotate(-90 33.148695 177.84)">Cumulative false alarms (benign requests)</text>
+    </g>
+   </g>
+   <g id="line2d_22">
+    <path d="M 68.80329 299.414555  L 73.670579 299.414555  L 73.670579 299.02111  L 78.537869 299.02111  L 78.537869 298.627665  L 83.405159 298.627665  L 83.405159 298.234219  L 88.272449 298.234219  L 88.272449 297.840774  L 93.139738 297.840774  L 93.139738 297.447329  L 98.007028 297.447329  L 98.007028 296.660439  L 102.874318 296.660439  L 102.874318 296.266994  L 107.741607 296.266994  L 107.741607 295.873548  L 112.608897 295.873548  L 112.608897 190.0368  L 117.476187 190.0368  L 117.476187 189.643355  L 122.343477 189.643355  L 122.343477 189.24991  L 127.210766 189.24991  L 127.210766 188.856465  L 132.078056 188.856465  L 132.078056 166.43009  L 136.945346 166.43009  L 136.945346 166.036645  L 141.812636 166.036645  L 141.812636 165.6432  L 146.679925 165.6432  L 146.679925 165.249755  L 151.547215 165.249755  L 151.547215 164.85631  L 156.414505 164.85631  L 156.414505 163.675974  L 161.281794 163.675974  L 161.281794 162.495639  L 166.149084 162.495639  L 166.149084 162.102194  L 171.016374 162.102194  L 171.016374 161.708748  L 175.883664 161.708748  L 175.883664 160.134968  L 180.750953 160.134968  L 180.750953 159.741523  L 185.618243 159.741523  L 185.618243 159.348077  L 190.485533 159.348077  L 190.485533 158.954632  L 195.352822 158.954632  L 195.352822 158.561187  L 200.220112 158.561187  L 200.220112 158.167742  L 205.087402 158.167742  L 205.087402 157.774297  L 209.954692 157.774297  L 209.954692 156.593961  L 214.821981 156.593961  L 214.821981 150.298839  L 219.689271 150.298839  L 219.689271 137.708594  L 224.556561 137.708594  L 224.556561 136.921703  L 229.42385 136.921703  L 229.42385 136.528258  L 234.29114 136.528258  L 234.29114 136.134813  L 239.15843 136.134813  L 239.15843 131.413471  L 244.02572 131.413471  L 244.02572 128.659355  L 248.893009 128.659355  L 248.893009 128.26591  L 253.760299 128.26591  L 253.760299 127.872465  L 258.627589 127.872465  L 258.627589 127.085574  L 263.494879 127.085574  L 263.494879 126.692129  L 268.362168 126.692129  L 268.362168 126.298684  L 273.229458 126.298684  L 273.229458 125.511794  L 278.096748 125.511794  L 278.096748 78.691819  L 282.964037 78.691819  L 282.964037 78.298374  L 287.831327 78.298374  L 287.831327 77.904929  L 292.698617 77.904929  L 292.698617 77.118039  L 297.565907 77.118039  L 297.565907 25.970168  L 302.433196 25.970168  L 302.433196 25.576723  L 307.300486 25.576723  L 307.300486 25.183277  L 312.167776 25.183277  L 312.167776 24.789832  L 317.035065 24.789832  L 317.035065 24.396387  L 321.902355 24.396387  L 321.902355 24.002942  L 326.769645 24.002942  L 326.769645 23.216052  L 331.636935 23.216052  L 331.636935 22.429161  L 336.504224 22.429161  L 336.504224 22.035716  L 341.371514 22.035716  L 341.371514 21.642271  L 346.238804 21.642271  L 346.238804 21.248826  L 351.106093 21.248826  L 351.106093 16.920929  L 355.973383 16.920929  L 355.973383 16.134039  " clip-path="url(#p1d4a5589d3)" style="fill: none; stroke: #334155; stroke-width: 2; stroke-linecap: square" />
+   </g>
+   <g id="line2d_23">
+    <path d="M 68.80329 299.414555  L 73.670579 299.414555  L 73.670579 299.02111  L 78.537869 299.02111  L 78.537869 294.299768  L 83.405159 294.299768  L 83.405159 293.906323  L 88.272449 293.906323  L 88.272449 292.725987  L 93.139738 292.725987  L 93.139738 292.332542  L 98.007028 292.332542  L 98.007028 291.152206  L 102.874318 291.152206  L 102.874318 185.315458  L 107.741607 185.315458  L 107.741607 184.922013  L 112.608897 184.922013  L 112.608897 184.135123  L 117.476187 184.135123  L 117.476187 183.741677  L 122.343477 183.741677  L 122.343477 183.348232  L 127.210766 183.348232  L 127.210766 170.757987  L 132.078056 170.757987  L 132.078056 170.364542  L 136.945346 170.364542  L 136.945346 169.971097  L 141.812636 169.971097  L 141.812636 169.577652  L 146.679925 169.577652  L 146.679925 168.790761  L 151.547215 168.790761  L 151.547215 146.364387  L 156.414505 146.364387  L 156.414505 145.970942  L 161.281794 145.970942  L 161.281794 145.577497  L 166.149084 145.577497  L 166.149084 145.184052  L 171.016374 145.184052  L 171.016374 144.790606  L 175.883664 144.790606  L 175.883664 144.397161  L 180.750953 144.397161  L 180.750953 143.610271  L 185.618243 143.610271  L 185.618243 143.216826  L 190.485533 143.216826  L 190.485533 142.823381  L 195.352822 142.823381  L 195.352822 141.2496  L 200.220112 141.2496  L 200.220112 140.856155  L 205.087402 140.856155  L 205.087402 139.675819  L 209.954692 139.675819  L 209.954692 138.888929  L 214.821981 138.888929  L 214.821981 138.495484  L 219.689271 138.495484  L 219.689271 136.528258  L 224.556561 136.528258  L 224.556561 136.134813  L 229.42385 136.134813  L 229.42385 135.741368  L 234.29114 135.741368  L 234.29114 134.954477  L 239.15843 134.954477  L 239.15843 134.561032  L 244.02572 134.561032  L 244.02572 133.774142  L 248.893009 133.774142  L 248.893009 133.380697  L 253.760299 133.380697  L 253.760299 132.593806  L 258.627589 132.593806  L 258.627589 132.200361  L 263.494879 132.200361  L 263.494879 131.806916  L 268.362168 131.806916  L 268.362168 131.413471  L 273.229458 131.413471  L 273.229458 130.233135  L 278.096748 130.233135  L 278.096748 129.83969  L 282.964037 129.83969  L 282.964037 127.085574  L 287.831327 127.085574  L 287.831327 126.692129  L 292.698617 126.692129  L 292.698617 79.872155  L 297.565907 79.872155  L 297.565907 79.47871  L 302.433196 79.47871  L 302.433196 79.085265  L 307.300486 79.085265  L 307.300486 78.691819  L 312.167776 78.691819  L 312.167776 78.298374  L 317.035065 78.298374  L 317.035065 77.904929  L 321.902355 77.904929  L 321.902355 77.511484  L 326.769645 77.511484  L 326.769645 77.118039  L 331.636935 77.118039  L 331.636935 71.216361  L 336.504224 71.216361  L 336.504224 70.429471  L 341.371514 70.429471  L 341.371514 70.036026  L 346.238804 70.036026  L 346.238804 69.249135  L 351.106093 69.249135  L 351.106093 68.462245  L 355.973383 68.462245  L 355.973383 6.29791  " clip-path="url(#p1d4a5589d3)" style="fill: none; stroke: #334155; stroke-opacity: 0.58; stroke-width: 2; stroke-linecap: square" />
+   </g>
+   <g id="line2d_24">
+    <path d="M 68.80329 299.02111  L 73.670579 299.02111  L 73.670579 298.627665  L 78.537869 298.627665  L 78.537869 298.234219  L 83.405159 298.234219  L 83.405159 192.397471  L 88.272449 192.397471  L 88.272449 192.004026  L 93.139738 192.004026  L 93.139738 190.82369  L 98.007028 190.82369  L 98.007028 190.430245  L 102.874318 190.430245  L 102.874318 190.0368  L 107.741607 190.0368  L 107.741607 177.446555  L 112.608897 177.446555  L 112.608897 174.692439  L 117.476187 174.692439  L 117.476187 174.298994  L 122.343477 174.298994  L 122.343477 173.905548  L 127.210766 173.905548  L 127.210766 173.512103  L 132.078056 173.512103  L 132.078056 172.331768  L 136.945346 172.331768  L 136.945346 171.938323  L 141.812636 171.938323  L 141.812636 170.364542  L 146.679925 170.364542  L 146.679925 169.971097  L 151.547215 169.971097  L 151.547215 169.577652  L 156.414505 169.577652  L 156.414505 169.184206  L 161.281794 169.184206  L 161.281794 168.790761  L 166.149084 168.790761  L 166.149084 168.397316  L 171.016374 168.397316  L 171.016374 145.970942  L 175.883664 145.970942  L 175.883664 145.577497  L 180.750953 145.577497  L 180.750953 144.790606  L 185.618243 144.790606  L 185.618243 144.003716  L 190.485533 144.003716  L 190.485533 143.610271  L 195.352822 143.610271  L 195.352822 143.216826  L 200.220112 143.216826  L 200.220112 142.823381  L 205.087402 142.823381  L 205.087402 142.429935  L 209.954692 142.429935  L 209.954692 142.03649  L 214.821981 142.03649  L 214.821981 141.643045  L 219.689271 141.643045  L 219.689271 141.2496  L 224.556561 141.2496  L 224.556561 138.495484  L 229.42385 138.495484  L 229.42385 138.102039  L 234.29114 138.102039  L 234.29114 137.708594  L 239.15843 137.708594  L 239.15843 118.429781  L 244.02572 118.429781  L 244.02572 118.036335  L 248.893009 118.036335  L 248.893009 117.249445  L 253.760299 117.249445  L 253.760299 116.856  L 258.627589 116.856  L 258.627589 116.462555  L 263.494879 116.462555  L 263.494879 115.675665  L 268.362168 115.675665  L 268.362168 115.282219  L 273.229458 115.282219  L 273.229458 114.888774  L 278.096748 114.888774  L 278.096748 108.200206  L 282.964037 108.200206  L 282.964037 107.806761  L 287.831327 107.806761  L 287.831327 107.019871  L 292.698617 107.019871  L 292.698617 106.626426  L 297.565907 106.626426  L 297.565907 106.232981  L 302.433196 106.232981  L 302.433196 105.052645  L 307.300486 105.052645  L 307.300486 104.265755  L 312.167776 104.265755  L 312.167776 103.085419  L 317.035065 103.085419  L 317.035065 102.691974  L 321.902355 102.691974  L 321.902355 84.200052  L 326.769645 84.200052  L 326.769645 83.806606  L 331.636935 83.806606  L 331.636935 81.05249  L 336.504224 81.05249  L 336.504224 80.659045  L 341.371514 80.659045  L 341.371514 73.577032  L 346.238804 73.577032  L 346.238804 73.183587  L 351.106093 73.183587  L 351.106093 72.790142  L 355.973383 72.790142  L 355.973383 72.396697  " clip-path="url(#p1d4a5589d3)" style="fill: none; stroke: #334155; stroke-opacity: 0.32; stroke-width: 2; stroke-linecap: square" />
+   </g>
+   <g id="line2d_25">
+    <path d="M 63.936 275.810993  L 355.973383 275.810993  " clip-path="url(#p1d4a5589d3)" style="fill: none; stroke-dasharray: 4.44,1.92; stroke-dashoffset: 0; stroke: #d97706; stroke-width: 1.2" />
+   </g>
+   <g id="line2d_26">
+    <path d="M 63.936 179.822964  L 355.973383 179.822964  " clip-path="url(#p1d4a5589d3)" style="fill: none; stroke-dasharray: 4.44,1.92; stroke-dashoffset: 0; stroke: #d97706; stroke-width: 1.2" />
+   </g>
+   <g id="patch_3">
+    <path d="M 63.936 299.808  L 355.973383 299.808  " style="fill: none; stroke: #cbd5e1; stroke-width: 0.9; stroke-linejoin: miter; stroke-linecap: square" />
+   </g>
+   <g id="text_17">
+    <text style="font-weight: 700; font-size: 8.5px; font-family: Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Helvetica Neue', 'Liberation Sans', Arial, sans-serif; fill: #d97706" transform="translate(359.867215 273.37903)">0.1% budget</text>
+    <text style="font-weight: 700; font-size: 8.5px; font-family: Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Helvetica Neue', 'Liberation Sans', Arial, sans-serif; fill: #d97706" transform="translate(359.867215 282.64237)">60 reqs</text>
+   </g>
+   <g id="text_18">
+    <text style="font-weight: 700; font-size: 8.5px; font-family: Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Helvetica Neue', 'Liberation Sans', Arial, sans-serif; fill: #d97706" transform="translate(359.867215 177.391001)">0.5% budget</text>
+    <text style="font-weight: 700; font-size: 8.5px; font-family: Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Helvetica Neue', 'Liberation Sans', Arial, sans-serif; fill: #d97706" transform="translate(359.867215 186.654341)">304 reqs</text>
+   </g>
+   <g id="text_19">
+    <text style="font-weight: 700; font-size: 10.8px; font-family: Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Helvetica Neue', 'Liberation Sans', Arial, sans-serif; text-anchor: start; fill: #0f172a" x="63.936" y="45.872" transform="rotate(-0 63.936 45.872)">Baseline: a single repeated value causes 269 alarms</text>
+   </g>
+   <g id="legend_1">
+    <g id="line2d_27">
+     <path d="M 72.216 67.629852  L 81.416 67.629852  L 81.416 67.629852  L 90.616 67.629852  L 90.616 67.629852  " style="fill: none; stroke: #334155; stroke-width: 2; stroke-linecap: square" />
+    </g>
+    <g id="text_20">
+     <text style="font-size: 9.2px; font-family: Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Helvetica Neue', 'Liberation Sans', Arial, sans-serif; text-anchor: start; fill: #0f172a" x="97.976" y="70.849852" transform="rotate(-0 97.976 70.849852)">Seed 1</text>
+    </g>
+    <g id="line2d_28">
+     <path d="M 72.216 80.863836  L 81.416 80.863836  L 81.416 80.863836  L 90.616 80.863836  L 90.616 80.863836  " style="fill: none; stroke: #334155; stroke-opacity: 0.58; stroke-width: 2; stroke-linecap: square" />
+    </g>
+    <g id="text_21">
+     <text style="font-size: 9.2px; font-family: Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Helvetica Neue', 'Liberation Sans', Arial, sans-serif; text-anchor: start; fill: #0f172a" x="97.976" y="84.083836" transform="rotate(-0 97.976 84.083836)">Seed 2</text>
+    </g>
+    <g id="line2d_29">
+     <path d="M 72.216 94.09782  L 81.416 94.09782  L 81.416 94.09782  L 90.616 94.09782  L 90.616 94.09782  " style="fill: none; stroke: #334155; stroke-opacity: 0.32; stroke-width: 2; stroke-linecap: square" />
+    </g>
+    <g id="text_22">
+     <text style="font-size: 9.2px; font-family: Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Helvetica Neue', 'Liberation Sans', Arial, sans-serif; text-anchor: start; fill: #0f172a" x="97.976" y="97.31782" transform="rotate(-0 97.976 97.31782)">Seed 3</text>
+    </g>
+   </g>
+  </g>
+  <g id="axes_2">
+   <g id="patch_4">
+    <path d="M 396.858617 299.808  L 688.896 299.808  L 688.896 55.872  L 396.858617 55.872  z " style="fill: #ffffff" />
+   </g>
+   <g id="matplotlib.axis_3">
+    <g id="xtick_8">
+     <g id="line2d_30" />
+     <g id="text_23">
+      <text style="font-size: 10px; font-family: Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Helvetica Neue', 'Liberation Sans', Arial, sans-serif; text-anchor: middle; fill: #64748b" x="396.858617" y="313.088273" transform="rotate(-0 396.858617 313.088273)">0</text>
+     </g>
+    </g>
+    <g id="xtick_9">
+     <g id="line2d_31" />
+     <g id="text_24">
+      <text style="font-size: 10px; font-family: Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Helvetica Neue', 'Liberation Sans', Arial, sans-serif; text-anchor: middle; fill: #64748b" x="445.531514" y="313.088273" transform="rotate(-0 445.531514 313.088273)">10</text>
+     </g>
+    </g>
+    <g id="xtick_10">
+     <g id="line2d_32" />
+     <g id="text_25">
+      <text style="font-size: 10px; font-family: Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Helvetica Neue', 'Liberation Sans', Arial, sans-serif; text-anchor: middle; fill: #64748b" x="494.204411" y="313.088273" transform="rotate(-0 494.204411 313.088273)">20</text>
+     </g>
+    </g>
+    <g id="xtick_11">
+     <g id="line2d_33" />
+     <g id="text_26">
+      <text style="font-size: 10px; font-family: Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Helvetica Neue', 'Liberation Sans', Arial, sans-serif; text-anchor: middle; fill: #64748b" x="542.877308" y="313.088273" transform="rotate(-0 542.877308 313.088273)">30</text>
+     </g>
+    </g>
+    <g id="xtick_12">
+     <g id="line2d_34" />
+     <g id="text_27">
+      <text style="font-size: 10px; font-family: Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Helvetica Neue', 'Liberation Sans', Arial, sans-serif; text-anchor: middle; fill: #64748b" x="591.550206" y="313.088273" transform="rotate(-0 591.550206 313.088273)">40</text>
+     </g>
+    </g>
+    <g id="xtick_13">
+     <g id="line2d_35" />
+     <g id="text_28">
+      <text style="font-size: 10px; font-family: Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Helvetica Neue', 'Liberation Sans', Arial, sans-serif; text-anchor: middle; fill: #64748b" x="640.223103" y="313.088273" transform="rotate(-0 640.223103 313.088273)">50</text>
+     </g>
+    </g>
+    <g id="xtick_14">
+     <g id="line2d_36" />
+     <g id="text_29">
+      <text style="font-size: 10px; font-family: Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Helvetica Neue', 'Liberation Sans', Arial, sans-serif; text-anchor: middle; fill: #64748b" x="688.896" y="313.088273" transform="rotate(-0 688.896 313.088273)">60</text>
+     </g>
+    </g>
+    <g id="text_30">
+     <text style="font-size: 10px; font-family: Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Helvetica Neue', 'Liberation Sans', Arial, sans-serif; text-anchor: middle; fill: #334155" x="542.877308" y="328.473039" transform="rotate(-0 542.877308 328.473039)">Rank of distinct benign value (highest score first)</text>
+    </g>
+   </g>
+   <g id="matplotlib.axis_4">
+    <g id="ytick_8">
+     <g id="line2d_37">
+      <path d="M 396.858617 299.808  L 688.896 299.808  " clip-path="url(#pb44c13c9e8)" style="fill: none; stroke: #e2e8f0; stroke-opacity: 0.9; stroke-width: 0.8; stroke-linecap: square" />
+     </g>
+     <g id="line2d_38" />
+    </g>
+    <g id="ytick_9">
+     <g id="line2d_39">
+      <path d="M 396.858617 260.463484  L 688.896 260.463484  " clip-path="url(#pb44c13c9e8)" style="fill: none; stroke: #e2e8f0; stroke-opacity: 0.9; stroke-width: 0.8; stroke-linecap: square" />
+     </g>
+     <g id="line2d_40" />
+    </g>
+    <g id="ytick_10">
+     <g id="line2d_41">
+      <path d="M 396.858617 221.118968  L 688.896 221.118968  " clip-path="url(#pb44c13c9e8)" style="fill: none; stroke: #e2e8f0; stroke-opacity: 0.9; stroke-width: 0.8; stroke-linecap: square" />
+     </g>
+     <g id="line2d_42" />
+    </g>
+    <g id="ytick_11">
+     <g id="line2d_43">
+      <path d="M 396.858617 181.774452  L 688.896 181.774452  " clip-path="url(#pb44c13c9e8)" style="fill: none; stroke: #e2e8f0; stroke-opacity: 0.9; stroke-width: 0.8; stroke-linecap: square" />
+     </g>
+     <g id="line2d_44" />
+    </g>
+    <g id="ytick_12">
+     <g id="line2d_45">
+      <path d="M 396.858617 142.429935  L 688.896 142.429935  " clip-path="url(#pb44c13c9e8)" style="fill: none; stroke: #e2e8f0; stroke-opacity: 0.9; stroke-width: 0.8; stroke-linecap: square" />
+     </g>
+     <g id="line2d_46" />
+    </g>
+    <g id="ytick_13">
+     <g id="line2d_47">
+      <path d="M 396.858617 103.085419  L 688.896 103.085419  " clip-path="url(#pb44c13c9e8)" style="fill: none; stroke: #e2e8f0; stroke-opacity: 0.9; stroke-width: 0.8; stroke-linecap: square" />
+     </g>
+     <g id="line2d_48" />
+    </g>
+    <g id="ytick_14">
+     <g id="line2d_49">
+      <path d="M 396.858617 63.740903  L 688.896 63.740903  " clip-path="url(#pb44c13c9e8)" style="fill: none; stroke: #e2e8f0; stroke-opacity: 0.9; stroke-width: 0.8; stroke-linecap: square" />
+     </g>
+     <g id="line2d_50" />
+    </g>
+   </g>
+   <g id="line2d_51">
+    <path d="M 401.725907 299.414555  L 406.593196 299.414555  L 406.593196 299.02111  L 411.460486 299.02111  L 411.460486 297.840774  L 416.327776 297.840774  L 416.327776 297.053884  L 421.195065 297.053884  L 421.195065 296.266994  L 426.062355 296.266994  L 426.062355 294.693213  L 430.929645 294.693213  L 430.929645 294.299768  L 435.796935 294.299768  L 435.796935 281.709523  L 440.664224 281.709523  L 440.664224 281.316077  L 445.531514 281.316077  L 445.531514 280.922632  L 450.398804 280.922632  L 450.398804 280.135742  L 455.266093 280.135742  L 455.266093 279.348852  L 460.133383 279.348852  L 460.133383 278.561961  L 465.000673 278.561961  L 465.000673 278.168516  L 469.867963 278.168516  L 469.867963 277.775071  L 474.735252 277.775071  L 474.735252 276.594735  L 479.602542 276.594735  L 479.602542 276.20129  L 484.469832 276.20129  L 484.469832 275.807845  L 489.337121 275.807845  L 489.337121 275.4144  L 494.204411 275.4144  L 494.204411 274.62751  L 499.071701 274.62751  L 499.071701 271.873394  L 503.938991 271.873394  L 503.938991 271.479948  L 508.80628 271.479948  L 508.80628 271.086503  L 513.67357 271.086503  L 513.67357 165.249755  L 518.54086 165.249755  L 518.54086 164.85631  L 523.40815 164.85631  L 523.40815 164.462865  L 528.275439 164.462865  L 528.275439 164.069419  L 533.142729 164.069419  L 533.142729 163.675974  L 538.010019 163.675974  L 538.010019 141.643045  L 542.877308 141.643045  L 542.877308 139.675819  L 547.744598 139.675819  L 547.744598 139.282374  L 552.611888 139.282374  L 552.611888 138.102039  L 557.479178 138.102039  L 557.479178 137.315148  L 562.346467 137.315148  L 562.346467 136.921703  L 567.213757 136.921703  L 567.213757 136.528258  L 572.081047 136.528258  L 572.081047 136.134813  L 576.948336 136.134813  L 576.948336 82.626271  L 581.815626 82.626271  L 581.815626 82.232826  L 586.682916 82.232826  L 586.682916 79.47871  L 591.550206 79.47871  L 591.550206 79.085265  L 596.417495 79.085265  L 596.417495 78.691819  L 601.284785 78.691819  L 601.284785 78.298374  L 606.152075 78.298374  L 606.152075 77.511484  L 611.019364 77.511484  L 611.019364 77.118039  L 615.886654 77.118039  L 615.886654 74.757368  L 620.753944 74.757368  L 620.753944 73.970477  L 625.621234 73.970477  L 625.621234 73.577032  L 630.488523 73.577032  L 630.488523 73.183587  L 635.355813 73.183587  L 635.355813 72.790142  L 640.223103 72.790142  L 640.223103 71.609806  L 645.090393 71.609806  L 645.090393 71.216361  L 649.957682 71.216361  L 649.957682 70.822916  L 654.824972 70.822916  L 654.824972 70.429471  L 659.692262 70.429471  L 659.692262 70.036026  L 664.559551 70.036026  L 664.559551 69.642581  L 669.426841 69.642581  L 669.426841 57.445781  L 674.294131 57.445781  L 674.294131 57.052335  L 679.161421 57.052335  L 679.161421 56.65889  L 684.02871 56.65889  L 684.02871 56.265445  L 688.896 56.265445  L 688.896 48.003097  " clip-path="url(#pb44c13c9e8)" style="fill: none; stroke: #2563eb; stroke-width: 2; stroke-linecap: square" />
+   </g>
+   <g id="line2d_52">
+    <path d="M 401.725907 299.414555  L 406.593196 299.414555  L 406.593196 299.02111  L 411.460486 299.02111  L 411.460486 298.627665  L 416.327776 298.627665  L 416.327776 297.053884  L 421.195065 297.053884  L 421.195065 296.660439  L 426.062355 296.660439  L 426.062355 296.266994  L 430.929645 296.266994  L 430.929645 295.873548  L 435.796935 295.873548  L 435.796935 295.480103  L 440.664224 295.480103  L 440.664224 295.086658  L 445.531514 295.086658  L 445.531514 293.906323  L 450.398804 293.906323  L 450.398804 293.119432  L 455.266093 293.119432  L 455.266093 292.725987  L 460.133383 292.725987  L 460.133383 292.332542  L 465.000673 292.332542  L 465.000673 291.939097  L 469.867963 291.939097  L 469.867963 291.545652  L 474.735252 291.545652  L 474.735252 286.82431  L 479.602542 286.82431  L 479.602542 286.430865  L 484.469832 286.430865  L 484.469832 285.250529  L 489.337121 285.250529  L 489.337121 282.496413  L 494.204411 282.496413  L 494.204411 282.102968  L 499.071701 282.102968  L 499.071701 281.316077  L 503.938991 281.316077  L 503.938991 280.922632  L 508.80628 280.922632  L 508.80628 280.135742  L 513.67357 280.135742  L 513.67357 279.742297  L 518.54086 279.742297  L 518.54086 278.561961  L 523.40815 278.561961  L 523.40815 278.168516  L 528.275439 278.168516  L 528.275439 277.775071  L 533.142729 277.775071  L 533.142729 277.381626  L 538.010019 277.381626  L 538.010019 276.988181  L 542.877308 276.988181  L 542.877308 276.594735  L 547.744598 276.594735  L 547.744598 276.20129  L 552.611888 276.20129  L 552.611888 275.807845  L 557.479178 275.807845  L 557.479178 275.4144  L 562.346467 275.4144  L 562.346467 275.020955  L 567.213757 275.020955  L 567.213757 274.234065  L 572.081047 274.234065  L 572.081047 273.447174  L 576.948336 273.447174  L 576.948336 272.660284  L 581.815626 272.660284  L 581.815626 272.266839  L 586.682916 272.266839  L 586.682916 271.873394  L 591.550206 271.873394  L 591.550206 271.086503  L 596.417495 271.086503  L 596.417495 217.577961  L 601.284785 217.577961  L 601.284785 217.184516  L 606.152075 217.184516  L 606.152075 204.594271  L 611.019364 204.594271  L 611.019364 203.807381  L 615.886654 203.807381  L 615.886654 203.413935  L 620.753944 203.413935  L 620.753944 203.02049  L 625.621234 203.02049  L 625.621234 202.2336  L 630.488523 202.2336  L 630.488523 180.200671  L 635.355813 180.200671  L 635.355813 179.807226  L 640.223103 179.807226  L 640.223103 179.413781  L 645.090393 179.413781  L 645.090393 178.233445  L 649.957682 178.233445  L 649.957682 177.446555  L 654.824972 177.446555  L 654.824972 177.05311  L 659.692262 177.05311  L 659.692262 176.659665  L 664.559551 176.659665  L 664.559551 176.266219  L 669.426841 176.266219  L 669.426841 175.872774  L 674.294131 175.872774  L 674.294131 175.085884  L 679.161421 175.085884  L 679.161421 174.692439  L 684.02871 174.692439  L 684.02871 174.298994  L 688.896 174.298994  L 688.896 161.708748  " clip-path="url(#pb44c13c9e8)" style="fill: none; stroke: #2563eb; stroke-opacity: 0.58; stroke-width: 2; stroke-linecap: square" />
+   </g>
+   <g id="line2d_53">
+    <path d="M 401.725907 299.414555  L 406.593196 299.414555  L 406.593196 299.02111  L 411.460486 299.02111  L 411.460486 298.627665  L 416.327776 298.627665  L 416.327776 298.234219  L 421.195065 298.234219  L 421.195065 297.840774  L 426.062355 297.840774  L 426.062355 296.266994  L 430.929645 296.266994  L 430.929645 295.873548  L 435.796935 295.873548  L 435.796935 295.480103  L 440.664224 295.480103  L 440.664224 295.086658  L 445.531514 295.086658  L 445.531514 293.906323  L 450.398804 293.906323  L 450.398804 293.512877  L 455.266093 293.512877  L 455.266093 292.725987  L 460.133383 292.725987  L 460.133383 280.135742  L 465.000673 280.135742  L 465.000673 279.742297  L 469.867963 279.742297  L 469.867963 279.348852  L 474.735252 279.348852  L 474.735252 278.955406  L 479.602542 278.955406  L 479.602542 277.775071  L 484.469832 277.775071  L 484.469832 276.988181  L 489.337121 276.988181  L 489.337121 276.594735  L 494.204411 276.594735  L 494.204411 223.086194  L 499.071701 223.086194  L 499.071701 222.692748  L 503.938991 222.692748  L 503.938991 222.299303  L 508.80628 222.299303  L 508.80628 221.512413  L 513.67357 221.512413  L 513.67357 220.725523  L 518.54086 220.725523  L 518.54086 220.332077  L 523.40815 220.332077  L 523.40815 215.610735  L 528.275439 215.610735  L 528.275439 215.21729  L 533.142729 215.21729  L 533.142729 214.823845  L 538.010019 214.823845  L 538.010019 192.790916  L 542.877308 192.790916  L 542.877308 192.397471  L 547.744598 192.397471  L 547.744598 191.217135  L 552.611888 191.217135  L 552.611888 190.82369  L 557.479178 190.82369  L 557.479178 190.430245  L 562.346467 190.430245  L 562.346467 189.643355  L 567.213757 189.643355  L 567.213757 187.676129  L 572.081047 187.676129  L 572.081047 187.282684  L 576.948336 187.282684  L 576.948336 186.889239  L 581.815626 186.889239  L 581.815626 186.495794  L 586.682916 186.495794  L 586.682916 183.741677  L 591.550206 183.741677  L 591.550206 183.348232  L 596.417495 183.348232  L 596.417495 182.954787  L 601.284785 182.954787  L 601.284785 182.167897  L 606.152075 182.167897  L 606.152075 181.774452  L 611.019364 181.774452  L 611.019364 177.446555  L 615.886654 177.446555  L 615.886654 177.05311  L 620.753944 177.05311  L 620.753944 176.659665  L 625.621234 176.659665  L 625.621234 176.266219  L 630.488523 176.266219  L 630.488523 175.872774  L 635.355813 175.872774  L 635.355813 175.479329  L 640.223103 175.479329  L 640.223103 170.757987  L 645.090393 170.757987  L 645.090393 170.364542  L 649.957682 170.364542  L 649.957682 169.577652  L 654.824972 169.577652  L 654.824972 169.184206  L 659.692262 169.184206  L 659.692262 168.790761  L 664.559551 168.790761  L 664.559551 168.397316  L 669.426841 168.397316  L 669.426841 168.003871  L 674.294131 168.003871  L 674.294131 167.610426  L 679.161421 167.610426  L 679.161421 166.823535  L 684.02871 166.823535  L 684.02871 166.43009  L 688.896 166.43009  L 688.896 150.692284  " clip-path="url(#pb44c13c9e8)" style="fill: none; stroke: #2563eb; stroke-opacity: 0.32; stroke-width: 2; stroke-linecap: square" />
+   </g>
+   <g id="line2d_54">
+    <path d="M 396.858617 275.810993  L 688.896 275.810993  " clip-path="url(#pb44c13c9e8)" style="fill: none; stroke-dasharray: 4.44,1.92; stroke-dashoffset: 0; stroke: #d97706; stroke-width: 1.2" />
+   </g>
+   <g id="line2d_55">
+    <path d="M 396.858617 179.822964  L 688.896 179.822964  " clip-path="url(#pb44c13c9e8)" style="fill: none; stroke-dasharray: 4.44,1.92; stroke-dashoffset: 0; stroke: #d97706; stroke-width: 1.2" />
+   </g>
+   <g id="patch_5">
+    <path d="M 396.858617 299.808  L 688.896 299.808  " style="fill: none; stroke: #cbd5e1; stroke-width: 0.9; stroke-linejoin: miter; stroke-linecap: square" />
+   </g>
+   <g id="text_31">
+    <text style="font-weight: 700; font-size: 8.5px; font-family: Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Helvetica Neue', 'Liberation Sans', Arial, sans-serif; fill: #d97706" transform="translate(692.789832 273.37903)">0.1% budget</text>
+    <text style="font-weight: 700; font-size: 8.5px; font-family: Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Helvetica Neue', 'Liberation Sans', Arial, sans-serif; fill: #d97706" transform="translate(692.789832 282.64237)">60 reqs</text>
+   </g>
+   <g id="text_32">
+    <text style="font-weight: 700; font-size: 8.5px; font-family: Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Helvetica Neue', 'Liberation Sans', Arial, sans-serif; fill: #d97706" transform="translate(692.789832 177.391001)">0.5% budget</text>
+    <text style="font-weight: 700; font-size: 8.5px; font-family: Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Helvetica Neue', 'Liberation Sans', Arial, sans-serif; fill: #d97706" transform="translate(692.789832 186.654341)">304 reqs</text>
+   </g>
+   <g id="text_33">
+    <text style="font-weight: 700; font-size: 10.8px; font-family: Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Helvetica Neue', 'Liberation Sans', Arial, sans-serif; text-anchor: start; fill: #0f172a" x="396.858617" y="45.872" transform="rotate(-0 396.858617 45.872)">a3: repeated values drop back; distinct values lead</text>
+   </g>
+   <g id="legend_2">
+    <g id="line2d_56">
+     <path d="M 405.138617 67.629852  L 414.338617 67.629852  L 414.338617 67.629852  L 423.538617 67.629852  L 423.538617 67.629852  " style="fill: none; stroke: #2563eb; stroke-width: 2; stroke-linecap: square" />
+    </g>
+    <g id="text_34">
+     <text style="font-size: 9.2px; font-family: Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Helvetica Neue', 'Liberation Sans', Arial, sans-serif; text-anchor: start; fill: #0f172a" x="430.898617" y="70.849852" transform="rotate(-0 430.898617 70.849852)">Seed 1</text>
+    </g>
+    <g id="line2d_57">
+     <path d="M 405.138617 80.863836  L 414.338617 80.863836  L 414.338617 80.863836  L 423.538617 80.863836  L 423.538617 80.863836  " style="fill: none; stroke: #2563eb; stroke-opacity: 0.58; stroke-width: 2; stroke-linecap: square" />
+    </g>
+    <g id="text_35">
+     <text style="font-size: 9.2px; font-family: Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Helvetica Neue', 'Liberation Sans', Arial, sans-serif; text-anchor: start; fill: #0f172a" x="430.898617" y="84.083836" transform="rotate(-0 430.898617 84.083836)">Seed 2</text>
+    </g>
+    <g id="line2d_58">
+     <path d="M 405.138617 94.09782  L 414.338617 94.09782  L 414.338617 94.09782  L 423.538617 94.09782  L 423.538617 94.09782  " style="fill: none; stroke: #2563eb; stroke-opacity: 0.32; stroke-width: 2; stroke-linecap: square" />
+    </g>
+    <g id="text_36">
+     <text style="font-size: 9.2px; font-family: Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Helvetica Neue', 'Liberation Sans', Arial, sans-serif; text-anchor: start; fill: #0f172a" x="430.898617" y="97.31782" transform="rotate(-0 430.898617 97.31782)">Seed 3</text>
+    </g>
+   </g>
+  </g>
+  <g id="text_37">
+   <text style="font-weight: 700; font-size: 13px; font-family: Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Helvetica Neue', 'Liberation Sans', Arial, sans-serif; text-anchor: start; fill: #0f172a" x="11.52" y="20.984355" transform="rotate(-0 11.52 20.984355)">How a few repeated benign values dominate the false-alarm budget</text>
+  </g>
+ </g>
+ <defs>
+  <clipPath id="p1d4a5589d3">
+   <rect x="63.936" y="55.872" width="292.037383" height="243.936" />
+  </clipPath>
+  <clipPath id="pb44c13c9e8">
+   <rect x="396.858617" y="55.872" width="292.037383" height="243.936" />
+  </clipPath>
+ </defs>
+</svg>

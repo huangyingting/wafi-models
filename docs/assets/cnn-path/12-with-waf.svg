@@ -1,0 +1,265 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="900px" height="471px" viewBox="0 0 720.22 376.54" version="1.1" role="img">
+ <title>Remaining missed attacks when paired with CRS + Semantic engine (0.5% model FPR)</title><defs>
+  <style type="text/css">*{stroke-linejoin: round; stroke-linecap: butt}</style>
+ </defs>
+ <rect x="0.5" y="0.5" width="719.22" height="375.54" rx="12" ry="12" fill="#ffffff" stroke="#e2e8f0" stroke-width="1" /><g id="figure_1" transform="translate(22.00, 22.00)">
+  <g id="axes_1">
+   <g id="patch_2">
+    <path d="M 62.064 293.256  L 343.671477 293.256  L 343.671477 54.864  L 62.064 54.864  z " style="fill: #ffffff" />
+   </g>
+   <g id="matplotlib.axis_1">
+    <g id="xtick_1">
+     <g id="line2d_1" />
+     <g id="text_1">
+      <text style="font-size: 10px; font-family: Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Helvetica Neue', 'Liberation Sans', Arial, sans-serif; fill: #64748b" transform="translate(64.980786 307.285785)">CRS + Semantic</text>
+      <text style="font-size: 10px; font-family: Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Helvetica Neue', 'Liberation Sans', Arial, sans-serif; fill: #64748b" transform="translate(92.905786 318.169574)">only</text>
+     </g>
+    </g>
+    <g id="xtick_2">
+     <g id="line2d_2" />
+     <g id="text_2">
+      <text style="font-size: 10px; font-family: Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Helvetica Neue', 'Liberation Sans', Arial, sans-serif; fill: #64748b" transform="translate(187.634926 307.285785)">WAF +</text>
+      <text style="font-size: 10px; font-family: Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Helvetica Neue', 'Liberation Sans', Arial, sans-serif; fill: #64748b" transform="translate(178.682582 318.169574)">Student a3</text>
+     </g>
+    </g>
+    <g id="xtick_3">
+     <g id="line2d_3" />
+     <g id="text_3">
+      <text style="font-size: 10px; font-family: Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Helvetica Neue', 'Liberation Sans', Arial, sans-serif; fill: #64748b" transform="translate(288.425003 307.285785)">WAF +</text>
+      <text style="font-size: 10px; font-family: Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Helvetica Neue', 'Liberation Sans', Arial, sans-serif; fill: #64748b" transform="translate(287.544535 318.169574)">CNN j2</text>
+     </g>
+    </g>
+   </g>
+   <g id="matplotlib.axis_2">
+    <g id="ytick_1">
+     <g id="line2d_4">
+      <path d="M 62.064 293.256  L 343.671477 293.256  " clip-path="url(#p7127975d1f)" style="fill: none; stroke: #e2e8f0; stroke-opacity: 0.9; stroke-width: 0.8; stroke-linecap: square" />
+     </g>
+     <g id="line2d_5" />
+     <g id="text_4">
+      <text style="font-size: 10px; font-family: Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Helvetica Neue', 'Liberation Sans', Arial, sans-serif; text-anchor: end; fill: #334155" x="56.064" y="296.896137" transform="rotate(-0 56.064 296.896137)">0</text>
+     </g>
+    </g>
+    <g id="ytick_2">
+     <g id="line2d_6">
+      <path d="M 62.064 264.183805  L 343.671477 264.183805  " clip-path="url(#p7127975d1f)" style="fill: none; stroke: #e2e8f0; stroke-opacity: 0.9; stroke-width: 0.8; stroke-linecap: square" />
+     </g>
+     <g id="line2d_7" />
+     <g id="text_5">
+      <text style="font-size: 10px; font-family: Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Helvetica Neue', 'Liberation Sans', Arial, sans-serif; text-anchor: end; fill: #334155" x="56.064" y="267.823942" transform="rotate(-0 56.064 267.823942)">50</text>
+     </g>
+    </g>
+    <g id="ytick_3">
+     <g id="line2d_8">
+      <path d="M 62.064 235.11161  L 343.671477 235.11161  " clip-path="url(#p7127975d1f)" style="fill: none; stroke: #e2e8f0; stroke-opacity: 0.9; stroke-width: 0.8; stroke-linecap: square" />
+     </g>
+     <g id="line2d_9" />
+     <g id="text_6">
+      <text style="font-size: 10px; font-family: Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Helvetica Neue', 'Liberation Sans', Arial, sans-serif; text-anchor: end; fill: #334155" x="56.064" y="238.751746" transform="rotate(-0 56.064 238.751746)">100</text>
+     </g>
+    </g>
+    <g id="ytick_4">
+     <g id="line2d_10">
+      <path d="M 62.064 206.039415  L 343.671477 206.039415  " clip-path="url(#p7127975d1f)" style="fill: none; stroke: #e2e8f0; stroke-opacity: 0.9; stroke-width: 0.8; stroke-linecap: square" />
+     </g>
+     <g id="line2d_11" />
+     <g id="text_7">
+      <text style="font-size: 10px; font-family: Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Helvetica Neue', 'Liberation Sans', Arial, sans-serif; text-anchor: end; fill: #334155" x="56.064" y="209.679551" transform="rotate(-0 56.064 209.679551)">150</text>
+     </g>
+    </g>
+    <g id="ytick_5">
+     <g id="line2d_12">
+      <path d="M 62.064 176.96722  L 343.671477 176.96722  " clip-path="url(#p7127975d1f)" style="fill: none; stroke: #e2e8f0; stroke-opacity: 0.9; stroke-width: 0.8; stroke-linecap: square" />
+     </g>
+     <g id="line2d_13" />
+     <g id="text_8">
+      <text style="font-size: 10px; font-family: Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Helvetica Neue', 'Liberation Sans', Arial, sans-serif; text-anchor: end; fill: #334155" x="56.064" y="180.607356" transform="rotate(-0 56.064 180.607356)">200</text>
+     </g>
+    </g>
+    <g id="ytick_6">
+     <g id="line2d_14">
+      <path d="M 62.064 147.895024  L 343.671477 147.895024  " clip-path="url(#p7127975d1f)" style="fill: none; stroke: #e2e8f0; stroke-opacity: 0.9; stroke-width: 0.8; stroke-linecap: square" />
+     </g>
+     <g id="line2d_15" />
+     <g id="text_9">
+      <text style="font-size: 10px; font-family: Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Helvetica Neue', 'Liberation Sans', Arial, sans-serif; text-anchor: end; fill: #334155" x="56.064" y="151.535161" transform="rotate(-0 56.064 151.535161)">250</text>
+     </g>
+    </g>
+    <g id="ytick_7">
+     <g id="line2d_16">
+      <path d="M 62.064 118.822829  L 343.671477 118.822829  " clip-path="url(#p7127975d1f)" style="fill: none; stroke: #e2e8f0; stroke-opacity: 0.9; stroke-width: 0.8; stroke-linecap: square" />
+     </g>
+     <g id="line2d_17" />
+     <g id="text_10">
+      <text style="font-size: 10px; font-family: Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Helvetica Neue', 'Liberation Sans', Arial, sans-serif; text-anchor: end; fill: #334155" x="56.064" y="122.462966" transform="rotate(-0 56.064 122.462966)">300</text>
+     </g>
+    </g>
+    <g id="ytick_8">
+     <g id="line2d_18">
+      <path d="M 62.064 89.750634  L 343.671477 89.750634  " clip-path="url(#p7127975d1f)" style="fill: none; stroke: #e2e8f0; stroke-opacity: 0.9; stroke-width: 0.8; stroke-linecap: square" />
+     </g>
+     <g id="line2d_19" />
+     <g id="text_11">
+      <text style="font-size: 10px; font-family: Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Helvetica Neue', 'Liberation Sans', Arial, sans-serif; text-anchor: end; fill: #334155" x="56.064" y="93.390771" transform="rotate(-0 56.064 93.390771)">350</text>
+     </g>
+    </g>
+    <g id="ytick_9">
+     <g id="line2d_20">
+      <path d="M 62.064 60.678439  L 343.671477 60.678439  " clip-path="url(#p7127975d1f)" style="fill: none; stroke: #e2e8f0; stroke-opacity: 0.9; stroke-width: 0.8; stroke-linecap: square" />
+     </g>
+     <g id="line2d_21" />
+     <g id="text_12">
+      <text style="font-size: 10px; font-family: Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Helvetica Neue', 'Liberation Sans', Arial, sans-serif; text-anchor: end; fill: #334155" x="56.064" y="64.318576" transform="rotate(-0 56.064 64.318576)">400</text>
+     </g>
+    </g>
+    <g id="text_13">
+     <text style="font-size: 10px; font-family: Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Helvetica Neue', 'Liberation Sans', Arial, sans-serif; text-anchor: middle; fill: #334155" x="31.276695" y="174.06" transform="rotate(-90 31.276695 174.06)">Attacks still missed</text>
+    </g>
+   </g>
+   <g>
+    <path d="M 74.86 293.26 L 74.86 135.61 A 4.00 4.00 0 0 1 78.86 131.61 L 125.29 131.61 A 4.00 4.00 0 0 1 129.29 135.61 L 129.29 293.26 Z" clip-path="url(#p7127975d1f)" style="fill: #334155" />
+   </g>
+   <g>
+    <path d="M 175.65 293.26 L 175.65 282.72 A 4.00 4.00 0 0 1 179.65 278.72 L 226.08 278.72 A 4.00 4.00 0 0 1 230.08 282.72 L 230.08 293.26 Z" clip-path="url(#p7127975d1f)" style="fill: #059669" />
+   </g>
+   <g>
+    <path d="M 276.44 293.26 L 276.44 285.05 A 4.00 4.00 0 0 1 280.44 281.05 L 326.87 281.05 A 4.00 4.00 0 0 1 330.87 285.05 L 330.87 293.26 Z" clip-path="url(#p7127975d1f)" style="fill: #2563eb" />
+   </g>
+   <g id="patch_3">
+    <path d="M 62.064 293.256  L 343.671477 293.256  " style="fill: none; stroke: #cbd5e1; stroke-width: 0.9; stroke-linejoin: miter; stroke-linecap: square" />
+   </g>
+   <g id="text_14">
+    <text style="font-weight: 700; font-size: 8.8px; font-family: Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Helvetica Neue', 'Liberation Sans', Arial, sans-serif; text-anchor: middle; fill: #0f172a" x="102.077661" y="127.72596" transform="rotate(-0 102.077661 127.72596)">278</text>
+   </g>
+   <g id="text_15">
+    <text style="font-weight: 700; font-size: 8.8px; font-family: Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Helvetica Neue', 'Liberation Sans', Arial, sans-serif; text-anchor: middle; fill: #0f172a" x="202.867738" y="274.831268" transform="rotate(-0 202.867738 274.831268)">25</text>
+   </g>
+   <g id="text_16">
+    <text style="font-weight: 700; font-size: 8.8px; font-family: Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Helvetica Neue', 'Liberation Sans', Arial, sans-serif; text-anchor: middle; fill: #0f172a" x="303.657816" y="277.157043" transform="rotate(-0 303.657816 277.157043)">21</text>
+   </g>
+   <g id="text_17">
+    <text style="font-weight: 700; font-size: 11px; font-family: Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Helvetica Neue', 'Liberation Sans', Arial, sans-serif; text-anchor: start; fill: #0f172a" x="62.064" y="44.864" transform="rotate(-0 62.064 44.864)">Selection half (9,808 attacks)</text>
+   </g>
+  </g>
+  <g id="axes_2">
+   <g id="patch_4">
+    <path d="M 383.096523 293.256  L 664.704 293.256  L 664.704 54.864  L 383.096523 54.864  z " style="fill: #ffffff" />
+   </g>
+   <g id="matplotlib.axis_3">
+    <g id="xtick_4">
+     <g id="line2d_22" />
+     <g id="text_18">
+      <text style="font-size: 10px; font-family: Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Helvetica Neue', 'Liberation Sans', Arial, sans-serif; fill: #64748b" transform="translate(386.013309 307.285785)">CRS + Semantic</text>
+      <text style="font-size: 10px; font-family: Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Helvetica Neue', 'Liberation Sans', Arial, sans-serif; fill: #64748b" transform="translate(413.938309 318.169574)">only</text>
+     </g>
+    </g>
+    <g id="xtick_5">
+     <g id="line2d_23" />
+     <g id="text_19">
+      <text style="font-size: 10px; font-family: Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Helvetica Neue', 'Liberation Sans', Arial, sans-serif; fill: #64748b" transform="translate(508.667449 307.285785)">WAF +</text>
+      <text style="font-size: 10px; font-family: Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Helvetica Neue', 'Liberation Sans', Arial, sans-serif; fill: #64748b" transform="translate(499.715105 318.169574)">Student a3</text>
+     </g>
+    </g>
+    <g id="xtick_6">
+     <g id="line2d_24" />
+     <g id="text_20">
+      <text style="font-size: 10px; font-family: Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Helvetica Neue', 'Liberation Sans', Arial, sans-serif; fill: #64748b" transform="translate(609.457527 307.285785)">WAF +</text>
+      <text style="font-size: 10px; font-family: Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Helvetica Neue', 'Liberation Sans', Arial, sans-serif; fill: #64748b" transform="translate(608.577058 318.169574)">CNN j2</text>
+     </g>
+    </g>
+   </g>
+   <g id="matplotlib.axis_4">
+    <g id="ytick_10">
+     <g id="line2d_25">
+      <path d="M 383.096523 293.256  L 664.704 293.256  " clip-path="url(#p7227665d6c)" style="fill: none; stroke: #e2e8f0; stroke-opacity: 0.9; stroke-width: 0.8; stroke-linecap: square" />
+     </g>
+     <g id="line2d_26" />
+    </g>
+    <g id="ytick_11">
+     <g id="line2d_27">
+      <path d="M 383.096523 264.183805  L 664.704 264.183805  " clip-path="url(#p7227665d6c)" style="fill: none; stroke: #e2e8f0; stroke-opacity: 0.9; stroke-width: 0.8; stroke-linecap: square" />
+     </g>
+     <g id="line2d_28" />
+    </g>
+    <g id="ytick_12">
+     <g id="line2d_29">
+      <path d="M 383.096523 235.11161  L 664.704 235.11161  " clip-path="url(#p7227665d6c)" style="fill: none; stroke: #e2e8f0; stroke-opacity: 0.9; stroke-width: 0.8; stroke-linecap: square" />
+     </g>
+     <g id="line2d_30" />
+    </g>
+    <g id="ytick_13">
+     <g id="line2d_31">
+      <path d="M 383.096523 206.039415  L 664.704 206.039415  " clip-path="url(#p7227665d6c)" style="fill: none; stroke: #e2e8f0; stroke-opacity: 0.9; stroke-width: 0.8; stroke-linecap: square" />
+     </g>
+     <g id="line2d_32" />
+    </g>
+    <g id="ytick_14">
+     <g id="line2d_33">
+      <path d="M 383.096523 176.96722  L 664.704 176.96722  " clip-path="url(#p7227665d6c)" style="fill: none; stroke: #e2e8f0; stroke-opacity: 0.9; stroke-width: 0.8; stroke-linecap: square" />
+     </g>
+     <g id="line2d_34" />
+    </g>
+    <g id="ytick_15">
+     <g id="line2d_35">
+      <path d="M 383.096523 147.895024  L 664.704 147.895024  " clip-path="url(#p7227665d6c)" style="fill: none; stroke: #e2e8f0; stroke-opacity: 0.9; stroke-width: 0.8; stroke-linecap: square" />
+     </g>
+     <g id="line2d_36" />
+    </g>
+    <g id="ytick_16">
+     <g id="line2d_37">
+      <path d="M 383.096523 118.822829  L 664.704 118.822829  " clip-path="url(#p7227665d6c)" style="fill: none; stroke: #e2e8f0; stroke-opacity: 0.9; stroke-width: 0.8; stroke-linecap: square" />
+     </g>
+     <g id="line2d_38" />
+    </g>
+    <g id="ytick_17">
+     <g id="line2d_39">
+      <path d="M 383.096523 89.750634  L 664.704 89.750634  " clip-path="url(#p7227665d6c)" style="fill: none; stroke: #e2e8f0; stroke-opacity: 0.9; stroke-width: 0.8; stroke-linecap: square" />
+     </g>
+     <g id="line2d_40" />
+    </g>
+    <g id="ytick_18">
+     <g id="line2d_41">
+      <path d="M 383.096523 60.678439  L 664.704 60.678439  " clip-path="url(#p7227665d6c)" style="fill: none; stroke: #e2e8f0; stroke-opacity: 0.9; stroke-width: 0.8; stroke-linecap: square" />
+     </g>
+     <g id="line2d_42" />
+    </g>
+   </g>
+   <g>
+    <path d="M 395.90 293.26 L 395.90 90.84 A 4.00 4.00 0 0 1 399.90 86.84 L 446.32 86.84 A 4.00 4.00 0 0 1 450.32 90.84 L 450.32 293.26 Z" clip-path="url(#p7227665d6c)" style="fill: #334155" />
+   </g>
+   <g>
+    <path d="M 496.69 293.26 L 496.69 277.87 A 4.00 4.00 0 0 1 500.69 273.87 L 547.11 273.87 A 4.00 4.00 0 0 1 551.11 277.87 L 551.11 293.26 Z" clip-path="url(#p7227665d6c)" style="fill: #059669" />
+   </g>
+   <g>
+    <path d="M 597.48 293.26 L 597.48 285.43 A 4.00 4.00 0 0 1 601.48 281.43 L 647.90 281.43 A 4.00 4.00 0 0 1 651.90 285.43 L 651.90 293.26 Z" clip-path="url(#p7227665d6c)" style="fill: #2563eb" />
+   </g>
+   <g id="patch_5">
+    <path d="M 383.096523 293.256  L 664.704 293.256  " style="fill: none; stroke: #cbd5e1; stroke-width: 0.9; stroke-linejoin: miter; stroke-linecap: square" />
+   </g>
+   <g id="text_21">
+    <text style="font-weight: 700; font-size: 8.8px; font-family: Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Helvetica Neue', 'Liberation Sans', Arial, sans-serif; text-anchor: middle; fill: #0f172a" x="423.110184" y="82.130758" transform="rotate(-0 423.110184 82.130758)">355</text>
+   </g>
+   <g id="text_22">
+    <text style="font-weight: 700; font-size: 8.8px; font-family: Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Helvetica Neue', 'Liberation Sans', Arial, sans-serif; text-anchor: middle; fill: #0f172a" x="523.900262" y="269.162073" transform="rotate(-0 523.900262 269.162073)">33</text>
+   </g>
+   <g id="text_23">
+    <text style="font-weight: 700; font-size: 8.8px; font-family: Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Helvetica Neue', 'Liberation Sans', Arial, sans-serif; text-anchor: middle; fill: #0f172a" x="624.690339" y="276.720844" transform="rotate(-0 624.690339 276.720844)">20</text>
+   </g>
+   <g id="text_24">
+    <text style="font-weight: 700; font-size: 11px; font-family: Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Helvetica Neue', 'Liberation Sans', Arial, sans-serif; text-anchor: start; fill: #0f172a" x="383.096523" y="44.864" transform="rotate(-0 383.096523 44.864)">Confirmation half (11,258 attacks)</text>
+   </g>
+  </g>
+  <g id="text_25">
+   <text style="font-weight: 700; font-size: 12.8px; font-family: Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Helvetica Neue', 'Liberation Sans', Arial, sans-serif; text-anchor: start; fill: #0f172a" x="11.52" y="20.83875" transform="rotate(-0 11.52 20.83875)">Remaining missed attacks when paired with CRS + Semantic engine (0.5% model FPR)</text>
+  </g>
+ </g>
+ <defs>
+  <clipPath id="p7127975d1f">
+   <rect x="62.064" y="54.864" width="281.607477" height="238.392" />
+  </clipPath>
+  <clipPath id="p7227665d6c">
+   <rect x="383.096523" y="54.864" width="281.607477" height="238.392" />
+  </clipPath>
+ </defs>
+</svg>

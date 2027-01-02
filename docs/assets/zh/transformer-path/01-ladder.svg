@@ -1,0 +1,234 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="838px" height="479px" viewBox="0 0 670.42 382.83" version="1.1" role="img">
+ <title>Transformer 一步步怎么涨上来的（3 个种子均值，黑点为单种子）</title><defs>
+  <style type="text/css">*{stroke-linejoin: round; stroke-linecap: butt}</style>
+ </defs>
+ <rect x="0.5" y="0.5" width="669.42" height="381.83" rx="12" ry="12" fill="#ffffff" stroke="#e2e8f0" stroke-width="1" /><g id="figure_1" transform="translate(22.00, 22.00)">
+  <g id="axes_1">
+   <g id="patch_2">
+    <path d="M 45.739141 288.056656  L 614.899141 288.056656  L 614.899141 33.032656  L 45.739141 33.032656  z " style="fill: #ffffff" />
+   </g>
+   <g id="matplotlib.axis_1">
+    <g id="xtick_1">
+     <g id="line2d_1" />
+     <g id="text_1">
+      <text style="font-size: 10px; font-family: 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans CJK SC', 'WenQuanYi Zen Hei', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; fill: #64748b" transform="translate(76.297068 302.77775)">t0 起点</text>
+      <text style="font-size: 10px; font-family: 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans CJK SC', 'WenQuanYi Zen Hei', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; fill: #64748b" transform="translate(67.3916 313.901578)">以前的做法</text>
+     </g>
+    </g>
+    <g id="xtick_2">
+     <g id="line2d_2" />
+     <g id="text_2">
+      <text style="font-size: 10px; font-family: 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans CJK SC', 'WenQuanYi Zen Hei', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; fill: #64748b" transform="translate(165.550386 302.503922)">t1</text>
+      <text style="font-size: 10px; font-family: 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans CJK SC', 'WenQuanYi Zen Hei', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; fill: #64748b" transform="translate(146.575386 313.402359)">Student 的</text>
+      <text style="font-size: 10px; font-family: 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans CJK SC', 'WenQuanYi Zen Hei', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; fill: #64748b" transform="translate(160.145698 324.526187)">喂法</text>
+     </g>
+    </g>
+    <g id="xtick_3">
+     <g id="line2d_3" />
+     <g id="text_3">
+      <text style="font-size: 10px; font-family: 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans CJK SC', 'WenQuanYi Zen Hei', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; fill: #64748b" transform="translate(243.304484 302.503922)">t3</text>
+      <text style="font-size: 10px; font-family: 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans CJK SC', 'WenQuanYi Zen Hei', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; fill: #64748b" transform="translate(223.40214 313.616812)">+ 相对位置</text>
+      <text style="font-size: 10px; font-family: 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans CJK SC', 'WenQuanYi Zen Hei', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; fill: #64748b" transform="translate(218.40214 324.525016)">+ 折叠、错开</text>
+     </g>
+    </g>
+    <g id="xtick_4">
+     <g id="line2d_4" />
+     <g id="text_4">
+      <text style="font-size: 10px; font-family: 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans CJK SC', 'WenQuanYi Zen Hei', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; fill: #64748b" transform="translate(319.960145 302.503922)">d1</text>
+      <text style="font-size: 10px; font-family: 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans CJK SC', 'WenQuanYi Zen Hei', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; fill: #64748b" transform="translate(304.65702 313.616812)">训练 3 轮</text>
+      <text style="font-size: 10px; font-family: 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans CJK SC', 'WenQuanYi Zen Hei', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; fill: #64748b" transform="translate(309.65702 324.642203)">→ 6 轮</text>
+     </g>
+    </g>
+    <g id="xtick_5">
+     <g id="line2d_5" />
+     <g id="text_5">
+      <text style="font-size: 10px; font-family: 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans CJK SC', 'WenQuanYi Zen Hei', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; fill: #64748b" transform="translate(397.909556 302.503922)">g1</text>
+      <text style="font-size: 10px; font-family: 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans CJK SC', 'WenQuanYi Zen Hei', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; fill: #64748b" transform="translate(378.407993 313.616812)">第一层换成</text>
+      <text style="font-size: 10px; font-family: 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans CJK SC', 'WenQuanYi Zen Hei', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; fill: #64748b" transform="translate(393.407993 324.545328)">卷积</text>
+     </g>
+    </g>
+    <g id="xtick_6">
+     <g id="line2d_6" />
+     <g id="text_6">
+      <text style="font-size: 10px; font-family: 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans CJK SC', 'WenQuanYi Zen Hei', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; fill: #64748b" transform="translate(475.663654 302.503922)">k2</text>
+      <text style="font-size: 10px; font-family: 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans CJK SC', 'WenQuanYi Zen Hei', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; fill: #64748b" transform="translate(461.664435 313.616812)">+ 预训练</text>
+      <text style="font-size: 10px; font-family: 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans CJK SC', 'WenQuanYi Zen Hei', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; fill: #64748b" transform="translate(450.66756 324.857828)">+ 嵌入 + 难例</text>
+     </g>
+    </g>
+   </g>
+   <g id="matplotlib.axis_2">
+    <g id="ytick_1">
+     <g id="line2d_7">
+      <path d="M 45.739141 280.664656  L 614.899141 280.664656  " clip-path="url(#pd9e264cba7)" style="fill: none; stroke: #e2e8f0; stroke-opacity: 0.9; stroke-width: 0.8; stroke-linecap: square" />
+     </g>
+     <g id="line2d_8" />
+     <g id="text_7">
+      <text style="font-size: 10px; font-family: 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans CJK SC', 'WenQuanYi Zen Hei', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; text-anchor: end; fill: #334155" x="39.739141" y="284.66368" transform="rotate(-0 39.739141 284.66368)">65</text>
+     </g>
+    </g>
+    <g id="ytick_2">
+     <g id="line2d_9">
+      <path d="M 45.739141 243.704656  L 614.899141 243.704656  " clip-path="url(#pd9e264cba7)" style="fill: none; stroke: #e2e8f0; stroke-opacity: 0.9; stroke-width: 0.8; stroke-linecap: square" />
+     </g>
+     <g id="line2d_10" />
+     <g id="text_8">
+      <text style="font-size: 10px; font-family: 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans CJK SC', 'WenQuanYi Zen Hei', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; text-anchor: end; fill: #334155" x="39.739141" y="247.70368" transform="rotate(-0 39.739141 247.70368)">70</text>
+     </g>
+    </g>
+    <g id="ytick_3">
+     <g id="line2d_11">
+      <path d="M 45.739141 206.744656  L 614.899141 206.744656  " clip-path="url(#pd9e264cba7)" style="fill: none; stroke: #e2e8f0; stroke-opacity: 0.9; stroke-width: 0.8; stroke-linecap: square" />
+     </g>
+     <g id="line2d_12" />
+     <g id="text_9">
+      <text style="font-size: 10px; font-family: 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans CJK SC', 'WenQuanYi Zen Hei', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; text-anchor: end; fill: #334155" x="39.739141" y="210.74368" transform="rotate(-0 39.739141 210.74368)">75</text>
+     </g>
+    </g>
+    <g id="ytick_4">
+     <g id="line2d_13">
+      <path d="M 45.739141 169.784656  L 614.899141 169.784656  " clip-path="url(#pd9e264cba7)" style="fill: none; stroke: #e2e8f0; stroke-opacity: 0.9; stroke-width: 0.8; stroke-linecap: square" />
+     </g>
+     <g id="line2d_14" />
+     <g id="text_10">
+      <text style="font-size: 10px; font-family: 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans CJK SC', 'WenQuanYi Zen Hei', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; text-anchor: end; fill: #334155" x="39.739141" y="173.78368" transform="rotate(-0 39.739141 173.78368)">80</text>
+     </g>
+    </g>
+    <g id="ytick_5">
+     <g id="line2d_15">
+      <path d="M 45.739141 132.824656  L 614.899141 132.824656  " clip-path="url(#pd9e264cba7)" style="fill: none; stroke: #e2e8f0; stroke-opacity: 0.9; stroke-width: 0.8; stroke-linecap: square" />
+     </g>
+     <g id="line2d_16" />
+     <g id="text_11">
+      <text style="font-size: 10px; font-family: 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans CJK SC', 'WenQuanYi Zen Hei', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; text-anchor: end; fill: #334155" x="39.739141" y="136.82368" transform="rotate(-0 39.739141 136.82368)">85</text>
+     </g>
+    </g>
+    <g id="ytick_6">
+     <g id="line2d_17">
+      <path d="M 45.739141 95.864656  L 614.899141 95.864656  " clip-path="url(#pd9e264cba7)" style="fill: none; stroke: #e2e8f0; stroke-opacity: 0.9; stroke-width: 0.8; stroke-linecap: square" />
+     </g>
+     <g id="line2d_18" />
+     <g id="text_12">
+      <text style="font-size: 10px; font-family: 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans CJK SC', 'WenQuanYi Zen Hei', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; text-anchor: end; fill: #334155" x="39.739141" y="99.86368" transform="rotate(-0 39.739141 99.86368)">90</text>
+     </g>
+    </g>
+    <g id="ytick_7">
+     <g id="line2d_19">
+      <path d="M 45.739141 58.904656  L 614.899141 58.904656  " clip-path="url(#pd9e264cba7)" style="fill: none; stroke: #e2e8f0; stroke-opacity: 0.9; stroke-width: 0.8; stroke-linecap: square" />
+     </g>
+     <g id="line2d_20" />
+     <g id="text_13">
+      <text style="font-size: 10px; font-family: 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans CJK SC', 'WenQuanYi Zen Hei', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; text-anchor: end; fill: #334155" x="39.739141" y="62.90368" transform="rotate(-0 39.739141 62.90368)">95</text>
+     </g>
+    </g>
+    <g id="text_14">
+     <text style="font-size: 10px; font-family: 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans CJK SC', 'WenQuanYi Zen Hei', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; text-anchor: middle; fill: #334155" x="19.743438" y="160.544656" transform="rotate(-90 19.743438 160.544656)">封顶分（纵轴从 64 起）</text>
+    </g>
+   </g>
+   <g>
+    <path d="M 69.84 761.14 L 69.84 259.87 A 4.00 4.00 0 0 1 73.84 255.87 L 110.94 255.87 A 4.00 4.00 0 0 1 114.94 259.87 L 114.94 761.14 Z" clip-path="url(#pd9e264cba7)" style="fill: #94a3b8" />
+   </g>
+   <g>
+    <path d="M 147.60 761.14 L 147.60 91.40 A 4.00 4.00 0 0 1 151.60 87.40 L 188.69 87.40 A 4.00 4.00 0 0 1 192.69 91.40 L 192.69 761.14 Z" clip-path="url(#pd9e264cba7)" style="fill: #93c5fd" />
+   </g>
+   <g>
+    <path d="M 225.35 761.14 L 225.35 83.67 A 4.00 4.00 0 0 1 229.35 79.67 L 266.45 79.67 A 4.00 4.00 0 0 1 270.45 83.67 L 270.45 761.14 Z" clip-path="url(#pd9e264cba7)" style="fill: #93c5fd" />
+   </g>
+   <g>
+    <path d="M 303.11 761.14 L 303.11 75.04 A 4.00 4.00 0 0 1 307.11 71.04 L 344.20 71.04 A 4.00 4.00 0 0 1 348.20 75.04 L 348.20 761.14 Z" clip-path="url(#pd9e264cba7)" style="fill: #93c5fd" />
+   </g>
+   <g>
+    <path d="M 380.86 761.14 L 380.86 69.80 A 4.00 4.00 0 0 1 384.86 65.80 L 421.96 65.80 A 4.00 4.00 0 0 1 425.96 69.80 L 425.96 761.14 Z" clip-path="url(#pd9e264cba7)" style="fill: #93c5fd" />
+   </g>
+   <g>
+    <path d="M 458.61 761.14 L 458.61 68.59 A 4.00 4.00 0 0 1 462.61 64.59 L 499.71 64.59 A 4.00 4.00 0 0 1 503.71 68.59 L 503.71 761.14 Z" clip-path="url(#pd9e264cba7)" style="fill: #2563eb" />
+   </g>
+   <g id="line2d_21">
+    <path d="M 45.739141 67.920432  L 614.899141 67.920432  " clip-path="url(#pd9e264cba7)" style="fill: none; stroke-dasharray: 4.44,1.92; stroke-dashoffset: 0; stroke: #d97706; stroke-width: 1.2" />
+   </g>
+   <g id="line2d_22">
+    <path d="M 45.739141 81.065872  L 614.899141 81.065872  " clip-path="url(#pd9e264cba7)" style="fill: none; stroke-dasharray: 4.44,1.92; stroke-dashoffset: 0; stroke: #059669; stroke-width: 1.2" />
+   </g>
+   <g id="patch_3">
+    <path d="M 45.739141 288.056656  L 614.899141 288.056656  " style="fill: none; stroke: #cbd5e1; stroke-width: 0.9; stroke-linejoin: miter; stroke-linecap: square" />
+   </g>
+   <g id="text_15">
+    <text style="font-weight: 700; font-size: 9.6px; font-family: 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans CJK SC', 'WenQuanYi Zen Hei', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; text-anchor: middle; fill: #0f172a" x="92.3916" y="242.53672" transform="rotate(-0 92.3916 242.53672)">68.4</text>
+   </g>
+   <g id="text_16">
+    <text style="font-weight: 700; font-size: 9.6px; font-family: 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans CJK SC', 'WenQuanYi Zen Hei', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; text-anchor: middle; fill: #0f172a" x="170.145698" y="77.998192" transform="rotate(-0 170.145698 77.998192)">91.1</text>
+   </g>
+   <g id="text_17">
+    <text style="font-weight: 700; font-size: 9.6px; font-family: 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans CJK SC', 'WenQuanYi Zen Hei', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; text-anchor: middle; fill: #0f172a" x="247.899796" y="68.499472" transform="rotate(-0 247.899796 68.499472)">92.2</text>
+   </g>
+   <g id="text_18">
+    <text style="font-weight: 700; font-size: 9.6px; font-family: 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans CJK SC', 'WenQuanYi Zen Hei', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; text-anchor: middle; fill: #0f172a" x="325.653895" y="62.445424" transform="rotate(-0 325.653895 62.445424)">93.4</text>
+   </g>
+   <g id="text_19">
+    <text style="font-weight: 700; font-size: 9.6px; font-family: 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans CJK SC', 'WenQuanYi Zen Hei', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; text-anchor: middle; fill: #0f172a" x="403.407993" y="58.394608" transform="rotate(-0 403.407993 58.394608)">94.1</text>
+   </g>
+   <g id="text_20">
+    <text style="font-weight: 700; font-size: 9.6px; font-family: 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans CJK SC', 'WenQuanYi Zen Hei', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; text-anchor: middle; fill: #2563eb" x="481.162091" y="57.197104" transform="rotate(-0 481.162091 57.197104)">94.2</text>
+   </g>
+   <g id="text_21">
+    <text style="font-weight: 700; font-size: 9.2px; font-family: 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans CJK SC', 'WenQuanYi Zen Hei', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; text-anchor: start; fill: #d97706" x="526.259468" y="64.025835" transform="rotate(-0 526.259468 64.025835)">CNN j2 93.8</text>
+   </g>
+   <g id="text_22">
+    <text style="font-weight: 700; font-size: 9.2px; font-family: 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans CJK SC', 'WenQuanYi Zen Hei', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; text-anchor: start; fill: #059669" x="526.259468" y="90.476875" transform="rotate(-0 526.259468 90.476875)">Student t2 92.0</text>
+   </g>
+   <g id="text_23">
+    <text style="font-weight: 700; font-size: 11.5px; font-family: 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans CJK SC', 'WenQuanYi Zen Hei', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; text-anchor: start; fill: #0f172a" x="45.739141" y="21.032656" transform="rotate(-0 45.739141 21.032656)">Transformer 一步步怎么涨上来的（3 个种子均值，黑点为单种子）</text>
+   </g>
+   <g id="PathCollection_1">
+    <defs>
+     <path id="m4e5b464973" d="M 0 2.44949  C 0.649612 2.44949 1.272706 2.191396 1.732051 1.732051  C 2.191396 1.272706 2.44949 0.649612 2.44949 0  C 2.44949 -0.649612 2.191396 -1.272706 1.732051 -1.732051  C 1.272706 -2.191396 0.649612 -2.44949 0 -2.44949  C -0.649612 -2.44949 -1.272706 -2.191396 -1.732051 -1.732051  C -2.191396 -1.272706 -2.44949 -0.649612 -2.44949 0  C -2.44949 0.649612 -2.191396 1.272706 -1.732051 1.732051  C -1.272706 2.191396 -0.649612 2.44949 0 2.44949  z " style="stroke: #ffffff; stroke-width: 0.9" />
+    </defs>
+    <g clip-path="url(#pd9e264cba7)">
+     <use xlink:href="#m4e5b464973" x="92.3916" y="248.81992" style="fill: #0f172a; stroke: #ffffff; stroke-width: 0.9" />
+     <use xlink:href="#m4e5b464973" x="92.3916" y="257.904688" style="fill: #0f172a; stroke: #ffffff; stroke-width: 0.9" />
+     <use xlink:href="#m4e5b464973" x="92.3916" y="260.876272" style="fill: #0f172a; stroke: #ffffff; stroke-width: 0.9" />
+    </g>
+   </g>
+   <g id="PathCollection_2">
+    <g clip-path="url(#pd9e264cba7)">
+     <use xlink:href="#m4e5b464973" x="170.145698" y="91.562512" style="fill: #0f172a; stroke: #ffffff; stroke-width: 0.9" />
+     <use xlink:href="#m4e5b464973" x="170.145698" y="84.281392" style="fill: #0f172a; stroke: #ffffff; stroke-width: 0.9" />
+     <use xlink:href="#m4e5b464973" x="170.145698" y="86.351152" style="fill: #0f172a; stroke: #ffffff; stroke-width: 0.9" />
+    </g>
+   </g>
+   <g id="PathCollection_3">
+    <g clip-path="url(#pd9e264cba7)">
+     <use xlink:href="#m4e5b464973" x="247.899796" y="82.625584" style="fill: #0f172a; stroke: #ffffff; stroke-width: 0.9" />
+     <use xlink:href="#m4e5b464973" x="247.899796" y="74.782672" style="fill: #0f172a; stroke: #ffffff; stroke-width: 0.9" />
+     <use xlink:href="#m4e5b464973" x="247.899796" y="81.605488" style="fill: #0f172a; stroke: #ffffff; stroke-width: 0.9" />
+    </g>
+   </g>
+   <g id="PathCollection_4">
+    <g clip-path="url(#pd9e264cba7)">
+     <use xlink:href="#m4e5b464973" x="325.653895" y="68.728624" style="fill: #0f172a; stroke: #ffffff; stroke-width: 0.9" />
+     <use xlink:href="#m4e5b464973" x="325.653895" y="71.803696" style="fill: #0f172a; stroke: #ffffff; stroke-width: 0.9" />
+     <use xlink:href="#m4e5b464973" x="325.653895" y="72.602032" style="fill: #0f172a; stroke: #ffffff; stroke-width: 0.9" />
+    </g>
+   </g>
+   <g id="PathCollection_5">
+    <g clip-path="url(#pd9e264cba7)">
+     <use xlink:href="#m4e5b464973" x="403.407993" y="66.82888" style="fill: #0f172a; stroke: #ffffff; stroke-width: 0.9" />
+     <use xlink:href="#m4e5b464973" x="403.407993" y="64.677808" style="fill: #0f172a; stroke: #ffffff; stroke-width: 0.9" />
+     <use xlink:href="#m4e5b464973" x="403.407993" y="65.890096" style="fill: #0f172a; stroke: #ffffff; stroke-width: 0.9" />
+    </g>
+   </g>
+   <g id="PathCollection_6">
+    <g clip-path="url(#pd9e264cba7)">
+     <use xlink:href="#m4e5b464973" x="481.162091" y="63.480304" style="fill: #0f172a; stroke: #ffffff; stroke-width: 0.9" />
+     <use xlink:href="#m4e5b464973" x="481.162091" y="63.768592" style="fill: #0f172a; stroke: #ffffff; stroke-width: 0.9" />
+     <use xlink:href="#m4e5b464973" x="481.162091" y="66.511024" style="fill: #0f172a; stroke: #ffffff; stroke-width: 0.9" />
+    </g>
+   </g>
+  </g>
+ </g>
+ <defs>
+  <clipPath id="pd9e264cba7">
+   <rect x="45.739141" y="33.032656" width="569.16" height="255.024" />
+  </clipPath>
+ </defs>
+</svg>

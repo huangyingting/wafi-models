@@ -1,320 +1,322 @@
-# 14. 数据处理全程：看到什么、为什么改、改完怎样
+# 14. The Data Journey: What We Saw, Why We Changed It, and What Happened Next
 
-> [文档首页](README.md) · [结论和指南](12-training-playbook.md) · [模型训练全程](13-how-we-got-here.md) · [数据处理全程](14-data-journey.md) · [用词和评分](00-terms-and-scoring.md)
+**English** · [中文](zh/14-data-journey.md)
 
-**成绩大头来自数据，不是模型。** 定版以后，只改“正常样本怎么喂”，封顶分就涨了 14 到 23 分；换网络结构只值零点几到两分。
+> [Docs home](README.md) · [Playbook & conclusions](12-training-playbook.md) · [Model journey](13-how-we-got-here.md) · [Data journey](14-data-journey.md) · [Terms & scoring](00-terms-and-scoring.md)
 
-本文按时间讲数据是怎么一步步变成现在这样的。每一步都回答五个问题：**看到了什么 → 怎么想的 → 做了什么 → 结果 → 下一步由此怎么定**。
+**Most of the performance came from data, not architecture.** Even after the dataset snapshot was frozen, simply changing how benign samples were fed lifted capped scores by 14 to 23 points; switching architectures was worth only a fraction of a point to two points.
 
-- 没有一步是一开始就计划好的。除了第一版，**每次改动都来自上一版的错题，或者一次专门的检查**。
-- 前半段（第 1–4 节）改的是**数据本身**：`v1.0` 到 `v3.4`，共 10 个版本，2026-12-30 到 12-31。
-- 后半段（第 6 节）数据不再变，改的是**训练时怎么用它**，2027-01-01 起。
+This document walks chronologically through how the dataset reached its current form. Every step answers five questions: **what we saw → how we reasoned → what we changed → what happened → how that decided the next step**.
 
-更细的单个问题见 [06 篇](06-troubleshooting-casebook.md)，模型那条线见 [13 篇](13-how-we-got-here.md)，用词见 [00 篇](00-terms-and-scoring.md)。
+- Not a single step was planned up front. After the initial release, **every change came either from reading the previous version's errors or from a targeted data audit**.
+- The first half (Sections 1–4) modified **the dataset itself**: `v1.0` through `v3.4`, 10 versions built across 2026-12-30 and 2026-12-31.
+- The second half (Section 6) froze the snapshot and changed **how training consumed it**, starting 2027-01-01.
+
+Individual deep-dives live in [Doc 06](06-troubleshooting-casebook.md), the model thread in [Doc 13](13-how-we-got-here.md), and terminology in [Doc 00](00-terms-and-scoring.md).
 
 ```mermaid
 flowchart TD
-    A["v1.0–v1.2　堵捷径<br/>不看内容也能猜对"] --> B["v2.0–v2.1　修配平、去克隆<br/>41 个误报名额被同一模板占满"]
-    B --> C["v3.0　换结构<br/>91% 的正常样本来自一个来源"]
-    C --> D["v3.1　修标签、补攻击<br/>命令注入 88% 被规则误删"]
-    D --> E["v3.2　给流水线记账<br/>正常的 GBK、PHP、短数字从没教过"]
-    E --> F["v3.3　逐条读标签<br/>做一份核对过答案的考卷"]
-    F --> G["v3.4　和网关对齐<br/>13% 的攻击值和线上看到的不一样"]
-    G --> H["定版。改成研究怎么喂"]
-    H --> I["全部字段 + 难例 + 平方根抽样<br/>误报里 269 条是同一个词"]
-    I --> J["填充样本<br/>攻击藏进长内容，只认出 9.6%"]
-    J --> K["自造内容做蒸馏<br/>内容有害，停止"]
-    K --> L["下一步：要新来源，不要再加工旧数据"]
+    A["v1.0-v1.2: close shortcuts<br/>guessing right without reading content"] --> B["v2.0-v2.1: fix balance & clones<br/>41 FP slots filled by one template"]
+    B --> C["v3.0: fix source composition<br/>91% of benign data from one source"]
+    C --> D["v3.1: fix labels & add attacks<br/>88% of command injection dropped by rule"]
+    D --> E["v3.2: add pipeline accounting<br/>benign GBK, PHP, short numbers never taught"]
+    E --> F["v3.3: read labels row by row<br/>build a verified answer-key exam"]
+    F --> G["v3.4: match the gateway parser<br/>13% of attack values differed from production"]
+    G --> H["Snapshot frozen; shift to benign feeding"]
+    H --> I["All fields + hard mining + sqrt sampling<br/>269 of 282 FPs were one word"]
+    I --> J["Padded samples<br/>attacks hidden in long text: only 9.6% caught"]
+    J --> K["Synthetic unlabeled data for distillation<br/>inputs hurt score -> stopped"]
+    K --> L["Next: collect new sources, stop recycling old data"]
 ```
 
 ---
 
-## 1. 一张表看完
+## 1. The whole history in one table
 
-| 版本 | 因为看到 | 所以改了 | 结果 |
-|---|---|---|---|
-| `v1.0` | 要一份能复现、不泄题的数据 | 12 个来源、144 万条请求，按站点、日期、CVE 整组切分 | 体检发现：不看内容，只看“在哪个位置”就能猜得很准 |
-| `v1.1` | 只看位置，AUC 0.71（0.5 是瞎猜） | 每个位置都配平攻击和正常的比例 | 降到 0.54，并变成自动关卡 |
-| `v1.2` | 看到普通浏览器标识就报警；攻击都短、正常都长 | 标签只贴给真正有攻击的字段；部分攻击包进长正文 | 误贴标签的请求头为 0 |
-| `v2.0` | 换一个切分随机数，位置 AUC 跳到 0.675 | 改成整数比例 3 : 5 | 任何切分下都是 0.5000 |
-| `v2.1` | 误报最高的 8 条里，5 条是同一个模板 | 正常样本也按写法去重 | 删掉约 2.4 万条克隆，blazehttp 检出 55% → 85% |
-| `v3.0` | 91% 的正常样本来自同一个来源；82% 的考题在训练集有近似题 | 来源设上限，新增 9 个正常来源；新考卷的来源从不进训练 | 没见过的攻击检出 9% → 75%（0.1% 档） |
-| `v3.1` | 命令注入偏弱，训练集里同样写法是 0 条 | 修误删的规则；再补 22 个来源 | 命令注入 88.0% → 94.2%；难正常样本误报 1.91% → 0.33%；但更容易被改写绕过 |
-| `v3.2` | 正常的俄文、GBK 中文、PHP 数据大量被拦 | 每种格式，正常的和攻击都补；找回被丢的稀有攻击 | 特殊格式误报 7.85% → 0.06%；两份外部考卷检出 +5.5、+9.3 |
-| `v3.3` | 前几版的大错多半出在标签上，不再相信旧答案 | 逐条读标签、写规则；做一份核对过的考卷 | 删掉 7,792 条被当成正常的扫描探测 |
-| `v3.4` | 训练用的拆字段代码和网关不一样 | 直接用网关的解析器导出 | 核对题混进训练集 50 道 → 0 |
-| 喂法 | 282 条误报里 269 条是 `base64` | 正常请求的全部字段都用、加难例、按平方根抽 | 封顶分：Student +15.6，CNN +14.3，Transformer +22.8 |
-| 填充 | 短攻击塞进长内容，只认出 9.6% | 攻击和正常值都做填充版，混入 3%–9% | 9.6% → 95.0%，总分不降 |
-| 蒸馏内容 | 没标签的字段只剩 6,341 个 | 自己拼 116 万个混合内容 | 内容本身 −3.4 分，停止 |
-
----
-
-## 2. 先让模型没法作弊（`v1.0`–`v2.1`）
-
-**这一段的思路：** 攻击数据最大的危险不是少，而是**答案写在题目外面**。所以先做“蒙住眼睛”的模型：不给它看内容，只给位置或长度。它要是也能考高分，数据就有问题。
-
-### `v1.0` → `v1.1`：只看位置就能猜对
-
-- **看到什么。** 只告诉模型“这个值来自网址参数还是 Cookie”，AUC 最高到 0.86，按发布版的检查是 0.71。
-- **怎么想的。** 真实流量里攻击多在网址参数，正常内容多在 Cookie 和表单。模型会学成“网址参数就是攻击”。
-- **做了什么。** 每个位置的攻击和正常样本按同一比例配平。同时补了 8 个样本少的类别。
-- **结果。** 0.71 → 0.54。
-- **下一步怎么定。** 位置堵住了，那还有没有别的捷径？于是去查标签和长度。
-
-### `v1.2`：标签贴错了单位，长短也泄题
-
-- **看到什么。** 模型见到普通的浏览器标识和来源网址就报警。另外，九成攻击不到 215 字节，正常内容要到 875 字节才覆盖九成。
-- **怎么想的。** 一条攻击请求有十几个字段，真正有害的只有一个，我们却把“攻击”贴给了所有字段。长度则让模型可以不看内容，只数字数。
-- **做了什么。** 只给真正含攻击写法的字段贴标签；同一写法最多 5 条；把 15% 的攻击包进 200 字节到 2.2 KiB 的正常长文里，开头、中间、结尾都有。
-- **结果。** 误贴的请求头为 0；只看长度，封存集的 AUC 降到 0.55。长度没有完全堵死，第 5 节的表里现在仍有 0.58。
-- **留下的经验。** 标签要贴在多大的单位上，是第一个要想清楚的问题。
-
-### `v2.0`：百万分之二的差距
-
-- **看到什么。** 旧考卷看过太多次，于是换了切分用的随机数。位置 AUC 突然从 0.527 跳到 0.675。
-- **怎么分析的。** 逐个位置打印攻击率：0.392441、0.392439、0.392435……其实已经几乎一样。AUC 只看排名，**差百万分之二也算分出了输赢**。
-- **做了什么。** 不用小数比例，改成整数 3 : 5。另外发现 OWASP CRS 的测试里，“这条规则不该命中”被当成了“这是正常请求”，其实很多是真攻击，一并改掉。
-- **结果。** 怎么切都是 0.5000，并有测试守着。
-
-### `v2.1`：几十条克隆决定了整个阈值
-
-- **看到什么。** 最严一档的阈值被顶到 0.980，blazehttp 检出跌到 55%。
-- **怎么分析的。** 没有去调模型，先把得分最高的 8 条误报打印出来，其中 5 条是同一个模板，只有随机串或端口号不同。4 万条正常样本里，0.1% 只有 **41 个名额**，几十条克隆就占满了。
-- **做了什么。** 正常样本也按写法去重：训练集最多 5 条，考卷最多 2 条。难分辨的正常样本从 852 条加到 2,790 条。
-- **结果。** 删掉约 2.4 万条克隆，检出回到 85%。**这主要是阈值恢复正常，不是模型变强。**
-- **下一步怎么定。** 每条样本单独看都没错了，但换个网站成绩还是不稳。于是做了一次整体体检。
+| Version | What we saw | What we changed | Outcome |
+| --- | --- | --- | --- |
+| `v1.0` | Needed a reproducible, leak-free dataset | 12 sources, 1.44M requests, grouped splits by site, date, and CVE | Audit revealed high accuracy from field location alone without reading payload text |
+| `v1.1` | Location-only AUC was 0.71 (0.5 = random) | Balanced attack/benign ratio identically at every field location | Dropped to 0.54 and became an automated gate |
+| `v1.2` | Plain browser headers fired; attacks were short, benigns long | Attached labels only to fields containing actual attacks; wrapped some attacks in long benign text | Zero mislabeled headers |
+| `v2.0` | Changing split seed pushed location AUC back to 0.675 | Switched to exact integer ratio 3 : 5 | Locked at 0.5000 across every split |
+| `v2.1` | 5 of the top 8 false positives came from one template | Deduplicated benign samples by structural shape too | Dropped ~24k clones; blazehttp recall recovered 55% → 85% |
+| `v3.0` | 91% of benign data from one source; 82% of exam attacks had near-duplicates in train | Capped per-source share, added 9 benign sources; built `eval_fresh` from sources excluded from train | Novel-attack recall jumped 9% → 75% (0.1% FPR) |
+| `v3.1` | Command injection lagged; 0 matching shapes in train | Fixed overly broad exclusion rule; added 22 sources | Command injection 88.0% → 94.2%; hard-benign FPR 1.91% → 0.33%; rewrite bypass worsened |
+| `v3.2` | Benign Russian, GBK Chinese, and PHP data heavily blocked | Added both benigns and attacks in every format; recovered dropped rare attacks | Special-format FPR 7.85% → 0.06%; two external exams +5.5, +9.3 |
+| `v3.3` | Major prior errors mostly traced back to labels; stopped trusting old answer keys | Audited labels row by row, wrote targeted rules; created verified exam | Removed 7,792 scanner probes mislabeled as benign |
+| `v3.4` | Python field extractor diverged from the real gateway parser | Exported fields directly via WaFi's gateway parser | Verified-exam leaks into train fell 50 → 0 |
+| Benign feeding | 269 of 282 false positives were `base64` | Used all benign fields + hard benign mining + square-root sampling | Capped score: Student +15.6, CNN +14.3, Transformer +22.8 |
+| Padding | Short attacks hidden in long text caught only 9.6% | Created padded copies of both attacks and benigns, mixed in at 3%–9% | 9.6% → 95.0% with no drop in capped score |
+| Distillation inputs | Only 6,341 truly unlabeled fields left | Spliced 1.16M synthetic mixtures | Inputs themselves cost −3.4 points; stopped |
 
 ---
 
-## 3. 让数据像真实世界（`v3.0`–`v3.2`）
+## 2. Cutting off shortcuts first (`v1.0`–`v2.1`)
 
-### `v3.0`：单条都对，合起来是偏的
+**The guiding idea in this phase:** The biggest hazard in security datasets is not scarcity — it is **answers written outside the question**. We began by training "blindfolded" models given only field location or byte length, never content. If a blindfolded model scores high, the dataset is broken.
 
-- **看到什么。** 按来源统计，91% 的正常样本来自同一个来源；`wamm` 有 24,065 条攻击，却只有 2,232 条正常样本；封存集里抽样 82% 的攻击，在训练集能找到近似题。
-- **怎么想的。** 模型可以学成“长得像 `wamm` 就是攻击”。高分也可能只是背题。
-- **做了什么。** 给每个来源设上限，最大来源降到 38%；同一来源必须既有攻击又有正常样本；新增 GitHub 文档、安全公告、API 示例、多语言提问等 9 个正常来源；每道考题标出“和训练集最像的程度”；新考卷 `eval_fresh` 的来源从不进训练。
-- **结果。** 训练集没有近似样本的攻击，检出从 9% 升到 75%（0.1% 档）、21% 升到 87%（0.5% 档）。这是 `v4` 模型里提高最多的一步。起点偏低，部分原因是考题里有旧数据没有的来源，对旧数据不太公平。
-- **下一步怎么定。** 检出上来了，就能看出哪一类还弱：命令注入只有约 87%。
+### `v1.0` → `v1.1`: guessing right from field location alone
 
-### `v3.1`：不是学不会，是从来没教过
+- **What we saw.** Telling the model only "query parameter vs. Cookie" reached AUC up to 0.86 (0.71 under release-check settings).
+- **Reasoning.** Real attacks concentrate in URL parameters, while benign traffic concentrates in Cookies and form bodies. Models happily learn "query parameter = attack."
+- **What we did.** Matched the attack-to-benign ratio across every field location and topped up 8 sparse attack classes.
+- **Outcome.** 0.71 → 0.54.
+- **Next step.** Location was sealed; what other shortcuts remained? We inspected label granularity and length next.
 
-- **看到什么。** 漏掉的命令注入里，有大量很简单的 `|echo ...`。
-- **怎么分析的。** 去训练集找同样的写法：**0 条**；两份考卷里却有 309 条和 531 条。再往回查，是一条排除规则干的：`wamm` 的命令注入里有 1,238 条标错了**类别**，当时图省事，把整类标成“有噪声”，于是 24,690 条（88%）一起被扔掉。
-- **顺着查出来的。** 一个问题带出一串，都是标签的毛病：
+### `v1.2`: wrong labeling unit, and length leaking the answer
 
-| 发现 | 做法 |
-|---|---|
-| 一条攻击贴了五类标签，漏一条扣五次分 | 能从内容看出是哪类，就只归那类 |
-| 有些过滤规则只用在训练集，没用在考卷 | 同一条规则两边都用 |
-| 自己生成的反序列化攻击同时进了训练和考卷，检出 50% → 98% 是假的 | 自产样本只进训练集，永不进考卷 |
-| 161 条 .NET 攻击整个仓库掉进考卷，训练集一条没有 | 大仓库按文件分组 |
-| 约 1,500 条“正常”请求其实是 SQL 注入，越认得出的模型被罚得越重，检出直接变成 0% | 在最源头的切分环节就去掉 |
-| 让模型挑“疑似标错”，287 种里 70% 其实是真攻击 | 模型分数只决定**先看哪些**，删不删看内容 |
+- **What we saw.** Ordinary browser `User-Agent` and `Referer` headers triggered alarms. Meanwhile, 90% of attacks were under 215 bytes, whereas covering 90% of benign values stretched to 875 bytes.
+- **Reasoning.** A single attack request has a dozen fields with only one malicious payload, yet we had labeled every field an attack. Length disparity also let models guess purely by byte count.
+- **What we did.** Labeled only fields actually carrying attack syntax; capped identical shapes at 5; wrapped 15% of attacks inside benign prose ranging from 200 bytes to 2.2 KiB (beginning, middle, and end).
+- **Outcome.** Zero mislabeled headers; length-only AUC fell to 0.55 on `locked_holdout` (never completely eliminated — Section 5's table still shows 0.58).
+- **Lesson kept.** Choosing the right granularity for labels is the first decision to get right.
 
-- **再补数据。** 标签修好以后，才从公开项目里补了 22 个来源、29,031 个值，抽查三轮，错标从约 5% 降到 2%。
-- **结果**（模型和配方不变，只换数据，`v4` → `v5`）。命令注入 88.0% → 94.2%；难分辨的正常请求误报 1.91% → 0.33%；2026 年新攻击 69.7% → 73.8%。**变差的一项**：混合改写后绕过，30.5% → 39.6%。
-- **数据还缺不缺？** 只用 25%、50%、100% 的数据重训，检出是 69.8%、77.4%、82.7%。还在涨，但越来越慢，说明**要的是新写法，不是更多行**。
-- **下一步怎么定。** 一条规则悄悄删掉 88%，说明不能只看“找来了多少”。先问：**找来的数据，到底有多少进了训练集？**
+### `v2.0`: a two-parts-per-million difference
 
-### `v3.2`：给流水线记账，再拿正常内容去考它
+- **What we saw.** Because the old exam had been inspected too many times, we rotated the split seed — and location AUC suddenly spiked from 0.527 to 0.675.
+- **Analysis.** Printing per-location attack rates showed 0.392441, 0.392439, 0.392435… virtually identical. Because AUC cares only about rank order, **even a two-parts-per-million gap separates groups**.
+- **What we did.** Replaced floating-point proportions with an exact integer ratio of 3 : 5. We also noticed OWASP CRS tests treated "this rule should not fire" as "benign request," even though many were real attacks of another class, and fixed that too.
+- **Outcome.** Locked at 0.5000 on every split, guarded by automated tests.
 
-- **做了两项检查。** 一是每丢一条攻击，都记下原因和条数；二是手写一份正常内容清单，直接去考 `v5`。
-- **看到什么。** 第一项：2,186 条最稀有的攻击因为“没有熟悉的写法”被当成证据不足扔掉。第二项更糟：正常的俄文（windows-1251）100% 被拦，PHP 数据 80%，GBK 中文 42%，普通数字 23%。**同样的文字换成 UTF-8，一条都不拦。**
-- **怎么分析的。** 去数训练集里这些格式各有多少正常、多少攻击，答案很清楚：几乎只在攻击里出现过。
+### `v2.1`: a few dozen clones dictating the entire threshold
 
-![训练集里几种格式的攻击占比、正常内容的误报、各类攻击的写法数](assets/data-path/01-what-train-held.png)
-
-**怎么看：** 左图，`v3.1` 里这几种格式 87%–100% 是攻击；中图，于是模型学成“格式奇怪就是攻击”；两边都补以后，误报基本消失。右图是较少见的几类攻击，从 `v3.0` 到 `v3.4` 不同写法多了多少，命令注入最多。
-
-- **做了什么。** 正常文字换成老编码，JSON 改写成 PHP 格式，约 8,650 条；**攻击也放进同样的格式**，约 3,900 条。补 1,616 个最常见的短值。找回稀有攻击。每个被攻击过的网址都补一条干净的。
-- **为什么攻击也要补。** 第一次只补了正常的 PHP，误报降了，但藏在 PHP 里的攻击检出从 99.8% 掉到 92.3%，模型变成“PHP 都是好的”。两边都补，才回到 97.1%。
-- **结果**（同样只换数据，`v5` → `v6`）。特殊格式误报 7.85% → 0.06%；blazehttp +5.5、httpparams +9.3，都超出误差范围；混合改写绕过 37.9% → 32.0%。**变差的一项**：难分辨的正常请求误报 0.21% → 1.07%，大多是某个网站的 cookie 值 `||`。
-- **怎么处理变差的那项。** 两三个字符的值，单看内容分不出好坏，**再加数据也教不会**。所以改用规则：解码后不足 4 个字符的值不判断，误报降到 0.28%。
-- **下一步怎么定。** 前面几个版本的大问题，多半都和标签有关，所以训练前先把标签读一遍。
-
-`v5` 的难正常样本误报，上一节写 0.33%，这里写 0.21%，因为阈值改用了 `v3.2` 的正常请求来定。
+- **What we saw.** Strict-tier threshold spiked to 0.980, crashing blazehttp recall to 55%.
+- **Analysis.** Instead of tuning the model, we printed the 8 highest-scoring false positives: 5 came from the exact same template differing only in a random token or port. Across 40,000 benign requests, 0.1% FPR allows just **41 slots** — a few dozen clones filled them all.
+- **What we did.** Deduplicated benign traffic by structural shape too: at most 5 per shape in training and 2 in exams. Expanded hard benigns from 852 to 2,790.
+- **Outcome.** Removed ~24,000 clones and recall bounced back to 85%. **That mostly restored a sane threshold rather than making the model smarter.**
+- **Next step.** Individual records looked clean, yet cross-site scores remained shaky — prompting a dataset-wide composition audit.
 
 ---
 
-## 4. 让标签、考卷和网关一致（`v3.3`–`v3.4`）
+## 3. Making the data look like the real world (v3.0–v3.2)
 
-### `v3.3`：不信旧答案，先读一遍
+### `v3.0`: individually clean, collectively skewed
 
-- **怎么想的。** 前面每次都是模型出了问题，才发现标签错了。这次倒过来：**训练之前先读标签**。
-- **看到什么，做了什么。**
+- **What we saw.** By source, 91% of all benign traffic came from one source; `wamm` had 24,065 attacks but only 2,232 benigns; 82% of sampled `locked_holdout` attacks had a near-duplicate in training.
+- **Reasoning.** The model could simply learn "looks like `wamm` = attack," and high scores might just reflect memorization.
+- **What we did.** Capped per-source share (largest source dropped to 38%); required every source to contain both attacks and benigns; added 9 new benign sources (GitHub docs, security advisories, API examples, multilingual Q&A); annotated every exam item with its nearest-neighbor similarity to training; created `eval_fresh` strictly from sources absent from training.
+- **Outcome.** Recall on attacks with no near-duplicate in training rose from 9% → 75% (0.1% FPR) and 21% → 87% (0.5% FPR) — the biggest jump in `v4`. The low starting point was partly harsh on old data because the exam included sources absent from earlier snapshots.
+- **Next step.** With overall recall up, the weakest remaining class stood out clearly: command injection at ~87%.
 
-| 读到的 | 做法 |
-|---|---|
-| 训练集有 7,792 条扫描探测被当成正常，例如带引号和分号的网址 | 整条丢掉，也不改标成攻击 |
-| 16,377 条 `wamm` 请求标成攻击，其实只是扫描器路过，里面没有攻击内容 | 丢掉 |
-| 编码了两次的攻击，只解一次码，看起来“没有攻击” | 解两次。这类网址从 3 条变成 218 条 |
-| 攻击藏在少见的请求头里，没有检查到 | 检查所有请求头，头部攻击 661 → 749 条 |
-| 另有 183 个标签错误，多是测试集的标题和说明文字 | 记进人工修正表，累计 212 条 |
+### `v3.1`: not unable to learn — never taught
 
-- **规则先试跑再用。** 每条新规则都先在全部数据上跑一遍，看它会删什么。**好几条的第一版都会误删真攻击**，改窄之后才用。
-- **新考卷 `eval_verified`。** 抽 2,000 条逐条核对，去掉 35 条标错的、41 条说不清的，留下 949 条攻击、975 条正常，内容冻结。核对是由 AI 助手做的，不是人工。
-- **结果。** 训练集的攻击从 59,928 条降到 55,214 条，少的是没有内容的请求和 `wamm` 的重复变体。这一版没有单独发布模型，**不能说它值多少分**，价值在于以后的成绩可信。
+- **What we saw.** Missed command injections were full of trivial probes like `|echo ...`.
+- **Analysis.** Counting that shape in training returned **0 rows**, versus 309 and 531 in the two exams. Tracing backward exposed an exclusion rule: 1,238 `wamm` command-injection requests had the wrong **subtype**, so the whole category had been tagged "noisy" and dropped — discarding 24,690 requests (88%).
+- **Pulling that thread uncovered a cluster of labeling defects:**
 
-### `v3.4`：训练看到的，必须就是线上看到的
+| Finding | Fix |
+| --- | --- |
+| One attack tagged with five classes penalized five classes per miss | Assign only the specific class evident from payload syntax |
+| Some filter rules ran on training but not on exams | Apply the exact same rules on both sides |
+| Self-generated deserialization payloads entered both train and exam; 50% → 98% was fake | Restrict self-generated samples strictly to training |
+| 161 .NET attacks from one repository all landed in the exam, 0 in train | Split large repositories by file |
+| ~1,500 "benign" requests were actually SQL injections — better models got penalized harder, driving recall to 0% | Remove them at the earliest split stage |
+| Asking the model to flag "likely mislabels" turned up 287 shapes, 70% of which were real attacks | Use model scores only to **prioritize review**; decide deletions by inspecting content |
 
-- **看到什么。** 训练数据是用一段 Python 代码模仿网关拆字段得到的。拿去和网关真正的解析器对比，**13% 的攻击值和 29% 的正常值缺失，或者只有一部分**。
-- **怎么想的。** 模型学的是线上不会出现的东西，训练得再好也对不上。
-- **做了什么。** 不再模仿，直接调用 WaFi 的解析器导出。解码之后再查泄题，又查出 50 道核对题换了种编码混在训练集里、40 道在验证集里，都去掉了。约 370 条攻击因为两边编码不同丢了标签，找了回来。
-- **结果。** 两个泄题数都是 0。训练集 53,379 条攻击、56,136 条增强攻击、182,525 条正常样本。这就是后来四条路径共用的快照 `20261231_v3.4`。
-- **下一步怎么定。** 数据和线上一致了，标签也读过了，到这里才值得认真比较模型。
+- **Then add new data.** Only after repairing labels did we add 22 public sources (29,031 values), auditing three rounds until sampled mislabels fell from ~5% to ~2%.
+- **Outcome** (identical model and recipe, data change only, `v4` → `v5`). Command injection 88.0% → 94.2%; hard-benign FPR 1.91% → 0.33%; fresh 2026 attacks 69.7% → 73.8%. **One regression**: mixed-rewrite evasion worsened from 30.5% → 39.6%.
+- **Do we still need more data?** Retraining on 25%, 50%, and 100% of training data gave 69.8%, 77.4%, and 82.7% recall — still rising, but slowing down, showing **we need unseen shapes, not more rows**.
+- **Next step.** If one rule silently dropped 88%, counting what we *collected* was not enough. We had to ask: **how much collected data actually reaches the training set?**
 
----
+### `v3.2`: accounting for the pipeline, then testing with benign inputs
 
-## 5. 各版本训练集里到底有什么
+- **Two checks.** First, log every dropped attack with its reason and count. Second, hand-write a benign-input checklist and test `v5` directly on it.
+- **What we saw.** Check 1: 2,186 of the rarest attacks were dropped for "insufficient evidence" because they lacked familiar syntax. Check 2 was worse: benign Russian (windows-1251) was blocked 100%, PHP serialized data 80%, GBK Chinese 42%, plain numbers 23%. **Transcode the exact same text to UTF-8, and zero were blocked.**
+- **Analysis.** Counting benign vs. attack counts for each format in training made it obvious: they appeared almost exclusively inside attacks.
 
-前面讲的是改动，这张表是**实测的结果**，用同一套统计规则重新数的：
+![Attack share across special formats in training, benign false-positive rates before and after fixing, and distinct attack shapes from v3.0 to v3.4](assets/data-path/01-what-train-held.svg)
 
-| | `v3.0` | `v3.1` | `v3.2` | `v3.3` | `v3.4` |
-|---|---:|---:|---:|---:|---:|
-| 攻击 | 47,054 | 54,826 | 59,928 | 55,214 | 53,379 |
-| 增强的攻击 | 41,854 | 45,302 | 51,204 | 51,337 | 56,136 |
-| 正常 | 148,180 | 166,880 | 185,220 | 177,585 | 182,525 |
-| 正常 / 攻击的来源数 | 14 / 13 | 20 / 23 | 21 / 20 | 21 / 20 | 21 / 20 |
-| 最大的正常来源占比 | 38.3% | 36.1% | 33.3% | 34.8% | 39.0% |
-| 最大的两个攻击来源合计 | 84.5% | 75.9% | 72.1% | 69.8% | 70.9% |
-| 命令注入，不同写法 | 2,151 | 3,475 | 3,727 | 3,694 | 3,494 |
-| 模板注入，不同写法 | 1,444 | 2,256 | 2,632 | 2,643 | 2,513 |
-| 反序列化，不同写法 | 992 | 1,373 | 1,595 | 1,572 | 1,568 |
-| NoSQL，不同写法 | 679 | 823 | 1,052 | 1,064 | 915 |
-| 正常样本里的纯数字 | 0 | 0 | 281 | 279 | 280 |
-| 正常样本里不超过 8 个字符的 | 620 | 729 | 2,677 | 2,669 | 3,496 |
-| 非 UTF-8 的值，正常 / 攻击 | 51 / 1,929 | 69 / 1,937 | 3,654 / 1,896 | 3,642 / 1,896 | 5,853 / 1,373 |
-| PHP 序列化，正常 / 攻击 | 12 / 27 | 13 / 767 | 2,510 / 811 | 2,510 / 810 | 2,510 / 809 |
-| 超过 512 字节的攻击 | 170 | 504 | 533 | 514 | 393 |
-| 只看位置，AUC | 0.500 | 0.500 | 0.500 | 0.500 | 0.500 |
-| 只看长度，AUC，训练 / 封存集 | 0.51 / 0.59 | 0.50 / 0.58 | 0.51 / 0.59 | 0.50 / 0.59 | 0.51 / 0.58 |
-| 如果让模型看参数名，AUC | 0.89 | 0.88 | 0.92 | 0.92 | 0.92 |
+**How to read it:** On the left, those formats were 87%–100% attack in `v3.1`; in the middle, the model therefore learned "weird format = attack," and adding both sides virtually eliminated the false alarms. On the right, distinct shapes among rarer attack classes grew sharply from `v3.0` to `v3.4`, led by command injection.
 
-**怎么看：**
+- **What we did.** Converted benign text into legacy encodings and rewrote JSON as PHP serialized strings (~8,650 rows), **and wrapped attacks in the exact same formats** (~3,900 rows). Added 1,616 frequent short values. Recovered the dropped rare attacks. Added a clean copy of every attacked URL.
+- **Why attacks had to be added too.** Our first attempt added only benign PHP: false positives dropped, yet recall on attacks hidden inside PHP plunged from 99.8% to 92.3% — the model flipped to "PHP is always benign." Adding both sides restored recall to 97.1%.
+- **Outcome** (data change only, `v5` → `v6`). Special-format FPR plunged from 7.85% → 0.06%; blazehttp +5.5, httpparams +9.3 (both outside error bars); mixed-rewrite evasion improved 37.9% → 32.0%. **One regression**: hard-benign FPR rose 0.21% → 1.07%, mostly one site's cookie value `||`.
+- **Handling that regression.** Two- or three-character strings cannot be separated by content alone, **no matter how much data you add**. We resolved it with a rule: values under 4 characters after decoding bypass the model, bringing FPR down to 0.28%.
+- **Next step.** Because most big setbacks stemmed from bad labels, we decided to read labels *before* training next.
 
-- **攻击在 `v3.2` 之后变少，是故意的。** 去掉的是空请求和重复，较少见的几类写法基本保住了。条数多不等于数据好。
-- **两处仍然没解决**，后来都变成了模型的短板：两个来源占了七成攻击；超过 512 字节的攻击始终只有几百条。
-- **最后一行解释了为什么默认不给模型看参数名。** 只凭参数名就能猜到 0.9，那是在认来源，不是认攻击。
-
-数字来自 `reports/waf_attack_data_versions_v1.json`，由 `experiments/dataset/versions.py` 统计。格式的条数和 06 篇略有出入，因为统计规则后来更严了。`v3.0` 之前的版本没有留下文件，只有提交记录里的数字。
+Note: `v5`'s hard-benign FPR was listed as 0.33% in the prior subsection and 0.21% here because thresholds were recalibrated using `v3.2` benign requests.
 
 ---
 
-## 6. 数据定版以后：改怎么喂
+## 4. Aligning labels, exams, and the gateway (`v3.3`–`v3.4`)
 
-从这里起，数据快照不再变，只改**训练时抽哪些、抽多少、怎么变形**。训练池是 961,818 条请求，拆出 2,636 万个字段，去重后有 193 万个不同的值：攻击 53,034 个，正常 1,852,251 个。
+### `v3.3`: distrust the old answers and read them first
 
-### 6.1 看误报，不看平均分
+- **Reasoning.** Previously, we discovered bad labels only after a model tripped over them. This time we reversed the order: **audit labels before training**.
+- **What we found and fixed:**
 
-- **看到什么。** 以前报的总检出是 95.8%。换成全部正常流量、按 13 类平均，只有 71.6%。逐条看误报，282 条里 **269 条是同一个词 `base64`**。
-- **怎么分析的。** 又是先去训练集里找。训练池里有 3,195 条正常请求发过这个词，却一条都没进训练，原因有两个：考卷里出现过的正常值被一律剔除；每条正常请求只抽一个字段，轮不到它。
-- **先修第一个原因。** 至少 3 个站点发过的常见值不算泄题，放回 20,521 个。综合分 52.97 → 57.59。
-- **下一步怎么定。** 第二个原因还在，所以**先改正常样本，不换模型**。
+| What we read | Action taken |
+| --- | --- |
+| 7,792 scanner probes labeled benign in training (e.g., URLs with quotes and semicolons) | Drop outright; do not relabel as attack |
+| 16,377 `wamm` requests labeled attack that were mere scanner noise containing no payload | Drop |
+| Double-encoded attacks looked "clean" after a single decode pass | Decode twice; URL attacks jumped from 3 to 218 |
+| Attacks hiding in uncommon HTTP headers went unchecked | Inspect all headers; header attacks rose 661 → 749 |
+| 183 additional label errors, mostly test-suite titles and descriptions | Added to manual correction table (212 total) |
 
-### 6.2 正常样本的三步
+- **Dry-run every rule first.** Each candidate rule ran across the entire dataset first to inspect what it would delete. **Several first drafts would have deleted real attacks** and had to be narrowed before shipping.
+- **New exam `eval_verified`.** Sampled 2,000 requests and audited every single one, dropping 35 mislabeled and 41 ambiguous rows to freeze 949 attacks and 975 benigns. Auditing was performed by an AI assistant, not manually by humans.
+- **Outcome.** Training attacks shrank from 59,928 to 55,214 as payload-free noise and `wamm` variants were removed. No standalone model shipped on `v3.3`, so **we cannot assign it a point delta** — its value is making subsequent scores trustworthy.
 
-每一步都由上一步剩下的误报决定：
+### `v3.4`: training must see exactly what production sees
 
-| 步骤 | 因为看到 | 改了什么 | 综合分 | 封顶分 |
-|---|---|---|---:|---:|
-| 起点 | | 每条正常请求抽 1 个字段，16.8 万个值 | 57.0 | 76.6 |
-| `a1` | 常见的正常值没教过 | 全部字段都用，185 万个值 | 75.0 | 86.5 |
-| `a2` | 剩下的误报都是“像攻击的正常值” | 20% 换成当前最容易误报的值 | 79.7 | 90.5 |
-| `a3` | `base64` 仍排在误报第 3 位，因为它和别的值抽到的机会一样 | 抽样机会和“多少条请求发过它”的平方根成正比 | 88.3 | 91.0 |
-
-（种子 1。3 个种子平均，封顶分 76.07 → 91.71，提高 15.64，95% 区间 [11.83, 19.07]。）
-
-- **为什么是平方根。** 67% 的正常值只出现过一次，最常见的 1,000 个值却占了 32% 的次数。按真实次数抽，少见的值就没机会了；平方根之后它们只占 2.2%。
-- **试了没用的。** 完全按真实次数抽、难例加到 40%、给样本加大小写等改写，都没有更好。
-- **换个模型还成立吗？** 同样的喂法给 CNN、Transformer，分别 +14.3、+22.8；给 DeBERTa，选拔集检出也涨了约 14 和 9 个百分点。**所以这是数据的规律，不是某个模型的脾气。**
-
-细节见 [08 篇第 5、6 节](08-student-path.md#5-起点到底差在哪)。
-
-### 6.3 填充样本：考题没问到，就看不见
-
-- **看到什么。** 换了三种模型，长攻击漏检都降不下来。
-- **怎么分析的。** 停下训练，逐条看 271 条长攻击。63 条来自同一个项目，几乎全漏，占漏检的 58%；超过 512 字节以后，更长并不会漏得更多。**所以问题不是“长”，而是混了两件事**：没见过的写法，和攻击被长内容淹没。
-- **单独测第二件事。** 取 2,000 条短攻击，原样塞进六种长内容。单独放时都能认出约 97%，塞进去以后，最差只认出 Student 1.6%、CNN 6.3%、Transformer 9.6%。
-- **做了什么。** 训练时把攻击和正常值都塞进长的普通内容。**正常值也要塞**，否则“有拼接痕迹”会变成攻击的标志，这是 `v3.2` 补 PHP 时学到的。只换 3%（Transformer、CNN）到 9%（Student）就够。
-- **结果。** 最差的填充：Student 76.5%、CNN 91.4%、Transformer 95.0%，总分不降。把填充去掉再训，Transformer 掉到 45.6%，确认是它的功劳。
-- **试了没用的。** 人造填充和更大的比例，长字段误报会超限；攻击样本重复两遍，没有变化。
-
-> **回头看，这个办法其实早就碰到过。** Student 第一轮的 `a6` 里就有“藏进长文本”的改写，最差的填充也能认出 80.2%。但当时没有填充考题，只看总分，就把它放弃了。**没有对应的考题，做对了也看不见。**
-
-细节见 [10 篇第 6 节](10-transformer-path.md#6-填充短攻击藏进长内容原来几乎都能绕过)。
-
-### 6.4 自己造没标签的内容：停止
-
-- **怎么想的。** 蒸馏需要没标签的内容，原计划用 343 万个字段。
-- **动手前先核对。** 343 万是去重前的数。正常请求的字段已经全部用上，真正没标签的**只剩 6,341 个**。
-- **做了什么。** 把训练样本裁剪、拼接，造了 116 万个混合内容，每轮抽 30 万个。
-- **结果。** 同样的内容不用老师，**低 3.39 分**；用老师，再高 3.95 分。一来一回打平，抗填充还变差。
-- **下一步怎么定。** 手里这批数据再怎么拆、拼，也没有新信息了。**再往上走，只能靠新来源。**
-
-细节见 [11 篇](11-distillation-and-teacher.md)。
+- **What we saw.** Training fields had been extracted by a Python script mimicking the gateway. Diffing it against the real gateway parser showed **13% of attack values and 29% of benign values were missing or truncated**.
+- **Reasoning.** Training on text that never occurs in production guarantees train-serve skew no matter how good the model is.
+- **What we did.** Replaced the Python mimic by calling WaFi's real parser directly. Re-running leakage checks *after* decoding caught 50 verified-exam items hiding under alternate encodings in train and 40 in val — all removed. Recovered ~370 attack labels lost to encoding mismatches between the two parsers.
+- **Outcome.** Both leak counts dropped to 0. Training set: 53,379 attacks, 56,136 augmented attacks, and 182,525 benign samples. This became snapshot `20261231_v3.4`, shared across all four formal paths.
+- **Next step.** With production-identical parsing and audited labels in place, serious model comparisons were finally worth running.
 
 ---
 
-## 7. 每次是怎么分析、怎么决定下一步的
+## 5. What each version's training set actually contained
 
-回头看，每次找到大问题，用的都是同一套动作：
+The sections above describe what we *intended* to change; this table reports **measured counts**, recomputed with one uniform script:
+
+| Metric | `v3.0` | `v3.1` | `v3.2` | `v3.3` | `v3.4` |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Attacks | 47,054 | 54,826 | 59,928 | 55,214 | 53,379 |
+| Augmented attacks | 41,854 | 45,302 | 51,204 | 51,337 | 56,136 |
+| Benign | 148,180 | 166,880 | 185,220 | 177,585 | 182,525 |
+| Benign / attack source count | 14 / 13 | 20 / 23 | 21 / 20 | 21 / 20 | 21 / 20 |
+| Largest benign source share | 38.3% | 36.1% | 33.3% | 34.8% | 39.0% |
+| Top 2 attack sources combined | 84.5% | 75.9% | 72.1% | 69.8% | 70.9% |
+| Command injection, distinct shapes | 2,151 | 3,475 | 3,727 | 3,694 | 3,494 |
+| Template injection, distinct shapes | 1,444 | 2,256 | 2,632 | 2,643 | 2,513 |
+| Deserialization, distinct shapes | 992 | 1,373 | 1,595 | 1,572 | 1,568 |
+| NoSQL, distinct shapes | 679 | 823 | 1,052 | 1,064 | 915 |
+| Pure numbers in benign set | 0 | 0 | 281 | 279 | 280 |
+| Benign values ≤ 8 chars | 620 | 729 | 2,677 | 2,669 | 3,496 |
+| Non-UTF-8 values, benign / attack | 51 / 1,929 | 69 / 1,937 | 3,654 / 1,896 | 3,642 / 1,896 | 5,853 / 1,373 |
+| PHP serialized, benign / attack | 12 / 27 | 13 / 767 | 2,510 / 811 | 2,510 / 810 | 2,510 / 809 |
+| Attacks > 512 bytes | 170 | 504 | 533 | 514 | 393 |
+| Location-only AUC | 0.500 | 0.500 | 0.500 | 0.500 | 0.500 |
+| Length-only AUC, train / `locked_holdout` | 0.51 / 0.59 | 0.50 / 0.58 | 0.51 / 0.59 | 0.50 / 0.59 | 0.51 / 0.58 |
+| Parameter-name-only AUC (if exposed) | 0.89 | 0.88 | 0.92 | 0.92 | 0.92 |
+
+**How to read it:**
+
+- **Fewer attacks after `v3.2` was intentional.** Empty requests and duplicates were stripped while preserving rare attack shapes. More rows do not equal better data.
+- **Two structural gaps remained** and later showed up as model weaknesses: two sources still supply 70% of all attacks, and attacks over 512 bytes remain in the low hundreds.
+- **The bottom row explains why parameter names stay hidden by default.** Reaching 0.92 AUC from parameter names alone means identifying data sources, not attacks.
+
+Numbers come from `reports/waf_attack_data_versions_v1.json`, computed by `experiments/dataset/versions.py`. Format counts differ slightly from Doc 06 due to stricter matching rules adopted later. Snapshots prior to `v3.0` were not archived on disk; only commit-log figures survive.
+
+---
+
+## 6. After freezing the snapshot: changing how we feed it
+
+From here onward the snapshot stayed completely frozen — we changed only **which samples training draws, in what proportions, and how they are transformed**. The training pool holds 961,818 requests yielding 26.36M fields and 1.93M unique values: 53,034 attacks and 1,852,251 benigns.
+
+### 6.1 Look at false positives, not averages
+
+- **What we saw.** Previously reported overall recall was 95.8%; switching to full benign traffic and 13-class macro recall dropped it to 71.6%. Printing individual false positives revealed **269 out of 282 were the single word `base64`**.
+- **Analysis.** Counting `base64` in the training pool showed 3,195 benign requests carried it, yet not one reached training — for two reasons: every benign value seen in the exam had been excluded unconditionally, and sampling only 1 field per benign request left it unpicked.
+- **Fixing cause #1 first.** Common values appearing across ≥3 sites are not leakage; restoring 20,521 such values lifted overall score from 52.97 → 57.59.
+- **Next step.** Cause #2 still remained, so we **fixed benign sampling before touching any architecture**.
+
+### 6.2 Three steps on benign samples
+
+Each step was chosen by inspecting whatever false positives remained after the step before:
+
+| Step | What we saw | What changed | Overall score | Capped score |
+| --- | --- | --- | ---: | ---: |
+| Baseline | | Sample 1 field per benign request (168k values) | 57.0 | 76.6 |
+| `a1` | Everyday benign values never seen | Use all fields (1.85M values) | 75.0 | 86.5 |
+| `a2` | Remaining FPs were attack-like benigns | Replace 20% with current hardest false positives | 79.7 | 90.5 |
+| `a3` | `base64` still ranked #3 in FPs because uniform sampling underweighted frequent tokens | Sample proportional to square root of request count | 88.3 | 91.0 |
+
+(Seed 1. Across 3 seeds, capped score jumped from 76.07 → 91.71, +15.64, 95% CI [11.83, 19.07].)
+
+- **Why square root.** 67% of unique benign values appear just once, whereas the top 1,000 values account for 32% of total occurrences. Linear sampling starves the long tail; square-root sampling trims the top 1,000 down to 2.2%.
+- **What did not help.** Linear sampling by raw frequency, raising hard benign mining to 40% (on Student), and case/mutation augmentation did not beat `a3`.
+- **Does it generalize across models?** Applying the exact same feeding recipe added +14.3 on CNN, +22.8 on Transformer, and roughly +14 / +9 percentage points on DeBERTa's selection half. **This is a property of the data, not a quirk of one model.**
+
+Details in [Doc 08 §§5–6](08-student-path.md#5-where-the-baseline-actually-fell-short).
+
+### 6.3 Padded samples: if the exam does not ask, you cannot see the hole
+
+- **What we saw.** Across three architectures, long-attack miss rate refused to fall.
+- **Analysis.** We paused training and read all 271 long attacks. Sixty-three came from one project, almost all missed, accounting for 58% of misses; beyond 512 bytes, longer length did not increase miss rate. **The problem was not "length," but two tangled issues**: unseen payload syntax, and short attacks drowned inside long benign content.
+- **Isolating issue #2.** We embedded 2,000 short attacks verbatim inside six types of long benign wrappers. Standalone recall was ~97%, yet worst-case padded recall crashed to 1.6% (Student), 6.3% (CNN), and 9.6% (Transformer).
+- **What we did.** Embedded both attacks and benign values inside long benign text during training. **Benign values must be wrapped too**, or splice boundaries become a shortcut for attacks — the same lesson learned when adding PHP in `v3.2`. Mixing in just 3% (Transformer, CNN) to 9% (Student) was enough.
+- **Outcome.** Worst-case padding recall rose to 76.5% (Student), 91.4% (CNN), and 95.0% (Transformer) with zero drop in capped score. Retraining Transformer without padded copies crashed it back to 45.6%, confirming padding data drove the gain.
+- **What did not help.** Synthetic filler and larger mixing ratios pushed long-field FPR over cap; duplicating attacks twice changed nothing.
+
+> **In hindsight, we had actually stumbled onto this earlier.** Student's very first round (`a6`) included "hide inside long text" augmentation and hit 80.2% worst-case padding recall — yet without a padding exam, we looked only at overall score and discarded it. **If your exam does not measure a skill, you will throw away the fix even when you find it.**
+
+Details in [Doc 10 §6](10-transformer-path.md#6-padding-short-attacks-hidden-in-long-content-bypassed-almost-everything).
+
+### 6.4 Synthesizing unlabeled text: stopped
+
+- **The idea.** Distillation needed unlabeled text; the plan assumed 3.43M available fields.
+- **Checking before starting.** 3.43M was the pre-dedup figure. Benign training already used every field, leaving only **6,341 truly unlabeled fields**.
+- **What we did.** Sliced and spliced training samples into 1.16M synthetic mixtures, drawing 300k per epoch.
+- **Outcome.** Identical inputs without a teacher **lost 3.39 points**; adding the teacher gained back 3.95 points — a wash, with worse padding resistance.
+- **Next step.** Slicing and remixing the data we already own adds zero new information. **Further gains require genuinely new data sources.**
+
+Details in [Doc 11](11-distillation-and-teacher.md).
+
+---
+
+## 7. How we diagnosed issues and chose the next step each time
+
+In retrospect, every major breakthrough followed the exact same diagnostic loop:
 
 ```mermaid
 flowchart TD
-    A["成绩不对劲：<br/>太差、太好，或者只有一类差"] --> B["打印出来看：<br/>得分最高的正常请求，漏掉的攻击"]
-    B --> C{"是不是集中在<br/>少数几种写法？"}
-    C -->|是| D["去训练集里数：<br/>同样的写法，正常几条、攻击几条"]
-    C -->|否| E["按来源、长度、位置分组再看"]
+    A["Scores look off:<br/>too bad, too good, or one weak class"] --> B["Print concrete examples:<br/>highest-scoring benigns & missed attacks"]
+    B --> C{"Concentrated in a few<br/>repeating shapes?"}
+    C -->|"Yes"| D["Count in training set:<br/>how many benigns vs. attacks match"]
+    C -->|"No"| E["Group by source, length, and location"]
     E --> D
-    D --> F{"数出来什么？"}
-    F -->|"0 条"| G["查流水线：<br/>是哪条规则删掉的"]
-    F -->|"只有一边有"| H["两边都补"]
-    F -->|"标签是错的"| I["改标签，<br/>训练和考卷用同一条规则"]
-    F -->|"两边都有，仍然错"| J["这才轮到改模型，<br/>或者用规则处理"]
-    G --> K["同一份考卷、同样的模型，<br/>只换数据再比"]
+    D --> F{"What did the count show?"}
+    F -->|"0 rows"| G["Audit pipeline:<br/>which rule dropped them?"]
+    F -->|"Only one side present"| H["Add both sides"]
+    F -->|"Labels are wrong"| I["Fix labels;<br/>use one rule for train & exam"]
+    F -->|"Both sides present, still fails"| J["Now change the model<br/>or handle with a rule"]
+    G --> K["Same exam, same model:<br/>change only data and re-compare"]
     H --> K
     I --> K
-    K --> L["变成自动检查，<br/>下次不会再犯"]
+    K --> L["Turn into an automated check<br/>so it never recurs"]
 ```
 
-**最有用的一步是“去训练集里数”。** 命令注入、GBK 中文、短数字、`base64`，四次最大的发现都是这样来的。
+**The single highest-leverage habit was "go count it in the training set."** Command injection, GBK Chinese, short numbers, and `base64` — our four biggest discoveries all came from that one step.
 
-决定先做什么，按这个顺序：
+We prioritize fixes in this order:
 
-1. **先修会让成绩失真的**：泄题、错标、训练和考卷规则不一致。不修，后面的比较都没有意义。
-2. **再修模型从没见过的**：0 条，或者只有一边。
-3. **然后调比例**：抽样、难例。
-4. **最后才是加更多数据**，而且只看新来源、新写法，不看行数。
-
----
-
-## 8. 我们在数据上做错过什么
-
-| 当时的做法 | 出了什么事 | 现在的规矩 |
-|---|---|---|
-| 5% 标错了类别，就把整类标成有噪声 | 丢掉 88% 的命令注入，到 `v3.1` 才发现 | 每条排除规则都要打印删了多少、删的是什么 |
-| 只补正常的 PHP 数据 | 攻击可以藏进 PHP | 攻击和正常样本做同样的处理 |
-| 自己生成的攻击进了考卷 | 反序列化“98%”是假的 | 自产样本只进训练集 |
-| 数字去重、跳过短值、优先中等长度，三条规则各自都对 | 合起来，训练集一个短数字都没有 | 检查最后的结果，不只检查单条规则 |
-| 考卷里出现过的正常值一律不训练 | `base64` 没学过，占了九成五的误报 | 多个站点都在用的常见值除外 |
-| 每条正常请求只抽一个字段 | 185 万个正常值只用了 17 万 | 全部字段都用，每轮重新抽 |
-| 攻击按写法去重，正常样本没有 | 几十条克隆占满误报名额 | 两边都按写法去重 |
-| 用另一套代码模仿网关 | 13% 的攻击值和线上不一样 | 直接用网关的解析器 |
-| 直接引用以前的“343 万个没标签字段” | 其实只剩 6,341 个 | 动手前用现在的数据重新数 |
+1. **Fix anything that invalidates measurement**: leakage, mislabels, train/exam rule mismatches. Until those are fixed, every comparison is meaningless.
+2. **Fix what the model has literally never seen**: zero rows, or one-sided presence.
+3. **Tune proportions**: sampling weights and hard benign mining.
+4. **Add more data last** — measuring only unseen sources and unseen shapes, never raw row counts.
 
 ---
 
-## 9. 还缺什么数据
+## 8. Mistakes we made with data
 
-按重要程度：
-
-1. **新来源的攻击。** 没见过的长攻击，最好的 `k2` 仍漏 31%；JavaScript 沙箱逃逸漏近八成；反序列化连 DeBERTa 老师也只认出 73.3%。三种模型错在同样的题上，换模型解决不了。
-2. **真实站点的正常流量。** 公开数据里几乎没有许可清楚的多站点真实请求。最好的来源是网关“只记录、不拦截”时脱敏后的数据，它还能用来定阈值。
-3. **看起来像攻击的正常内容。** 源代码、安全公告、带 `select` 的搜索链接仍会误报。
-4. **打破两个大来源。** `wamm` 和 `openappsec_malicious` 合起来仍占七成攻击。
-5. **更多稀有类别的考题。** 选拔集里 XPath 34 条、反序列化 58 条、LDAP 61 条，太少，看不出进步。
-6. **规则看不见的攻击。** “哪个字段有攻击”主要靠正则判断，正则不认识的写法，训练时不教，考试时也不考。只能靠抽查被删掉的数据来发现。
+| What we did at the time | What went wrong | Current rule |
+| --- | --- | --- |
+| Marked an entire class noisy because 5% had wrong subtypes | Dropped 88% of command injection, unnoticed until `v3.1` | Every exclusion rule logs exact drop counts and sample examples |
+| Added only benign PHP data | Attacks could hide inside PHP | Apply format transforms identically to both attacks and benigns |
+| Let self-generated attacks enter exams | Deserialization "98%" was fake | Self-generated payloads go into training only |
+| Deduplicate numbers, skip short strings, prefer medium lengths (three sensible rules) | Combined, they left zero short numbers in training | Audit the final output distribution, not just individual rules |
+| Excluded every benign value seen in the exam | `base64` was never taught and caused 95% of false positives | Exempt common values shared across multiple sites |
+| Sampled 1 field per benign request | Used only 170k of 1.85M benign values | Include all fields, freshly resampled each epoch |
+| Deduplicated attacks by shape, but not benigns | A few dozen clones consumed the entire FP budget | Deduplicate both sides by structural shape |
+| Wrote a separate Python script to mimic the gateway | 13% of attack values differed from production | Export directly through the gateway's own parser |
+| Cited the old "3.43M unlabeled fields" figure directly | Only 6,341 actually remained | Re-count against current data before starting work |
 
 ---
 
-[00 用词和评分](00-terms-and-scoring.md) · [12 结论和指南](12-training-playbook.md) · [13 模型全程](13-how-we-got-here.md) · [文档首页](README.md)
+## 9. What data is still missing
+
+Ranked by priority:
+
+1. **Attacks from new sources.** Even our best model (`k2`) still misses 31% of unseen long attacks, nearly 80% of JavaScript sandbox escapes, and even the DeBERTa teacher catches only 73.3% of deserialization. All three small models fail on the same items — changing architectures will not fix this.
+2. **Benign traffic from real production sites.** Public datasets offer almost no clean, permissively licensed multi-site traffic. The best source is anonymized traffic logged by the gateway in passive (`detect`) mode, which can also calibrate real-world thresholds.
+3. **Attack-like benign content.** Source code snippets, security advisories, and search URLs containing words like `select` still trigger false alarms.
+4. **Breaking the two-source concentration.** `wamm` and `openappsec_malicious` together still make up 70% of all attacks.
+5. **Larger exam sets for rare classes.** The selection half holds just 34 XPath, 58 deserialization, and 61 LDAP attacks — too few to resolve real gains cleanly.
+6. **Attacks invisible to our extraction regexes.** Identifying which field holds a payload relies heavily on regexes; syntax they miss is neither taught in training nor graded in exams. Only human spot-checks of discarded rows can catch them.
+
+---
+
+[00 Terms & scoring](00-terms-and-scoring.md) · [12 Playbook & conclusions](12-training-playbook.md) · [13 Model journey](13-how-we-got-here.md) · [Docs home](README.md)

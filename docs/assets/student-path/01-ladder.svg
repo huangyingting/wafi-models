@@ -1,0 +1,179 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="773px" height="476px" viewBox="0 0 618.47 381.09" version="1.1" role="img">
+ <title>Three data-feeding steps, same model (seed 1)</title><defs>
+  <style type="text/css">*{stroke-linejoin: round; stroke-linecap: butt}</style>
+ </defs>
+ <rect x="0.5" y="0.5" width="617.47" height="380.09" rx="12" ry="12" fill="#ffffff" stroke="#e2e8f0" stroke-width="1" /><g id="figure_1" transform="translate(22.00, 22.00)">
+  <g id="axes_1">
+   <g id="patch_2">
+    <path d="M 49.587578 286.916314  L 562.947578 286.916314  L 562.947578 31.892314  L 49.587578 31.892314  z " style="fill: #ffffff" />
+   </g>
+   <g id="matplotlib.axis_1">
+    <g id="xtick_1">
+     <g id="line2d_1" />
+     <g id="text_1">
+      <text style="font-size: 10px; font-family: Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Helvetica Neue', 'Liberation Sans', Arial, sans-serif; fill: #64748b" transform="translate(92.741831 300.9461)">s0 Baseline</text>
+      <text style="font-size: 10px; font-family: Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Helvetica Neue', 'Liberation Sans', Arial, sans-serif; fill: #64748b" transform="translate(96.634019 311.829889)">1 field per</text>
+      <text style="font-size: 10px; font-family: Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Helvetica Neue', 'Liberation Sans', Arial, sans-serif; fill: #64748b" transform="translate(85.512144 322.713678)">benign request</text>
+     </g>
+    </g>
+    <g id="xtick_2">
+     <g id="line2d_2" />
+     <g id="text_2">
+      <text style="font-size: 10px; font-family: Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Helvetica Neue', 'Liberation Sans', Arial, sans-serif; fill: #64748b" transform="translate(238.147538 300.9461)">a1</text>
+      <text style="font-size: 10px; font-family: Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Helvetica Neue', 'Liberation Sans', Arial, sans-serif; fill: #64748b" transform="translate(219.531913 311.829889)">All fields of</text>
+      <text style="font-size: 10px; font-family: Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Helvetica Neue', 'Liberation Sans', Arial, sans-serif; fill: #64748b" transform="translate(208.13035 322.713678)">benign requests</text>
+     </g>
+    </g>
+    <g id="xtick_3">
+     <g id="line2d_3" />
+     <g id="text_3">
+      <text style="font-size: 10px; font-family: Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Helvetica Neue', 'Liberation Sans', Arial, sans-serif; fill: #64748b" transform="translate(347.696994 300.9461)">a2 = a1 +</text>
+      <text style="font-size: 10px; font-family: Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Helvetica Neue', 'Liberation Sans', Arial, sans-serif; fill: #64748b" transform="translate(340.754806 311.829889)">20% hardest</text>
+      <text style="font-size: 10px; font-family: Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Helvetica Neue', 'Liberation Sans', Arial, sans-serif; fill: #64748b" transform="translate(337.971994 322.713678)">benign values</text>
+     </g>
+    </g>
+    <g id="xtick_4">
+     <g id="line2d_4" />
+     <g id="text_4">
+      <text style="font-size: 10px; font-family: Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Helvetica Neue', 'Liberation Sans', Arial, sans-serif; fill: #64748b" transform="translate(472.8152 300.9461)">a3 = a2 +</text>
+      <text style="font-size: 10px; font-family: Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Helvetica Neue', 'Liberation Sans', Arial, sans-serif; fill: #64748b" transform="translate(468.378481 311.829889)">square-root</text>
+      <text style="font-size: 10px; font-family: Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Helvetica Neue', 'Liberation Sans', Arial, sans-serif; fill: #64748b" transform="translate(450.590981 322.713678)">frequency sampling</text>
+     </g>
+    </g>
+   </g>
+   <g id="matplotlib.axis_2">
+    <g id="ytick_1">
+     <g id="line2d_5">
+      <path d="M 49.587578 286.916314  L 562.947578 286.916314  " clip-path="url(#pf89a76bc38)" style="fill: none; stroke: #e2e8f0; stroke-opacity: 0.9; stroke-width: 0.8; stroke-linecap: square" />
+     </g>
+     <g id="line2d_6" />
+     <g id="text_5">
+      <text style="font-size: 10px; font-family: Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Helvetica Neue', 'Liberation Sans', Arial, sans-serif; text-anchor: end; fill: #334155" x="43.587578" y="290.556451" transform="rotate(-0 43.587578 290.556451)">0</text>
+     </g>
+    </g>
+    <g id="ytick_2">
+     <g id="line2d_7">
+      <path d="M 49.587578 239.689648  L 562.947578 239.689648  " clip-path="url(#pf89a76bc38)" style="fill: none; stroke: #e2e8f0; stroke-opacity: 0.9; stroke-width: 0.8; stroke-linecap: square" />
+     </g>
+     <g id="line2d_8" />
+     <g id="text_6">
+      <text style="font-size: 10px; font-family: Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Helvetica Neue', 'Liberation Sans', Arial, sans-serif; text-anchor: end; fill: #334155" x="43.587578" y="243.329785" transform="rotate(-0 43.587578 243.329785)">20</text>
+     </g>
+    </g>
+    <g id="ytick_3">
+     <g id="line2d_9">
+      <path d="M 49.587578 192.462981  L 562.947578 192.462981  " clip-path="url(#pf89a76bc38)" style="fill: none; stroke: #e2e8f0; stroke-opacity: 0.9; stroke-width: 0.8; stroke-linecap: square" />
+     </g>
+     <g id="line2d_10" />
+     <g id="text_7">
+      <text style="font-size: 10px; font-family: Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Helvetica Neue', 'Liberation Sans', Arial, sans-serif; text-anchor: end; fill: #334155" x="43.587578" y="196.103118" transform="rotate(-0 43.587578 196.103118)">40</text>
+     </g>
+    </g>
+    <g id="ytick_4">
+     <g id="line2d_11">
+      <path d="M 49.587578 145.236314  L 562.947578 145.236314  " clip-path="url(#pf89a76bc38)" style="fill: none; stroke: #e2e8f0; stroke-opacity: 0.9; stroke-width: 0.8; stroke-linecap: square" />
+     </g>
+     <g id="line2d_12" />
+     <g id="text_8">
+      <text style="font-size: 10px; font-family: Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Helvetica Neue', 'Liberation Sans', Arial, sans-serif; text-anchor: end; fill: #334155" x="43.587578" y="148.876451" transform="rotate(-0 43.587578 148.876451)">60</text>
+     </g>
+    </g>
+    <g id="ytick_5">
+     <g id="line2d_13">
+      <path d="M 49.587578 98.009648  L 562.947578 98.009648  " clip-path="url(#pf89a76bc38)" style="fill: none; stroke: #e2e8f0; stroke-opacity: 0.9; stroke-width: 0.8; stroke-linecap: square" />
+     </g>
+     <g id="line2d_14" />
+     <g id="text_9">
+      <text style="font-size: 10px; font-family: Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Helvetica Neue', 'Liberation Sans', Arial, sans-serif; text-anchor: end; fill: #334155" x="43.587578" y="101.649785" transform="rotate(-0 43.587578 101.649785)">80</text>
+     </g>
+    </g>
+    <g id="ytick_6">
+     <g id="line2d_15">
+      <path d="M 49.587578 50.782981  L 562.947578 50.782981  " clip-path="url(#pf89a76bc38)" style="fill: none; stroke: #e2e8f0; stroke-opacity: 0.9; stroke-width: 0.8; stroke-linecap: square" />
+     </g>
+     <g id="line2d_16" />
+     <g id="text_10">
+      <text style="font-size: 10px; font-family: Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Helvetica Neue', 'Liberation Sans', Arial, sans-serif; text-anchor: end; fill: #334155" x="43.587578" y="54.423118" transform="rotate(-0 43.587578 54.423118)">100</text>
+     </g>
+    </g>
+    <g id="text_11">
+     <text style="font-size: 10px; font-family: Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Helvetica Neue', 'Liberation Sans', Arial, sans-serif; text-anchor: middle; fill: #334155" x="18.800273" y="159.404314" transform="rotate(-90 18.800273 159.404314)">Score</text>
+    </g>
+   </g>
+   <g>
+    <path d="M 72.92 286.92 L 72.92 156.39 A 4.00 4.00 0 0 1 76.92 152.39 L 112.71 152.39 A 4.00 4.00 0 0 1 116.71 156.39 L 116.71 286.92 Z" clip-path="url(#pf89a76bc38)" style="fill: #94a3b8" />
+   </g>
+   <g>
+    <path d="M 198.04 286.92 L 198.04 113.90 A 4.00 4.00 0 0 1 202.04 109.90 L 237.83 109.90 A 4.00 4.00 0 0 1 241.83 113.90 L 241.83 286.92 Z" clip-path="url(#pf89a76bc38)" style="fill: #93c5fd" />
+   </g>
+   <g>
+    <path d="M 323.16 286.92 L 323.16 102.79 A 4.00 4.00 0 0 1 327.16 98.79 L 362.95 98.79 A 4.00 4.00 0 0 1 366.95 102.79 L 366.95 286.92 Z" clip-path="url(#pf89a76bc38)" style="fill: #93c5fd" />
+   </g>
+   <g>
+    <path d="M 448.28 286.92 L 448.28 82.43 A 4.00 4.00 0 0 1 452.28 78.43 L 488.07 78.43 A 4.00 4.00 0 0 1 492.07 82.43 L 492.07 286.92 Z" clip-path="url(#pf89a76bc38)" style="fill: #2563eb" />
+   </g>
+   <g>
+    <path d="M 120.47 286.92 L 120.47 110.02 A 4.00 4.00 0 0 1 124.47 106.02 L 160.26 106.02 A 4.00 4.00 0 0 1 164.26 110.02 L 164.26 286.92 Z" clip-path="url(#pf89a76bc38)" style="fill: #e2e8f0; stroke: #334155; stroke-width: 1.1; stroke-linejoin: miter" />
+   </g>
+   <g>
+    <path d="M 245.59 286.92 L 245.59 86.56 A 4.00 4.00 0 0 1 249.59 82.56 L 285.38 82.56 A 4.00 4.00 0 0 1 289.38 86.56 L 289.38 286.92 Z" clip-path="url(#pf89a76bc38)" style="fill: #e2e8f0; stroke: #334155; stroke-width: 1.1; stroke-linejoin: miter" />
+   </g>
+   <g>
+    <path d="M 370.70 286.92 L 370.70 77.19 A 4.00 4.00 0 0 1 374.70 73.19 L 410.49 73.19 A 4.00 4.00 0 0 1 414.49 77.19 L 414.49 286.92 Z" clip-path="url(#pf89a76bc38)" style="fill: #e2e8f0; stroke: #334155; stroke-width: 1.1; stroke-linejoin: miter" />
+   </g>
+   <g>
+    <path d="M 495.82 286.92 L 495.82 76.12 A 4.00 4.00 0 0 1 499.82 72.12 L 535.61 72.12 A 4.00 4.00 0 0 1 539.61 76.12 L 539.61 286.92 Z" clip-path="url(#pf89a76bc38)" style="fill: #e2e8f0; stroke: #334155; stroke-width: 1.1; stroke-linejoin: miter" />
+   </g>
+   <g id="patch_3">
+    <path d="M 49.587578 286.916314  L 562.947578 286.916314  " style="fill: none; stroke: #cbd5e1; stroke-width: 0.9; stroke-linejoin: miter; stroke-linecap: square" />
+   </g>
+   <g id="text_12">
+    <text style="font-weight: 700; font-size: 8.8px; font-family: Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Helvetica Neue', 'Liberation Sans', Arial, sans-serif; text-anchor: middle; fill: #0f172a" x="94.81781" y="147.476552" transform="rotate(-0 94.81781 147.476552)">57.0</text>
+   </g>
+   <g id="text_13">
+    <text style="font-weight: 700; font-size: 8.8px; font-family: Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Helvetica Neue', 'Liberation Sans', Arial, sans-serif; text-anchor: middle; fill: #0f172a" x="219.936016" y="104.991443" transform="rotate(-0 219.936016 104.991443)">75.0</text>
+   </g>
+   <g id="text_14">
+    <text style="font-weight: 700; font-size: 8.8px; font-family: Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Helvetica Neue', 'Liberation Sans', Arial, sans-serif; text-anchor: middle; fill: #0f172a" x="345.054222" y="93.881369" transform="rotate(-0 345.054222 93.881369)">79.7</text>
+   </g>
+   <g id="text_15">
+    <text style="font-weight: 700; font-size: 8.8px; font-family: Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Helvetica Neue', 'Liberation Sans', Arial, sans-serif; text-anchor: middle; fill: #0f172a" x="470.172428" y="73.517231" transform="rotate(-0 470.172428 73.517231)">88.3</text>
+   </g>
+   <g id="text_16">
+    <text style="font-size: 8.8px; font-family: Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Helvetica Neue', 'Liberation Sans', Arial, sans-serif; text-anchor: middle; fill: #64748b" x="142.362728" y="101.109411" transform="rotate(-0 142.362728 101.109411)">76.6</text>
+   </g>
+   <g id="text_17">
+    <text style="font-size: 8.8px; font-family: Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Helvetica Neue', 'Liberation Sans', Arial, sans-serif; text-anchor: middle; fill: #64748b" x="267.480934" y="77.647203" transform="rotate(-0 267.480934 77.647203)">86.5</text>
+   </g>
+   <g id="text_18">
+    <text style="font-size: 8.8px; font-family: Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Helvetica Neue', 'Liberation Sans', Arial, sans-serif; text-anchor: middle; fill: #64748b" x="392.59914" y="68.282155" transform="rotate(-0 392.59914 68.282155)">90.5</text>
+   </g>
+   <g id="text_19">
+    <text style="font-size: 8.8px; font-family: Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Helvetica Neue', 'Liberation Sans', Arial, sans-serif; text-anchor: middle; fill: #64748b" x="517.717347" y="67.212471" transform="rotate(-0 517.717347 67.212471)">91.0</text>
+   </g>
+   <g id="text_20">
+    <text style="font-weight: 700; font-size: 11.5px; font-family: Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Helvetica Neue', 'Liberation Sans', Arial, sans-serif; text-anchor: start; fill: #0f172a" x="49.587578" y="19.892314" transform="rotate(-0 49.587578 19.892314)">Three data-feeding steps, same model (seed 1)</text>
+   </g>
+   <g id="legend_1">
+    <g id="patch_4">
+     <path d="M 57.867578 46.870166  L 76.267578 46.870166  L 76.267578 40.430166  L 57.867578 40.430166  z " style="fill: #2563eb; stroke: #2563eb; stroke-width: 1.2; stroke-linejoin: miter" />
+    </g>
+    <g id="text_21">
+     <text style="font-size: 9.2px; font-family: Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Helvetica Neue', 'Liberation Sans', Arial, sans-serif; text-anchor: start; fill: #0f172a" x="83.627578" y="46.870166" transform="rotate(-0 83.627578 46.870166)">Overall score (all false alarms)</text>
+    </g>
+    <g id="patch_5">
+     <path d="M 226.252016 46.870166  L 244.652016 46.870166  L 244.652016 40.430166  L 226.252016 40.430166  z " style="fill: #e2e8f0; stroke: #334155; stroke-width: 1.2; stroke-linejoin: miter" />
+    </g>
+    <g id="text_22">
+     <text style="font-size: 9.2px; font-family: Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Helvetica Neue', 'Liberation Sans', Arial, sans-serif; text-anchor: start; fill: #0f172a" x="252.012016" y="46.870166" transform="rotate(-0 252.012016 46.870166)">Capped at 10 (recipe selection)</text>
+    </g>
+   </g>
+  </g>
+ </g>
+ <defs>
+  <clipPath id="pf89a76bc38">
+   <rect x="49.587578" y="31.892314" width="513.36" height="255.024" />
+  </clipPath>
+ </defs>
+</svg>

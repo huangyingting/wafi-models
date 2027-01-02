@@ -1,322 +1,324 @@
-# 11. 蒸馏与老师复盘：小模型没学到更多，老师换了喂法后提高很多
+# 11. Distillation and Teacher Retrospective: Small Models Learned No More, While Better Feeding Transformed the Teacher
 
-> [文档首页](README.md) · [结论和指南](12-training-playbook.md) · [模型训练全程](13-how-we-got-here.md) · [数据处理全程](14-data-journey.md) · [用词和评分](00-terms-and-scoring.md)
+**English** · [中文](zh/11-distillation-and-teacher.md)
+
+> [Docs home](README.md) · [Playbook & conclusions](12-training-playbook.md) · [Model journey](13-how-we-got-here.md) · [Data journey](14-data-journey.md) · [Terms & scoring](00-terms-and-scoring.md)
 >
-> 这条路径的[**逐轮记录**](rounds/distillation.md)（每一轮怎么想的、为什么这么改）· [**全部数字**](data/distillation.md)（逐个种子、两档误报、13 类检出、填充、CPU、训练损失）
+> For this path: [**round-by-round log**](rounds/distillation.md) (reasoning and decisions per round) · [**complete metrics**](data/distillation.md) (per seed, both FPR tiers, 13-class recall, padding, CPU, training loss)
 
-**蒸馏试了 5 次，没有一次比不蒸馏更好，已经停止。** 之后重点改为把老师 DeBERTa 本身做好：大小没变，仍是最小档 `deberta-v3-xsmall`，攻击样本也没变，只换成小模型的喂法，选拔集的检出就从 82.8% / 89.9% 升到 97.0% / 99.2%（误报预算 0.1% / 0.5%）。
+**We tried distillation five times; none beat training without distillation, so we stopped.** Effort then shifted to improving the DeBERTa teacher itself: keeping the exact same size — the smallest tier, `deberta-v3-xsmall` — and the exact same attack samples, simply switching to the small models' benign feeding recipe lifted selection-half recall from 82.8% / 89.9% to 97.0% / 99.2% (at the 0.1% / 0.5% FPR budgets).
 
-> **老师定为 `deberta-v3-xsmall`。** 用同样的数据训练了大 2.6 倍的 `deberta-v3-base`，平均只高 0.7 分，95% 置信区间 [−0.8, 2.1]，不能算更好，见[第 6 节](#6-加大到-base没有证明更好)。
+> **We settled on `deberta-v3-xsmall` as the teacher.** Training the 2.6× larger `deberta-v3-base` on identical data gained only 0.7 points on average, with a 95% confidence interval of [−0.8, 2.1] — not proven better. See [Section 6](#6-scaling-up-to-base-no-proven-improvement).
 
-**能确定的：**
+**What we know for certain:**
 
-- **老师的判断有信息。** 同样的混合内容，老师打分比按规则打标签高约 4 分。
-- **但这些信息没有变成更好的学生。** 检出和抗填充此消彼长，两样一起变好的做法一个也没有。
-- **老师好不好，先看数据和喂法，再看大小。** 换喂法，选拔集涨约 14 和 9 个百分点；参数加到 2.6 倍，只涨 0.7 和 0.3 个百分点。
+- **Teacher scores carry real signal.** On identical spliced inputs, teacher supervision beat rule-based labels by roughly 4 points.
+- **That signal did not translate into a better student.** Recall and padding resistance traded off against each other; no recipe improved both at once.
+- **For the teacher, data and benign feeding matter far more than size.** Switching the feeding recipe gained ~14 and ~9 percentage points on the selection half; scaling parameters by 2.6× gained only 0.7 and 0.3 percentage points.
 
-**不能确定的：**
+**What remains unproven:**
 
-- 学生学不会，是因为 Student 太简单，还是因为给它的内容不对。两种解释都有线索，没有单独证明。
-- 用 DeBERTa 教学生会不会更好。停止时它还没训练完，**没有试过**。
+- Whether Student failed to absorb the signal because Student is too simple, or because the spliced unlabeled texts were the wrong inputs. Both explanations have clues, neither was isolated and proven.
+- Whether distilling from DeBERTa would work better. DeBERTa had not finished training when distillation stopped, so **we never tried it**.
 
-DeBERTa 是什么、怎么接进来的，看[附录 A](#附录-adeberta-是什么怎么接进来的)。当时的记录见 [wafi-models#5](https://github.com/huangyingting/wafi-models/issues/5)。
-
----
-
-## 1. 开始前推翻的两件事
-
-原计划是“给 343 万个无标签字段打分，用旧 DeBERTa 当老师”。动手前先核对，两条都不成立：
-
-| 原来以为 | 核对后 | 影响 |
-|---|---|---|
-| 有 343 万个没标签的字段可以打分 | 那是去重前的数字。训练集已经把正常请求的全部字段都用上了，真正没标签的**只剩 6,341 个** | 只能自己造没有标签的内容 |
-| 旧 DeBERTa 能认出 Student 漏掉的 80% | 比的是旧 Student。用现在的考卷重算，它比 Student 擂主**差很多** | 先用小模型的组合当老师，同时重训 DeBERTa |
-
-**经验：计划里引用的旧数字，动手前要用现在的数据和考卷重算一遍。** 这次只花了几分钟，省掉了拿差老师教好学生的全部训练时间。
+For what DeBERTa is and how it was wired in, see [Appendix A](#appendix-a-what-deberta-is-and-how-we-integrated-it). Contemporaneous notes live in [wafi-models#5](https://github.com/huangyingting/wafi-models/issues/5).
 
 ---
 
-## 2. 怎么做的
+## 1. Two assumptions overturned before starting
 
-**学生**用 Student 的结构。它的 CPU 只有 CNN、Transformer 的三分之一，和它们的差距也最明显，蒸馏如果有用，在这里最看得出来。**对照**是 `t2_pad3`：同样的学生、同样的数据，不看老师。
+The original plan was "score 3.43 million unlabeled fields using the old DeBERTa as teacher." Checking both premises before starting overturned both:
 
-**老师**是两个小模型分数的平均，各 3 个种子：
+| Original assumption | After verification | Impact |
+| --- | --- | --- |
+| 3.43 million unlabeled fields available to score | That was the pre-deduplication count. Training already uses every field from benign requests; only **6,341 truly unlabeled fields** remain | Had to synthesize unlabeled content ourselves |
+| Old DeBERTa catches 80% of what Student misses | That compared against the old Student. Re-scored on the current exam, old DeBERTa is **far worse** than the current Student champion | Use an ensemble of small models as the initial teacher while retraining DeBERTa |
 
-| 老师 | 封顶分 | 特点 |
-|---|---:|---|
-| `k2` + `j2`（Transformer + CNN） | 95.59 | 没有专门抗填充：`j2` 会被长内容骗过 |
-| `k2` + `s1`（Transformer + 填充训练的 CNN） | 95.57 | 两个都抗填充 |
-| 对照：Student `t2_pad3` | 92.00 | |
-
-**打分的内容**有两类：
-
-- **有标签的**：训练集和它的填充版。老师和标签冲突时，以标签为准。
-- **混合内容**：约 116 万个，由训练样本裁剪、拼接而成，没有可靠的标签。它们问的是“**攻击缺掉多少，就不再是攻击了**”，标签回答不了，正好让老师回答。
-
-| 混合内容 | 怎么造的 | 数量 | 老师判成攻击 | 老师拿不准* |
-|---|---|---:|---:|---:|
-| 攻击的一部分 | 随机截取 20%–90% | 375,501 | 80.9% | 27.0% |
-| 攻击碎片放进短的正常值 | 碎片占原攻击的 10%–80% | 300,000 | 54.0% | 39.4% |
-| 两条攻击各取一半 | 前一条的头接后一条的尾 | 179,987 | 92.5% | 16.7% |
-| 两个正常值各取一半 | 同上 | 299,872 | 约 0% | 0.1% |
-
-\* 分数在 −4 到 4 之间，也就是攻击概率约在 2%–98% 之间。老师是 `k2` + `j2`。
-
-**防泄题：** 考某一组留出来源时，老师也不能见过这一组。所以每个老师都有 4 个版本，混合内容也记着它的攻击来自哪一组。选拔集和留出来源里出现过的值，一律不放进混合内容；只有训练集里本来就有的常见正常值例外。
+**Lesson: re-verify old numbers referenced in a plan against the current data and exam before starting.** This took only a few minutes and saved an entire training campaign of teaching a strong student from a weak teacher.
 
 ---
 
-## 3. 五次训练的结果
+## 2. Experimental setup
 
-学生各 1 个种子，`t2_pad3` 是 3 个种子平均。抗填充和长字段误报按误报预算 0.5%。
+**The student** used the Student architecture. Its CPU cost is one-third that of CNN and Transformer, and its score gap to them is the clearest — if distillation helps, it should show up most unmistakably here. **The control** is `t2_pad3`: identical student, identical data, no teacher.
 
-| 做法 | 老师 | 封顶分 | 比 `t2` 高（95% 区间） | 练过的填充 | 最差的填充 | 长字段误报 |
-|---|---|---:|---|---:|---:|---:|
-| **`t2_pad3`，不看老师** | | **92.00** | | 86.3% | 76.5% | **0.041%** |
-| `a1`：只在有标签的数据上学老师 | `k2`+`j2` | 91.22 | −0.78 [−1.90, 0.17] | 没测 | 没测 | 0.089% |
-| `b1`：a1 + 每轮 30 万个混合内容 | `k2`+`j2` | 92.83 | +0.82 [−0.58, 2.35] | 72.5% | 50.7% | 0.073% |
-| `b2`：有标签的只听标签，混合内容只听老师 | `k2`+`j2` | 92.56 | +0.56 [−1.11, 2.07] | 75.8% | 62.3% | 0.067% |
-| `b0`：b2 的对照，混合内容按规则打标签 | 没有 | 88.61 | **−3.39** [−5.35, −1.79] | 57.0% | 38.9% | 0.011% |
-| `b3`：b2，换抗填充的老师，30% 混合内容做成填充版 | `k2`+`s1` | 90.48 | −1.52 [−2.92, 0.11] | 88.5% | 82.8% | 0.162% |
-| `b4`：b3，轮数和混合内容都加倍 | `k2`+`s1` | 91.27 | −0.73 [−2.55, 0.73] | **89.8%** | **86.8%** | 0.296% |
+**The teacher** averaged logits from two small-model families (3 seeds each):
 
-`b0` 的规则是：只要含有攻击的任何一部分，就算攻击。
+| Teacher | Capped score | Characteristics |
+| --- | ---: | --- |
+| `k2` + `j2` (Transformer + CNN) | 95.59 | Not padding-hardened: `j2` is fooled by long benign wrappers |
+| `k2` + `s1` (Transformer + padding-trained CNN) | 95.57 | Both padding-hardened |
+| Control: Student `t2_pad3` | 92.00 | |
 
-![六个做法比不蒸馏高多少，以及各自的最差填充检出和长字段误报](assets/teacher-path/01-distillation.png)
+**Scored inputs** fell into two categories:
 
-**怎么看：** 左图绿色箭头是老师的功劳，红点是拼接内容造成的损失，两者差不多长，所以既加拼接内容、又听老师的几个都落在 0 附近，六个里没有一个能确定更好。中间和右边是它的两难：抗填充好的两个（绿），长字段误报都超了上限（红）。
+- **Labeled data**: the training set plus its padded copies. Whenever teacher and ground-truth label disagreed, the label won.
+- **Spliced mixtures**: ~1.16 million strings built by slicing and splicing training examples, with no reliable ground-truth labels. They ask **"how much of an attack can be missing before it stops being an attack?"** — something binary labels cannot answer, making them ideal for a teacher.
 
-怎么读这张表：
+| Spliced type | How it was built | Count | Teacher calls attack | Teacher uncertain\* |
+| --- | --- | ---: | ---: | ---: |
+| Attack fragment | Random 20%–90% slice of an attack | 375,501 | 80.9% | 27.0% |
+| Attack fragment inside short benign | Fragment = 10%–80% of original attack | 300,000 | 54.0% | 39.4% |
+| Half of two attacks spliced | Head of first attack + tail of second | 179,987 | 92.5% | 16.7% |
+| Half of two benigns spliced | Same as above | 299,872 | ~0% | 0.1% |
 
-- **`b2` 比 `b0` 高约 4 分，这才是老师的功劳。** 两者内容完全相同，只差谁来判断。
-- **但 `b0` 比不蒸馏低 3.4 分**，说明混合内容本身有害。老师带来的好处，大部分用来抵消这个损失，所以 `b2` 最后只和不蒸馏打平。
-- **抗填充也是混合内容削弱的。** `b0` 没有老师，同样从 86.3% 掉到 57.0%。
-- **`b3`、`b4` 补回了抗填充，分数又掉下来**，长字段误报还超过上限（0.1%）。
+\* Logit between −4 and 4 (roughly 2%–98% attack probability). Scored by `k2` + `j2`.
 
-`b4` 是连续第 5 个没换掉擂主的做法，按事先定的规则停止。`b1` 和 `b2` 没有补跑种子 2、3：它们的抗填充明显变差，跑满也过不了关。
-
----
-
-## 4. 为什么没成功
-
-**有标签的数据上，老师几乎只是重复标签。** 190 万行里，老师站错边的攻击只有 0.017%，正常值只有 0.001%；拿不准的只有 0.18%。老师在练过的题上全是满分，学生看它的答案和直接看标签没有区别。`a1` 没有提高，就是这个原因。
-
-**混合内容上有信息，但学生用不好。** 两个线索：
-
-1. Student 只看“出现了哪些片段”，不知道先后顺序。“攻击的前一半”和“后一半”里的片段大多是真攻击也有的，它很难学会区分。
-2. 把 Transformer 擂主的训练数据原样给 Student，也没有提高；给 CNN 就有用，见 [09 篇第 15 节](09-cnn-path.md#15-后续换成-transformer-的数据擂主换成-u1_k2data)。
-
-`b4` 训练加倍后，封顶分比 `b3` 高 0.8，说明有一点没学够，但仍不如不蒸馏。
-
-**这些都是解释，不是证明。** 要证明是学生太简单，得用同样的做法教一次 CNN。没有做，因为停止规则已经触发，重点也转到了老师本身。
+**Leakage prevention:** When evaluating on any held-out unseen-source group, the teacher must not have seen that group either. Every teacher therefore had 4 checkpoints, and each spliced string tracked which attack-source group its fragments came from. Any value appearing in the selection half or held-out sources was excluded from spliced mixtures, except common benign values already present in the training set.
 
 ---
 
-## 5. 老师 DeBERTa：同样大小，换喂法后提高很多
+## 3. Results of the five training runs
 
-第 5、6 节的结论在这一张图里：
+Each distilled student ran 1 seed; `t2_pad3` is a 3-seed mean. Padding recall and long-field FPR are reported at the 0.5% FPR budget.
 
-![旧 xsmall、Student、新 xsmall 和 base 的漏检率，以及加大、合用各值多少分](assets/teacher-path/02-teacher.png)
+| Recipe | Teacher | Capped score | vs. `t2` (95% CI) | Seen padding | Worst padding | Long-field FPR |
+| --- | --- | ---: | --- | ---: | ---: | ---: |
+| **`t2_pad3`, no teacher** | | **92.00** | | 86.3% | 76.5% | **0.041%** |
+| `a1`: follow teacher on labeled data only | `k2`+`j2` | 91.22 | −0.78 [−1.90, 0.17] | Not tested | Not tested | 0.089% |
+| `b1`: `a1` + 300k spliced texts per epoch | `k2`+`j2` | 92.83 | +0.82 [−0.58, 2.35] | 72.5% | 50.7% | 0.073% |
+| `b2`: labeled data uses labels only; spliced text uses teacher only | `k2`+`j2` | 92.56 | +0.56 [−1.11, 2.07] | 75.8% | 62.3% | 0.067% |
+| `b0`: control for `b2` — spliced text labeled by rule | None | 88.61 | **−3.39** [−5.35, −1.79] | 57.0% | 38.9% | 0.011% |
+| `b3`: `b2` with padding-hardened teacher; 30% of spliced texts padded | `k2`+`s1` | 90.48 | −1.52 [−2.92, 0.11] | 88.5% | 82.8% | 0.162% |
+| `b4`: `b3` with 2× epochs and 2× spliced text volume | `k2`+`s1` | 91.27 | −0.73 [−2.55, 0.73] | **89.8%** | **86.8%** | 0.296% |
 
-**怎么看：** 左图是漏检，越低越好。从“旧 xsmall”到“新 xsmall”，模型一样大，只换了喂法，漏检就从 17.2% 降到 3.0%；再加大到 base，降到 1.2%（都按误报预算 0.1%）。右图只有“和 `k2` 合用”的区间不含 0。**选拔集已经快满分，base 在这里看着更低，加上没见过的来源就不能确定了。**
+The `b0` rule labeled any string containing any attack fragment as an attack.
 
-### 5.1 旧的为什么不行
+![Capped-score delta versus no distillation for all six recipes, alongside worst-case padding recall and long-field FPR](assets/teacher-path/01-distillation.svg)
 
-| 选拔集，13 类平均检出，每条误报都算 | 误报 0.1% | 误报 0.5% |
-|---|---:|---:|
-| 旧 DeBERTa xsmall，两个种子取平均 | 82.8% | 89.9% |
+**How to read it:** In the left panel, the green arrow shows the teacher's contribution and the red dot shows the damage caused by spliced inputs. Because the two are roughly equal in length, every recipe combining spliced inputs with teacher supervision lands near zero — none of the six proves better. The middle and right panels expose the dilemma: the two recipes with strong padding recall (green) both breach the long-field FPR ceiling (red).
+
+How to read the table:
+
+- **`b2` beats `b0` by ~4 points — that is the teacher's genuine contribution.** Both see identical inputs; only the supervision differs.
+- **Yet `b0` scores 3.4 points below no distillation**, proving the spliced inputs themselves hurt performance. Most of the teacher's gain goes into undoing that harm, leaving `b2` merely tied with the baseline.
+- **Spliced inputs also eroded padding resistance.** Even without a teacher, `b0` dropped from 86.3% to 57.0%.
+- **`b3` and `b4` restored padding resistance, but capped score dropped again** and long-field FPR blew past the 0.1% cap.
+
+`b4` was the fifth consecutive recipe that failed to unseat the champion, triggering our pre-committed stopping rule. We did not run seeds 2 and 3 for `b1` and `b2`: their padding recall degraded sharply enough that they could not pass the gate even across 3 seeds.
+
+---
+
+## 4. Why it failed
+
+**On labeled data, the teacher merely repeated the labels.** Across 1.9 million rows, the teacher disagreed with the ground-truth label on only 0.017% of attacks and 0.001% of benigns, and was uncertain on just 0.18%. When the teacher gets essentially 100% on training items, copying the teacher adds nothing over reading the labels directly. That is why `a1` did not improve.
+
+**Spliced inputs carried real signal, but Student could not use it well.** Two clues point here:
+
+1. Student only checks *which* byte n-grams appear, ignoring order. An attack's first half and second half mostly contain n-grams that also occur in real attacks, making boundary cases hard for a bag-of-ngrams model to separate.
+2. Handing the Transformer champion's training data verbatim to Student did not help Student either, whereas it did help CNN (see [Doc 09 §15](09-cnn-path.md#15-follow-up-switching-to-transformers-data-new-champion-u1_k2data)).
+
+Doubling training in `b4` raised capped score by 0.8 over `b3`, hinting at mild underfitting, yet it still fell short of no distillation.
+
+**These are explanations, not proofs.** Proving Student was too weak would require running the same distillation recipe on CNN. We stopped because the stopping rule had already fired and focus had shifted to the teacher itself.
+
+---
+
+## 5. Teacher DeBERTa: same size, major gain from better feeding
+
+Sections 5 and 6 are summarized in this single chart:
+
+![Miss rates of old xsmall, Student, new xsmall, and base, alongside score gains from scaling up vs. ensembling](assets/teacher-path/02-teacher.svg)
+
+**How to read it:** The left panel shows miss rate (lower is better). Going from old `xsmall` to new `xsmall` — identical model size, only changing benign feeding — slashes miss rate from 17.2% down to 3.0%; scaling up to `base` lowers it to 1.2% (all at the 0.1% FPR budget). In the right panel, only the interval for ensembling with `k2` stays clear of zero. **The selection half is already near ceiling, so `base` looks slightly lower there, but once unseen sources enter the score, the gain is no longer conclusive.**
+
+### 5.1 Why the old setup failed
+
+| Selection half, 13-class macro recall, uncapped FPR | 0.1% FPR | 0.5% FPR |
+| --- | ---: | ---: |
+| Old DeBERTa xsmall (2-seed mean) | 82.8% | 89.9% |
 | Student `t2_pad3` | 95.0% | 97.0% |
-| **新 DeBERTa xsmall，1 个种子** | **97.0%** | **99.2%** |
+| **New DeBERTa xsmall (1 seed)** | **97.0%** | **99.2%** |
 
-**两次用的是同一份数据快照、同样的 53,034 个攻击值、同一档大小。** 差别是：
+**Both runs used the exact same data snapshot, the same 53,034 attack values, and the same model size.** The differences were:
 
-| | 旧 | 新 |
-|---|---|---|
-| 正常样本 | 每条请求抽 1 个字段，共 169,045 个，每轮都一样 | 全部 1,852,251 个字段，每轮重新抽 300,000 个 |
-| 难例、填充版 | 没有 | 有，和 Student 擂主一样 |
-| 一段多长 | 512 字节 | 510 个词元，重叠 64 |
+| | Old | New |
+| --- | --- | --- |
+| Benign samples | 1 field sampled per request (169,045 total), fixed every epoch | Full pool of 1,852,251 fields, freshly sampling 300,000 per epoch |
+| Hard benign mining & padding | None | Enabled, matching the Student champion |
+| Chunk length | 512 bytes | 510 tokens with 64-token overlap |
 
-这几处是一起改的，没有逐个拆开。但前三条路径里，正常样本的喂法都是提升最大的一步，这里多半也一样。
+These changes were applied together rather than ablated one by one. Given that benign feeding produced the largest jump on all three prior paths, it almost certainly drove most of the gain here as well.
 
-完整配方：
+Full recipe:
 
-| 项 | 值 |
-|---|---|
-| 正常样本抽样 | 按请求数的平方根抽；第 2 轮起 20% 换成难例 |
-| 填充版样本 | 和 `t2_pad3` 相同 |
-| 批大小、轮数 | 256，3 轮 |
-| 优化器 | AdamW，最高学习率 0.00005，权重衰减 0.01 |
-| 长字段 | 切成多段，取最高分；训练时每个值最多 12 段 |
+| Setting | Value |
+| --- | --- |
+| Benign sampling | Proportional to square root of request count; 20% hard benign mining from epoch 2 onward |
+| Padded samples | Identical to `t2_pad3` |
+| Batch size & epochs | 256, 3 epochs |
+| Optimizer | AdamW, peak LR `5e-5` (0.00005), weight decay 0.01 |
+| Long fields | Split into overlapping chunks, take max logit; capped at 12 chunks per value during training |
 
-### 5.2 和小模型比
+### 5.2 Compared against the small models
 
-一个种子要训练 4 个模型。下表只用了已完成的 2 个：完整模型，和去掉第 1 组来源的模型。所以**这不是完整的封顶分，只能在表内比较**。每个值最多计 10 次误报。
+One full seed requires 4 models. The table below uses the 2 completed checkpoints: the full-data model and the checkpoint holding out unseen-source group 1. Consequently, **this is not the full capped score and should only be compared within this table**. Repeated benign values are capped at 10 false positives each.
 
-| | 选拔集 0.1% | 第 1 组 0.1% | 选拔集 0.5% | 第 1 组 0.5% | 平均 | 长字段误报 |
-|---|---:|---:|---:|---:|---:|---:|
-| Student `t2`，3 个种子的平均成绩 | 95.9% | 80.4% | 97.9% | 86.7% | 90.22 | 0.08% |
-| CNN `u1`，3 个种子的平均成绩 | 96.7% | 83.8% | 98.5% | 89.0% | 91.97 | 0.17% |
-| Transformer `k2`，3 个种子的平均成绩 | 96.8% | 84.8% | 98.5% | 89.5% | 92.37 | 0.25% |
-| DeBERTa xsmall，1 个种子 | 98.1% | 83.9% | 99.3% | 92.8% | 93.53 | 0.46% |
-| `k2` 三个种子合用 | 97.8% | 85.6% | 98.7% | 90.3% | 93.09 | 0.24% |
-| `k2` + `j2` 合用，各 1 个种子 | 98.0% | 86.9% | 98.7% | 91.6% | 93.80 | **0.09%** |
-| **`k2` + DeBERTa xsmall 合用，各 1 个种子** | **99.1%** | **89.0%** | **99.6%** | **94.9%** | **95.63** | 0.14% |
+| Model | Select 0.1% | Group 1 0.1% | Select 0.5% | Group 1 0.5% | Mean | Long-field FPR |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Student `t2` (3-seed mean) | 95.9% | 80.4% | 97.9% | 86.7% | 90.22 | 0.08% |
+| CNN `u1` (3-seed mean) | 96.7% | 83.8% | 98.5% | 89.0% | 91.97 | 0.17% |
+| Transformer `k2` (3-seed mean) | 96.8% | 84.8% | 98.5% | 89.5% | 92.37 | 0.25% |
+| DeBERTa xsmall (1 seed) | 98.1% | 83.9% | 99.3% | 92.8% | 93.53 | 0.46% |
+| `k2` 3-seed ensemble | 97.8% | 85.6% | 98.7% | 90.3% | 93.09 | 0.24% |
+| `k2` + `j2` ensemble (1 seed each) | 98.0% | 86.9% | 98.7% | 91.6% | 93.80 | **0.09%** |
+| **`k2` + DeBERTa xsmall ensemble (1 seed each)** | **99.1%** | **89.0%** | **99.6%** | **94.9%** | **95.63** | 0.14% |
 
-- **单独用，它的平均分最高**，比 `k2` 高 1.2 分，但只有 1 个种子；和 `k2` 种子 1 比，95% 区间 [−1.1, 2.7]，还不能确定。在第 1 组来源的 0.1% 档，它没有赢过 `k2`。
-- **合用更好，因为两者错的题不同。** 第 1 组的 5,885 条攻击里，只有它认出的 321 条，只有 `k2` 认出的 231 条，都漏的只有 188 条。
-- **合用还把长字段误报从 0.46% 压到 0.14%。** 看来两个模型各自的误报，大多不在同样的内容上。
-- **结构不同比多训几个种子更划算**：`k2` + DeBERTa 两个模型，明显好于 `k2` 的三个种子。
-- **选拔集已经快满分了**（99.3%），以后比较老师主要看没见过的来源。
+- **Alone, DeBERTa xsmall posts the highest mean**, beating `k2` by 1.2 points, but on a single seed; against `k2` seed 1 its 95% CI is [−1.1, 2.7], still inconclusive. On group 1 at 0.1% FPR, it did not beat `k2`.
+- **Ensembling wins because the two models make different mistakes.** Across group 1's 5,885 attacks, DeBERTa alone caught 321, `k2` alone caught 231, and only 188 were missed by both.
+- **Ensembling also cut long-field FPR from 0.46% down to 0.14%.** Their false alarms rarely fall on the same inputs.
+- **Architectural diversity beats extra seeds**: two distinct models (`k2` + DeBERTa) clearly outperform three seeds of `k2`.
+- **The selection half is nearly saturated** (99.3%), so future teacher comparisons must focus on unseen sources.
 
-### 5.3 它弱在哪
+### 5.3 Where it stays weak
 
-| 第 1 组来源的检出，误报 0.5% | DeBERTa xsmall，种子 1 | `k2`，种子 1 | `k2`，3 个种子平均 |
-|---|---:|---:|---:|
+| Group 1 unseen-source recall (0.5% FPR) | DeBERTa xsmall, seed 1 | `k2`, seed 1 | `k2`, 3-seed mean |
+| --- | ---: | ---: | ---: |
 | NoSQL | **91.1%** | 78.1% | 78.4% |
-| 路径 | 74.7% | **88.9%** | **84.1%** |
-| 反序列化 | 73.3% | 74.1% | 71.3% |
+| Path traversal | 74.7% | **88.9%** | **84.1%** |
+| Deserialization | 73.3% | 74.1% | 71.3% |
 
-`k2` 的路径类在三个种子间差得多：88.9%、80.7%、82.8%，都比 DeBERTa 高。13 类的完整对比在[数据表第 10 节](data/distillation.md#10-deberta-老师)。
+`k2`'s path-traversal recall varied noticeably across seeds — 88.9%, 80.7%, and 82.8% — yet all three beat DeBERTa. The full 13-class comparison lives in [Data: Distillation §10](data/distillation.md#10-deberta-teachers).
 
-- **路径类漏的多是扫描探测**，例如 `/wp-config.php.a`、`/webui/.env`，几乎都来自同一个来源。这些值本身没有攻击语法，只有“谁会来要这个文件”能说明问题。
-- **长字段误报集中在 Base64、压缩数据、多次编码的正常内容。** 分词器会把它们切成一长串没有意义的碎片。
-- **分词器会把换行和连续空格压成一个空格**，所有大小的 DeBERTa-v3 都一样。靠换行区分的攻击，例如 CRLF 注入，它先天看不全。小模型直接读字节，没有这个问题，这可能是两者互补的原因之一。
+- **Most missed path-traversal items are scanner probes** such as `/wp-config.php.a` and `/webui/.env`, almost all from a single source. They contain no attack syntax; only knowing "who would request this file" marks them malicious.
+- **Long-field false positives concentrate on Base64, compressed blobs, and multi-encoded benign payloads.** The subword tokenizer shatters them into long strings of meaningless fragments.
+- **The tokenizer collapses newlines and runs of spaces into a single space** across every DeBERTa-v3 size. Attacks relying on line breaks — such as CRLF injection — are inherently obscured. The small models read raw bytes and do not suffer from this, which is likely one reason the two families complement each other.
 
 ---
 
-## 6. 加大到 base，没有证明更好
+## 6. Scaling up to base: no proven improvement
 
-DeBERTa-v3 有 xsmall、small、base、large 四档。要知道老师是不是已经到顶，最直接的办法是**其他都不变，只换大小**。这里跳过 small 直接用 base，差别看得更清楚。
+DeBERTa-v3 comes in four sizes: `xsmall`, `small`, `base`, and `large`. The cleanest way to check whether the teacher has hit diminishing returns is to **hold everything fixed and change only model size**. We skipped `small` and jumped straight to `base` to make any gap unmistakable.
 
-| | xsmall | base |
-|---|---:|---:|
-| 层数、注意力头、宽度 | 12 层、6 头、384 | 12 层、12 头、768 |
-| 参数 | 约 7,100 万 | 约 1.84 亿 |
-| 最高学习率 | 0.00005 | 0.00003，按常规随模型变大而调低 |
-| 训练数据、喂法、种子 | 相同 | 相同 |
+| | `xsmall` | `base` |
+| --- | ---: | ---: |
+| Layers, attention heads, hidden width | 12 layers, 6 heads, 384 | 12 layers, 12 heads, 768 |
+| Parameters | ~71M | ~184M |
+| Peak learning rate | `5e-5` (0.00005) | `3e-5` (0.00003), lowered conventionally for larger width |
+| Data, benign feeding, seed | Identical | Identical |
 
-结果，口径和 5.2 节的表相同，各 1 个种子：
+Results under the exact same evaluation protocol as §5.2, 1 seed each:
 
-| | 选拔集 0.1% | 第 1 组 0.1% | 选拔集 0.5% | 第 1 组 0.5% | 平均 | 长字段误报 |
-|---|---:|---:|---:|---:|---:|---:|
+| Model | Select 0.1% | Group 1 0.1% | Select 0.5% | Group 1 0.5% | Mean | Long-field FPR |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
 | DeBERTa xsmall | 98.1% | 83.9% | 99.3% | 92.8% | 93.53 | **0.46%** |
 | DeBERTa base | **98.9%** | **85.5%** | **99.6%** | **93.1%** | **94.26** | 1.03% |
-| `k2` + xsmall 合用 | 99.1% | 89.0% | 99.6% | **94.9%** | 95.63 | **0.14%** |
-| `k2` + base 合用 | **99.5%** | **89.7%** | **99.7%** | 94.4% | **95.78** | 0.30% |
+| `k2` + xsmall ensemble | 99.1% | 89.0% | 99.6% | **94.9%** | 95.63 | **0.14%** |
+| `k2` + base ensemble | **99.5%** | **89.7%** | **99.7%** | 94.4% | **95.78** | 0.30% |
 
-| 平均分的差 | | 95% 区间 | 能确定吗 |
-|---|---:|---|---|
-| base 比 xsmall | +0.73 | [−0.82, 2.13] | **不能** |
-| `k2` + base 比 `k2` + xsmall | +0.15 | [−0.59, 0.96] | **不能** |
-| `k2` + xsmall 比单独的 xsmall | +2.10 | [1.01, 3.27] | 能 |
+| Mean-score delta | Delta | 95% CI | Conclusive? |
+| --- | ---: | --- | --- |
+| `base` minus `xsmall` | +0.73 | [−0.82, 2.13] | **No** |
+| `k2` + `base` minus `k2` + `xsmall` | +0.15 | [−0.59, 0.96] | **No** |
+| `k2` + `xsmall` minus `xsmall` alone | +2.10 | [1.01, 3.27] | Yes |
 
-- **四项 base 都略高，但差距小到分不清是不是碰巧。** 区间还没算上换种子的波动，小模型换一个种子，这个平均分就能差 0.4–1.3。
-- **合用时，大一档没有带来好处。** 想要更强的老师，加一个结构不同的小模型比加大 DeBERTa 可靠，也便宜得多。
-- **base 的长字段误报看着高，主要是同一个值在重复。** 0.5% 档误报的 185 条请求里，120 条来自同一来源的两个几乎一样的长 token；去掉后是 0.36%，和 xsmall 差不多。
-- **弱点没变**：路径类仍只认出 70.4%（xsmall 74.7%，`k2` 三个种子平均 84.1%），扫描探测没有因为模型加大而好转。
+- **All four sub-metrics are slightly higher for `base`, but too close to rule out chance.** That interval does not even include seed variance — changing a single seed on the small models already moves this mean by 0.4–1.3 points.
+- **When ensembled, scaling up brought no benefit.** Pairing with an architecturally different small model is far more reliable and far cheaper than scaling DeBERTa up.
+- **`base`'s high long-field FPR is mostly one repeated token.** Out of 185 false-positive requests at 0.5% FPR, 120 came from two nearly identical long tokens from a single source; excluding them drops it to 0.36%, close to `xsmall`.
+- **Weaknesses did not budge**: path-traversal recall stayed at 70.4% (`xsmall` 74.7%, `k2` 3-seed mean 84.1%); scaling did not fix scanner probes.
 
-**所以老师定为 xsmall，单独用；要最准就和 `k2` 合用。** 按事先定的规则，base 没有明显更好，就不再补另外两组来源和其他种子。
+**We therefore lock `xsmall` as the standalone teacher, and pair it with `k2` when maximum accuracy is needed.** Per our pre-committed rule, since `base` failed to prove a clear win, we did not spend compute training the remaining two unseen-source groups or additional seeds.
 
-**这能不能说明 xsmall 是最优的？不能。** 只能说，在这份数据上试过的做法里它最划算：换喂法收益很大，加大模型收益很小。small 和 large 没有试过。DeBERTa 的抗填充没有测。
-
----
-
-## 7. 训练大模型的工程经验
-
-H100 94 GB，批大小 256，每轮约 35 万行。
-
-| 问题 | 原因 | 办法 |
-|---|---|---|
-| 时间总是估少 | 只算了训练，漏了每轮开始前**给 185 万个正常值打分挑难例**。base 每轮训练约 15 分钟，打分约 23 分钟 | 以第 2 轮的实测时间为准；第 1 轮不挑难例，会低估一半以上 |
-| 打分比训练还慢 | 短内容被补齐到 48、128、512 三档，约四分之一以上的计算花在空白上 | 打分时改成 12 档，快约 25%（xsmall 实测，6 万个值从 35.7 秒降到 26.9 秒），选拔集成绩不变。训练时每批太小，仍用 3 档 |
-| 每次启动都要等分词 | 几百万个值，单次要好几分钟 | 词元按内容的哈希存到磁盘，各档 DeBERTa 共用一份 |
-| 小批次很慢 | 按长度分得太细，GPU 大部分时间在启动小任务 | 训练时只分 3 档长度：48、128、512 |
-| base 显存不够 | 长内容多的批次要约 74 GB | 一步超过 30,000 个词元时才用“少存多算”（activation checkpointing），其余照常 |
-| 旁边的任务把训练挤爆 | 显存没有上限 | 旁边的任务限显存不超过 20%，批也调小；能用 CPU 的就用 CPU |
-| 多进程分词反复重启 | 子进程会重新执行主脚本 | 主程序放进 `if __name__ == "__main__"` |
-| 训练中断要从头来 | 一个种子 4 个模型，几小时 | 每个模型单独存盘，重跑同一条命令会接着做 |
-
-**先问“少训练几个也能回答问题吗”，比优化速度更有用。** 比较两档大小时，4 个模型里先训练 2 个就能判断。
+**Does this prove `xsmall` is optimal? No.** It shows only that among options tested on this dataset, it is the best trade-off: better feeding yielded huge returns, scaling size yielded tiny ones. `small` and `large` were not tested, and DeBERTa's padding resistance was not measured.
 
 ---
 
-## 8. 经验
+## 7. Engineering lessons from training larger models
 
-1. **先确认老师比学生强，用同一份考卷。** 旧 DeBERTa 名义上是老师，其实不如学生。
-2. **老师在练过的题上没有信息。** 有标签的数据上蒸馏，等于把标签再教一遍。
-3. **生成的内容要有“不看老师”的对照。** 没有 `b0`，就会把 `b2` 的持平误认为“老师没用”，其实是内容有害、老师在补救。
-4. **大模型也先换喂法，再换大小。** 同样大小、同样的攻击样本，换喂法后选拔集检出在两档预算下提高了约 14 和 9 个百分点；喂法不变、参数加到 2.6 倍，只提高了 0.7 和 0.3 个百分点。
-5. **合用要挑错得不一样的。** 结构和输入方式不同的两个模型，比同一个模型的三个种子更好。
-6. **停止规则要事先定。** `b1`、`b2` 的分数看起来略高，很容易让人一直试下去。
+Hardware: H100 94 GB, batch size 256, ~350k rows per epoch.
+
+| Problem | Root cause | Solution |
+| --- | --- | --- |
+| Runtime consistently underestimated | Counted only training, forgetting the start-of-epoch **hard-benign scoring pass over all 1.85M benign values** (`base`: ~15 min train vs. ~23 min scoring per epoch) | Estimate from actual epoch 2 wall time; epoch 1 skips hard-benign mining and underestimates by more than half |
+| Scoring slower than training | Short strings padded into only 3 buckets (48, 128, 512), wasting over a quarter of FLOPs on padding | Switch scoring to 12 length buckets — ~25% faster (measured on `xsmall`: 60k values dropped from 35.7 s to 26.9 s) with identical selection-half scores; keep 3 buckets for training so microbatches stay full |
+| Every startup waited on tokenization | Tokenizing millions of values took several minutes per run | Cache token IDs on disk keyed by content hash, shared across all DeBERTa sizes |
+| Small batches crawled | Over-fine length bucketing left the GPU kernel-launch bound | Use only 3 buckets during training: 48, 128, 512 |
+| `base` ran out of VRAM | Long-sequence batches needed ~74 GB | Trigger activation checkpointing only on steps exceeding 30,000 tokens; leave normal steps untouched |
+| Co-resident jobs OOM-killed training | No memory cap on side workloads | Cap co-resident GPU memory below 20% with smaller batches, or move them to CPU |
+| Multiprocess tokenization kept re-launching main | Spawned worker processes re-executed top-level script code | Guard entry point with `if __name__ == "__main__"` |
+| Interrupted runs had to restart from scratch | 4 checkpoints per seed take hours | Save each checkpoint independently so rerunning the exact command resumes where it left off |
+
+**Asking "can fewer checkpoints answer the question?" beats micro-optimizing speed.** Comparing two model sizes only required training 2 of the 4 checkpoints to reach a clear verdict.
 
 ---
 
-## 9. 重跑方法
+## 8. Lessons learned
 
-先按 [08 篇第 13 节](08-student-path.md#13-最终配方和重跑方法)生成训练集和考卷，再按 [09 篇](09-cnn-path.md)、[10 篇](10-transformer-path.md)训练出老师用的小模型，然后：
+1. **Verify the teacher actually beats the student on the exact same exam.** Old DeBERTa was a teacher in name only — it lagged behind the student.
+2. **A teacher adds zero information on items it already gets right.** Distilling on labeled training data simply repeats the ground-truth labels.
+3. **Synthetic unlabeled inputs require a no-teacher control.** Without `b0`, `b2`'s tie would look like "the teacher does nothing," when in truth the inputs caused harm and the teacher repaired it.
+4. **Even for large pretrained models, fix benign feeding before scaling size.** At fixed size and identical attacks, better feeding lifted selection-half recall by ~14 and ~9 pp across the two FPR budgets; keeping feeding fixed and scaling parameters 2.6× lifted it by only 0.7 and 0.3 pp.
+5. **Ensemble models that fail differently.** Two models with different architectures and input representations beat three seeds of the same model.
+6. **Commit to stopping rules beforehand.** `b1` and `b2` looked slightly higher on point estimates — tempting enough to keep tweaking forever without a clear rule.
+
+---
+
+## 9. How to reproduce
+
+First generate the training pool and exams per [Doc 08 §13](08-student-path.md#13-final-recipe-and-how-to-reproduce), then train the small-model teachers per [Doc 09](09-cnn-path.md) and [Doc 10](10-transformer-path.md), and run:
 
 ```bash
 cd experiments/distill
 alias py=../../.venv/bin/python
 
-py mix.py                # 混合内容；mix.py padded 生成带填充的版本
+py mix.py                # spliced inputs; `mix.py padded` generates padded versions
 py score.py k2_j2 mixed transformer:k2_splicehard cnn:j2_shape_slide
 py run.py try b2_split teacher=k2_j2 copies=../distill/mixed free=300000
 
-# 老师
+# Teachers
 py teacher.py deberta_pad hard_share=0.2 augment=0.3 copies=padded even_copies=true
 py teacher.py deberta_base base=microsoft/deberta-v3-base lr=3e-5 \
    hard_share=0.2 augment=0.3 copies=padded even_copies=true
 ```
 
-权重和分数在本机 `/data/wafi-work/distill`，不进仓库。
+Checkpoints and teacher scores are stored locally under `/data/wafi-work/distill` and excluded from git.
 
-| 文件 | 做什么 |
-|---|---|
-| `mix.py` | 生成混合内容 |
-| `score.py` | 让老师给训练集、填充版、混合内容打分 |
-| `distill.py` | 学生的损失和抽样 |
-| `run.py`、`champion.json` | 训练、比较；没有换过擂主，仍是 `t2_pad3` |
-| `deberta.py`、`teacher.py` | DeBERTa 老师的模型和训练入口 |
+| File | Role |
+| --- | --- |
+| `mix.py` | Generates spliced mixtures |
+| `score.py` | Scores training, padded, and spliced data with the teacher |
+| `distill.py` | Student distillation loss and sampling |
+| `run.py`, `champion.json` | Training and comparison harness; champion remains `t2_pad3` |
+| `deberta.py`, `teacher.py` | DeBERTa teacher model wrapper and training CLI |
 
-本文的两张图由 `experiments/transformer/overview_figures.py` 画出，只读仓库里的报告，命令见 [10 篇附录 D](10-transformer-path.md#附录-d脚本和结果文件)。
-
----
-
-## 10. 没解决的问题
-
-- 老师单独用时，长字段误报太高，路径类扫描探测漏得多。
-- DeBERTa 的抗填充没有测。
-- 没有试过用 DeBERTa 教学生，也没有试过教 CNN。
-- 如果以后再做蒸馏，**先解决“给什么内容打分”**：需要真实的、没有标签的新流量，而不是用训练样本拼出来的内容。
-- 老师还可以用来**找标错的数据和挑值得人工看的样本**，这不要求学生能学会，可能比蒸馏更划算。没有试过。
+Both charts in this document are rendered by `experiments/transformer/overview_figures.py` strictly from committed JSON reports; see [Doc 10 Appendix D](10-transformer-path.md#appendix-d-scripts-and-result-files) for commands.
 
 ---
 
-## 附录 A：DeBERTa 是什么，怎么接进来的
+## 10. Open questions
 
-**DeBERTa 不是我们从零训练的。** `deberta-v3-xsmall` 和 `deberta-v3-base` 是微软公开的语言模型，已经在大量普通文本上预训练好。我们下载它的权重，在自己的攻击和正常数据上接着训练，也就是**微调**。Student、CNN、Transformer 则是从零训练的。
+- Used alone, the teacher still has high long-field FPR and misses too many path-traversal scanner probes.
+- DeBERTa's padding resistance has not been tested.
+- We have not tried distilling from DeBERTa into Student, nor distilling into CNN.
+- If we revisit distillation later, **solve "what to score" first**: we need real, fresh, unlabeled traffic — not synthetic splices cobbled together from training data.
+- The teacher can also be used to **audit mislabeled data and surface high-value samples for human review** — a use case that does not depend on a small student mimicking it and may deliver better ROI than distillation. Not tried yet.
+
+---
+
+## Appendix A: What DeBERTa is and how we integrated it
+
+**We did not train DeBERTa from scratch.** `deberta-v3-xsmall` and `deberta-v3-base` are publicly released Microsoft language models pretrained on massive general text corpora. We download those weights and continue training on our attack and benign data — i.e., **fine-tuning**. Student, CNN, and Transformer, by contrast, are trained from scratch.
 
 ```mermaid
 flowchart LR
-    V["一个字段的值"] --> T["分词器<br/>切成词元，词表 128,100"]
-    T --> W["每段 510 个词元<br/>相邻两段重叠 64"]
-    W --> D["DeBERTa 主体<br/>12 层注意力<br/>微软预训练，继续训练"]
-    D --> P["取每段开头的向量"]
-    P --> A["是不是攻击：1 个分数<br/>新加的，从零训练"]
-    P --> C["13 类攻击各 1 个分数<br/>新加的，只在训练时用"]
-    A --> M["各段取最高分<br/>就是这个字段的分数"]
+    V["Single field value"] --> T["Tokenizer<br/>subword tokens, vocab 128,100"]
+    T --> W["510-token chunks<br/>64-token overlap"]
+    W --> D["DeBERTa backbone<br/>12 attention layers<br/>Microsoft-pretrained, fine-tuned"]
+    D --> P["Take leading vector<br/>from each chunk"]
+    P --> A["Attack score: 1 logit<br/>newly added, trained from scratch"]
+    P --> C["13-class logits<br/>newly added, training only"]
+    A --> M["Max score across chunks<br/>= field score"]
 ```
 
-| | xsmall | base |
-|---|---:|---:|
-| 层数、每层的注意力头 | 12 层、6 头 | 12 层、12 头 |
-| 宽度；中间层宽度 | 384；1,536 | 768；3,072 |
-| 全部参数 | 70,835,727 | 184,433,679 |
-| 其中词表占 | 4,919 万 | 9,838 万 |
-| 词表以外的网络 | 约 2,165 万 | 约 8,605 万，**4 倍** |
-| 三轮的训练损失，全部数据的模型 | 0.0705 → 0.0117 → 0.0075 | 0.0602 → 0.0098 → 0.0057 |
+| Specification | `xsmall` | `base` |
+| --- | ---: | ---: |
+| Layers and attention heads per layer | 12 layers, 6 heads | 12 layers, 12 heads |
+| Hidden width; intermediate FFN width | 384; 1,536 | 768; 3,072 |
+| Total parameters | 70,835,727 | 184,433,679 |
+| Embedding table share | 49.19M | 98.38M |
+| Non-embedding network | ~21.65M | ~86.05M (**4×**) |
+| Training loss across 3 epochs (full-data model) | 0.0705 → 0.0117 → 0.0075 | 0.0602 → 0.0098 → 0.0057 |
 
-**它和三个小模型的训练代码是同一份**：抽样、难例、填充样本、损失函数、裁判都共用，`experiments/distill/deberta.py` 里只有模型和切词。轮数、学习率这些按大模型另外定，见 [5.1 节](#51-旧的为什么不行)。
+**It shares the exact same training harness as the three small models**: sampling, hard benign mining, padded copies, loss function, and evaluator are all shared; `experiments/distill/deberta.py` contains only the model definition and tokenization. Epoch count and learning rate are adjusted for a large pretrained model (see [Section 5.1](#51-why-the-old-setup-failed)).
 
-**为什么不能上线。** 早先用同一种方法量过一次：处理一条请求，DeBERTa xsmall 的 P50 是 235 ms、P95 是 1,302 ms；同一张表里 Student 的 P50 是 0.48 ms，见[小规模探索的数据](data/shell.md#1-全部类别512-字节窗口换输入还是换模型)。所以它只适合离线当老师。
+**Why it cannot run inline in production.** Measured earlier under the same benchmark harness, DeBERTa xsmall took 235 ms P50 and 1,302 ms P95 per request — versus 0.48 ms P50 for Student in the same table (see [Data: Early Pilots §1](data/shell.md#1-all-classes-512b-window-better-inputs-vs-different-models)). It is strictly an offline teacher.

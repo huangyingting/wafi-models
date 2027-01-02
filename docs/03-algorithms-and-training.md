@@ -1,161 +1,163 @@
-# 03. 算法与训练原理：零公式看懂 7 项核心技术
+# 03. Algorithms & Training Principles: 7 Core Techniques Without Formulas
 
-> **阅读前提**：不需要懂微积分或 PyTorch。本章把我们在 `wafi-models` 中用到的 **7 个核心算法与推理技巧**，全部拆成直观的工程原理和 Mermaid 结构图——让你既知其然，更知其所以然。
+**English** · [中文](zh/03-algorithms-and-training.md)
+
+> **Prerequisites**: No calculus or PyTorch knowledge required. This chapter breaks down the **7 core algorithms and inference techniques** used in `wafi-models` into intuitive engineering principles and Mermaid diagrams—so you understand both what they do and why.
 
 ---
 
-## 算法 1：有界双视图解码器（`common/normalize.py`）——“先剥洋葱，再独立看芯”
+## Algorithm 1: Bounded Dual-View Decoder (`common/normalize.py`) — "Peel the Onion First, Then Inspect the Core Independently"
 
-分析 `v1` 漏报时，近一半未检出的攻击只是做了 URL 编码（`select%20*%20from...`）；而直接把 Base64/Hex 喂给模型既会漏攻击、又会把正常 Base64 误判成攻击。因此我们在训练与推理入口统一加入线性复杂度 $O(N)$、仅 ~40 行（可直接逐字节移植到 Rust）的**有界双视图规范化**：
+When analyzing `v1` misses, nearly half of undetected attacks were simply URL-encoded (`select%20*%20from...`), whereas feeding raw Base64/Hex directly to a model both misses encoded attacks and false-positives on benign Base64. We therefore added a linear-time $O(N)$, ~40-line **bounded dual-view normalizer** (trivially portable byte-for-byte to Rust) at both training and inference entry points:
 
 ```mermaid
 flowchart LR
-    IN["原始字段<br/>[SLOT:QUERY] [METHOD:GET] &lt;val&gt;"] --> U["① 2 轮有界 URL 解码<br/>(%20 / %252e%252e%252f)"]
-    U --> H["② HTML 实体 + JSON \\u00XX 解码<br/>(&amp;lt; / \\u007b\\u007b → {{)"]
-    H --> V1["主视图：解码后原文"]
-    H --> B{"含合法可读<br/>Base64 / Hex 片段?"}
-    B -- "是（≥90% 可读 ASCII，<br/>自动忽略随机加密 Token/JWT）" --> V2["独立子视图（最多 2 个）：<br/>[SLOT:...] &lt;解码后明文&gt;"]
-    B -- "否（99% 普通请求）" --> MAX["独立打分取 max"]
+    IN["Raw field<br/>[SLOT:QUERY] [METHOD:GET] &lt;val&gt;"] --> U["① 2-round bounded URL decode<br/>(%20 / %252e%252e%252f)"]
+    U --> H["② HTML entity + JSON \\u00XX decode<br/>(&amp;lt; / \\u007b\\u007b → {{)"]
+    H --> V1["Primary view: decoded text"]
+    H --> B{"Contains valid readable<br/>Base64 / Hex span?"}
+    B -- "Yes (≥90% printable ASCII,<br/>ignores random crypto tokens/JWTs)" --> V2["Independent sub-views (up to 2):<br/>[SLOT:...] &lt;decoded plaintext&gt;"]
+    B -- "No (99% of ordinary requests)" --> MAX["Score independently &amp; take max"]
     V1 --> MAX
     V2 --> MAX
 ```
 
-### 为什么必须“独立子视图取 `max`”，而不是拼在原文后面？
-- **血泪实测对比**：
-  - 把解码结果拼在原文后面（`<长Base64外壳> [B64:] <短攻击>`）时，长达 1.3–2 倍的编码外壳在 Student 词袋求和里直接把攻击特征稀释掉——Base64 检出率只有 **`20.4%`**、Hex 只有 **`7.6%`**！
-  - 改成 **独立子视图单独打分取 `max`**（零重训、仅 5 行推理代码）后，Student 在 Base64 和 Hex 上的检出率立刻飙到 **`97.2% – 97.6%`**，而编码良性的两个视图都是良性，误报率维持在 **`0.0% – 0.4%`**！
-- **JSON `\u00XX` 解码（`v3` 新增）**：专门破解现代 JSON API 的 Unicode 转义绕过——例如 2026 真实 CVE `{"instruction":"\u007b\u007b(969545*938219)|int\u007d\u007d"}` 自动还原为 `{{(969545*938219)|int}}`，被 `wafi-classifier` 当场以 `0.9434` 拦截。
-- **去注释视图（`v4` 新增）**：`un/**/ion` 会额外生成一份去掉注释的文本 `un ion` 单独打分。原文也保留，因为注释本身就是线索。
+### Why must decoded sub-views be scored independently and combined with `max`, instead of appended to the original string?
+- **Hard-won empirical comparison**:
+  - Appending decoded text to the original (`<long Base64 shell> [B64:] <short attack>`) lets the 1.3–2× longer encoded wrapper dilute the attack signal inside the Student's bag-of-n-grams sum—Base64 recall was only **`20.4%`** and Hex only **`7.6%`**!
+  - Switching to **scoring independent sub-views and taking `max`** (zero retraining, 5 lines of inference code) immediately lifted Student recall on Base64 and Hex to **`97.2% – 97.6%`**, while benign encoded values remained benign in both views, keeping FPR at **`0.0% – 0.4%`**!
+- **JSON `\u00XX` decoding (added in `v3`)**: Defeats Unicode-escape evasion in modern JSON APIs—for instance, a real 2026 CVE `{"instruction":"\u007b\u007b(969545*938219)|int\u007d\u007d"}` automatically decodes to `{{(969545*938219)|int}}` and is caught on the spot by `wafi-classifier` at `0.9434`.
+- **Comment-stripped view (added in `v4`)**: Inputs like `un/**/ion` produce an additional comment-stripped view `un ion` scored independently. The original view is kept as well, since comments themselves are a signal.
 
 ---
 
-## 算法 2：教授模型 `DeBERTa-v3-xsmall`（22M）——为什么比大模型小 300 倍却更适合 WAF？
+## Algorithm 2: Teacher Model `DeBERTa-v3-xsmall` (22M) — Why 300× Smaller Than an LLM Works Better for WAF
 
-7B+ 大语言模型要记住百科知识、写诗和对话，体量庞大且单次推理 ~500 ms；而 WAF 只需要一台专门“看懂语法结构与语境”的精密安检仪。
+7B+ LLMs carry encyclopedic knowledge, poetry, and chat skills at ~500 ms per inference; a WAF only needs a precision scanner built to understand syntax and local context.
 
-`DeBERTa-v3-xsmall` 只有 **2,200 万参数**，它的看家本领是 **解耦相对位置注意力（Disentangled Relative Attention）**：
-- 它不仅看“出现了哪些词”，更重点计算**词与词之间的相对位置关系**；
-- 所以同样包含 `SELECT` 和 `FROM`：
-  - `1' UNION SELECT password FROM users--` → 前接引号与 `UNION`、尾接 `--` → 判为 **攻击 (`0.9929`)**；
-  - `Support ticket #9012: customer reported WAF blocked ' OR 1=1-- on /login` → 包裹在自然语言报障句法中 → 判为 **良性 (`0.005–0.03`)**！
-- 上下文长度在 `v2/v3` 中设为 **`max_len = 384` tokens**，足以完整看清一篇工单或长 JSON 载荷；且主仓 `crates/wafi-classifier` 已内置纯 Rust AVX-512 SIMD 推理内核，4 核 CPU 仅 **`5.1–9.4 ms`**！
+`DeBERTa-v3-xsmall` has just **22 million parameters**, and its core strength is **Disentangled Relative Attention**:
+- Rather than looking only at which words appear, it explicitly models **relative positions between tokens**;
+- Thus two strings both containing `SELECT` and `FROM` receive opposite verdicts:
+  - `1' UNION SELECT password FROM users--` → preceded by a quote and `UNION`, terminated by `--` → scored as **Attack (`0.9929`)**;
+  - `Support ticket #9012: customer reported WAF blocked ' OR 1=1-- on /login` → embedded inside natural-language troubleshooting prose → scored as **Benign (`0.005–0.03`)**!
+- Context length was set to **`max_len = 384` tokens** in `v2/v3`, large enough to read a full support ticket or long JSON payload; and `crates/wafi-classifier` in the main gateway repo includes a pure-Rust AVX-512 SIMD inference kernel running in **`5.1–9.4 ms`** on 4 CPU cores.
 
 ---
 
-## 算法 3：Focal Loss + Label Smoothing + 13 门语言多任务学习
+## Algorithm 3: Focal Loss + Label Smoothing + 13-Language Multi-Task Learning
 
 ```mermaid
 flowchart LR
-    X["输入文本 (384 tok)"] --> ENC["DeBERTa-v3-xsmall 编码器"]
-    ENC --> H1["主分类头 (2类: 良性/攻击)<br/>Focal Loss (γ=1.5) + Label Smoothing (0.015)<br/>× 样本权重 w (难例/残差/长尾)"]
-    ENC --> H2["辅助多标签头 (13门独立语言)<br/>Binary Cross-Entropy (权重 0.30)"]
-    H1 --> LOSS["总损失 = 主损失 + 0.30 × 语言辅助损失<br/>(严格 FP32 计算 + H100 TF32 防 NaN)"]
+    X["Input text (384 tok)"] --> ENC["DeBERTa-v3-xsmall Encoder"]
+    ENC --> H1["Primary head (2-class: benign/attack)<br/>Focal Loss (γ=1.5) + Label Smoothing (0.015)<br/>× sample weight w (hard benign / residual / long-tail)"]
+    ENC --> H2["Auxiliary multi-label head (13 independent languages)<br/>Binary Cross-Entropy (weight 0.30)"]
+    H1 --> LOSS["Total loss = primary loss + 0.30 × language aux loss<br/>(strict FP32 compute + H100 TF32 to prevent NaN)"]
     H2 --> LOSS
 ```
 
-1. **Focal Loss（$\gamma = 1.5$）——“会的题跳过，专啃错题本”**：
-   - 模型已经 99% 把握答对的简单题，系数 $(1 - p_t)^{1.5}$ 自动趋近于 `0`；把绝大部分梯度留给难分边界的灰区样本。
-2. **Label Smoothing（`0.015`）——“留 1.5% 谦虚余地，消除阈值断崖”**：
-   - 硬 `0/1` 标签会把神经网络逼成“极端偏执狂”（分数全堆在 `0.0001` 和 `0.9999`，导致 `v2` 在 `0.5%` 档阈值 `0.034` 与 `0.1%` 档 `0.980` 之间断崖式跳变）。
-   - 加入 `0.015` 标签平滑后，目标变成 `0.0075 / 0.9925`：**虽然训练 loss 绝对数值会略高（存在理论底噪），但概率分布变得极其顺滑**，灰区级联区间极好调控！
-3. **13 门语言多任务 + 8 门长尾语言加权（`×1.35`）**：
-   - 同时监督 13 门语言标签，迫使模型学懂语法本质；并对样本偏少的 8 门长尾语言（`deser / ssrf / code / lookup / ldap / xpath / template / nosql`）额外加权 `1.35×`，后来的消融显示，去掉它（连同残差加权）成绩没有明显变化。
+1. **Focal Loss ($\gamma = 1.5$) — "Skip the easy questions, drill the mistakes"**:
+   - Easy examples the model already gets right with 99% confidence have $(1 - p_t)^{1.5} \approx 0$, focusing gradient updates on ambiguous gray-zone examples.
+2. **Label Smoothing (`0.015`) — "Leave 1.5% humility to eliminate threshold cliffs"**:
+   - Hard `0/1` targets push neural networks to extreme confidence (piling scores at `0.0001` and `0.9999`, which caused `v2` to jump off a cliff between `0.034` at 0.5% FPR and `0.980` at 0.1% FPR).
+   - Smoothing targets to `0.0075 / 0.9925` raises the floor of raw training loss slightly, **yet produces a much smoother probability distribution**, making gray-zone cascade thresholds far easier to tune.
+3. **13-language multi-task head + 8 long-tail language up-weighting (`×1.35`)**:
+   - Supervising all 13 attack languages forces the model to learn underlying syntax; 8 rarer languages (`deser / ssrf / code / lookup / ldap / xpath / template / nosql`) were up-weighted by `1.35×`. Later ablations showed removing this (together with residual weighting) caused no measurable drop.
 
 ---
 
-## 算法 4：双轮“查漏补缺”闭环（`wafi-semantic` 残差加权 + 超级难负样本挖掘）
+## Algorithm 4: Two-Round "Fill-the-Gaps" Loop (`wafi-semantic` Residual Weighting + Super-Hard Negative Mining)
 
 ```mermaid
 flowchart LR
-    subgraph P1["第 1 轮前：与确定性引擎残差互补 (wafi-ml tag-residual)"]
-        GW["真实 wafi-gateway<br/>(wafi-semantic)"] -->|"全量扫描 208,621 条唯一训练值"| RW["漏报攻击 3,675 条 → 权重 ×2.2<br/>误报良性 751 条 → 权重 ×2.5"]
+    subgraph P1["Before Round 1: Residual Complementarity with Deterministic Engine (wafi-ml tag-residual)"]
+        GW["Real wafi-gateway<br/>(wafi-semantic)"] -->|"Full scan of 208,621 unique training values"| RW["3,675 missed attacks → weight ×2.2<br/>751 benign FPs → weight ×2.5"]
     end
-    RW --> R1["Teacher 第 1 轮训练 (3 Epochs)"]
-    R1 --> MINE["第 2 轮前：Super-Hard Negative Mining<br/>扫描 100,000 条未见全通道良性流量"]
-    MINE -->|"仅检出 97 条 p ≥ 0.20 (0.097%)"| R2["Teacher 第 2 轮低学习率精调<br/>(97 条难负样本 ×2.5 + 原训练集回放)"]
-    R2 --> EXP["得到 Teacher"]
+    RW --> R1["Teacher Round 1 training (3 Epochs)"]
+    R1 --> MINE["Before Round 2: Super-Hard Negative Mining<br/>Scan 100,000 unseen benign traffic values across all surfaces"]
+    MINE -->|"Found only 97 values with p ≥ 0.20 (0.097%)"| R2["Teacher Round 2 low-LR fine-tuning<br/>(97 hard negatives ×2.5 + original train replay)"]
+    R2 --> EXP["Export Teacher"]
 ```
 
-- **残差互补的意义**：线上 AI 不是替代 `wafi-semantic`，而是补齐它的盲区。用真实 `wafi-gateway` 提前扫一遍训练集，把 AI 的容量精准砸在 `wafi-semantic` 漏掉的那 `5.89%` 攻击和误杀的 `0.514%` 良性上。**实测效果：** 单种子消融里看不出明显好处，见 [04 篇](./04-iterations-and-lessons.md#五每次只改一处哪些技巧真的有用)。
-- **超级难负样本挖掘的意义**：3 轮训完后再拿 10 万条从未见过的真实良性流量“找茬”，把仅存的 **97 条长得最像黑客的好人** 回炉精调 1 轮。
+- **Intent of residual complementarity**: Online AI supplements `wafi-semantic` rather than replacing it. Scanning the training set through the real `wafi-gateway` ahead of time focuses capacity on the `5.89%` of attacks `wafi-semantic` misses and the `0.514%` of benign values it false-positives on. **Measured result:** single-seed ablation showed no clear benefit; see [Document 04](./04-iterations-and-lessons.md#5-changing-one-thing-at-a-time-which-techniques-actually-help).
+- **Intent of super-hard negative mining**: After 3 epochs, scanning 100,000 unseen benign traffic values pulls out the **97 most attack-like benign strings** for 1 low-learning-rate refinement epoch.
 
 ---
 
-## 算法 5：Student——不用分词器的小模型（`v4` 起）
+## Algorithm 5: Student — A Tokenizer-Free Small Model (`v4` Onward)
 
-> `v5` 和 `v6` 沿用这个结构和训练配方，只换了数据。
+> `v5` and `v6` keep this exact architecture and training recipe, changing only the dataset.
 
-Student 把文字切成 2–5 个字节的小片段，每个片段查表得到一个向量，汇总后交给一个很小的神经网络打分。
+Student slices text into 2–5 byte n-grams, looks up an embedding vector for each n-gram in a hash table, pools them, and scores the pooled representation with a tiny neural network.
 
 ```mermaid
 flowchart LR
-    IN["字段值"] --> N["① 规范化<br/>解码 URL / HTML / JSON 转义<br/>去注释、合并空白、转小写"]
-    N --> W["② 切窗口<br/>每 128 字节一个，前后重叠 64"]
-    W --> H["③ 查表<br/>每个 2–5 字节片段<br/>哈希到 65,536 个桶之一"]
-    H --> P["④ 汇总<br/>求和 ÷ √片段数，再拼上逐位最大值"]
-    P --> M["⑤ 小型网络打分"]
-    M --> X["⑥ 所有窗口取最高分"]
+    IN["Field value"] --> N["① Normalize<br/>Decode URL / HTML / JSON escapes<br/>strip comments, collapse whitespace, lowercase"]
+    N --> W["② Windowing<br/>128-byte windows, 64-byte overlap"]
+    W --> H["③ Hash lookup<br/>Hash each 2–5 byte n-gram<br/>into one of 65,536 buckets"]
+    H --> P["④ Pool<br/>Sum ÷ √n-gram count, concatenated with elementwise max"]
+    P --> M["⑤ Tiny MLP scorer"]
+    M --> X["⑥ Max score across all windows"]
 ```
 
-`v4` 有四处关键设计，每一处都对应一个真实踩过的坑：
+`v4` introduced four key design choices, each addressing a real failure mode we hit:
 
-### 1. 没有证据就应该判正常
+### 1. Default to benign when there is no evidence
 
-旧模型给 `Foo`、`self`、`admin` 这样的普通短词打出 0.98 的高分。原因有两个，叠在一起才出事：
+Older versions gave ordinary short words like `Foo`, `self`, and `admin` scores as high as `0.98`. Two issues combined to cause this:
 
-- 训练时没见过的片段，向量停留在**随机初始值**；
-- 汇总后又做**长度归一化**，把这点随机噪声放大成满格信号。
+- N-grams unseen during training remained at **random initialization**;
+- Post-pooling **length normalization** then amplified that random noise into a full-strength signal.
 
-`v4` 让向量从接近 0 开始，并且只除以 √片段数，不再归一化。没见过的片段几乎不贡献分数，结果自然落在"正常"一侧。这一处改动同时解决了"换个随机种子，成绩就大幅波动"的问题。
+`v4` initializes embeddings near zero and divides only by √(n-gram count) without length normalization. Unseen n-grams contribute almost nothing, so unknown inputs default naturally to "benign." This single fix also cured wild score swings across random seeds.
 
-### 2. 训练时把攻击藏进噪声
+### 2. Hide attacks inside noise during training
 
-一半的训练样本（攻击和正常都有）会随机拼上普通单词、别的正常内容或随机字符，而且每一轮都重新生成。模型因此学会"不管周围有什么，只看有没有攻击片段"。
+Half of all training samples (both attack and benign) have ordinary words, other benign values, or random characters randomly spliced around them, regenerated every epoch. This teaches the model to look only for attack fragments regardless of surrounding text.
 
-> 必须**两类样本都加**。如果只给攻击加噪声，模型会学成"有噪声就是攻击"。
+> **Both classes must receive noise.** Adding noise only to attacks teaches the model that "noise = attack."
 
-### 3. 小窗口：让攻击者加的字落到别处
+### 3. Smaller windows: push attacker-appended words into other windows
 
-攻击者在攻击后面加一串普通单词，就能把信号冲淡。窗口缩小到 128 字节后，多余的单词会落进**别的窗口**，装着攻击的窗口不受影响。
+Appending ordinary words to an attack dilutes bag-of-n-grams features. Shrinking the window to 128 bytes pushes appended padding words into **other windows**, leaving the window containing the attack intact.
 
-### 4. 训练和上线用同一种打分方式
+### 4. Score the same way during training and inference
 
-一个字段的分数是所有窗口的最高分，训练时也直接优化这个最高分。旧版会从长攻击里随机挑一个窗口标成"攻击"，但很多窗口其实不含攻击，等于在教模型认错。
+A field's score is the maximum across all its windows, and training directly optimizes that maximum. Older versions randomly labeled a single window from a long attack as "attack," even when that window contained no attack bytes—teaching the model to make mistakes.
 
-### 体积与速度
+### Size and speed
 
-- 体积：`int8` 为 `4.16 MiB`，`f16` 为 `8.03 MiB`。
-- 速度：单核 C 参考实现，只用 SSE2，热缓存，不含解码：
+- Model size: `4.16 MiB` (`int8`), `8.03 MiB` (`f16`).
+- Latency: single-core C reference implementation, SSE2 only, warm cache, excluding decoding:
 
-| 字段长度 | 耗时 |
+| Field length | Latency |
 | ---: | ---: |
-| 16 字节 | 2.9 µs |
-| 40 字节 | 4.0 µs |
-| 128 字节 | 8.3 µs |
-| 384 字节 | 41 µs |
+| 16 bytes | 2.9 µs |
+| 40 bytes | 4.0 µs |
+| 128 bytes | 8.3 µs |
+| 384 bytes | 41 µs |
 | 4 KiB | 0.61 ms |
 | 16 KiB | 2.5 ms |
 
-网关里的 Rust 内核还没有写。相邻窗口有一半重叠，合并重复计算可以再降低长内容的耗时。
+The Rust kernel in the gateway has not been written yet. Because adjacent windows overlap by 50%, reusing shared computations can cut long-input latency further.
 
-### 为什么不再用蒸馏
+### Why we stopped using distillation
 
-`v1`–`v3` 用 Teacher 的打分来教 Student。3 个种子的对比里看不出稳定好处，所以 `v4` 直接用标签训练，流程更简单。
-
----
-
-## 算法 6：Teacher 的长内容处理
-
-Teacher 一次最多读 384 个 token。旧实现按 1152 字节切窗口，但 88% 的长攻击窗口超过 384 token，后半段被直接丢掉。现在改为**按 token 切窗口**，前后重叠 64 个 token，保证每个 token 都被读到。
+`v1`–`v3` used Teacher logits to distill into Student. Three-seed comparisons showed no consistent benefit, so `v4` switched to training directly on ground-truth labels, simplifying the pipeline.
 
 ---
 
-## 算法 7：阈值按"请求"来定，不按"字段"
+## Algorithm 6: Long-Content Handling in the Teacher
 
-一个请求有很多字段，任何一个误报，整个请求就被误拦。如果按字段设定 0.1% 的误报率，一个有 10 个字段的请求，误报率可能接近 1%。
-
-所以 `wafi-ml evaluate` 用 `val` 里的**正常请求**定阈值：先取每个请求所有字段的最高分，再选出满足误报预算的阈值。
+The Teacher reads at most 384 tokens at once. The older implementation sliced windows at 1,152 bytes, yet 88% of long attack windows exceeded 384 tokens and silently truncated the tail. Windowing is now **token-based** with a 64-token overlap, guaranteeing every token is seen.
 
 ---
 
-> **上一篇**：[02. 数据工程](./02-data-engineering.md) · **下一篇**：[04. 迭代复盘（`v1 → v6`）：真实成绩、更正与经验](./04-iterations-and-lessons.md)
+## Algorithm 7: Calibrating Thresholds Per Request, Not Per Field
+
+A single HTTP request contains many fields; a false positive on any one blocks the whole request. Setting a 0.1% per-field FPR on a 10-field request produces nearly a 1% per-request FPR.
+
+Therefore `wafi-ml evaluate` calibrates thresholds on **whole benign requests** in `val`: first taking the maximum score across all fields in each request, then selecting the threshold that satisfies the request-level FPR budget.
+
+---
+
+> **Previous**: [02. Data Engineering](./02-data-engineering.md) · **Next**: [04. Iteration Retrospective (`v1 → v6`): Real Scores, Corrections, and Lessons](./04-iterations-and-lessons.md)

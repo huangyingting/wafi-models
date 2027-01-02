@@ -1,0 +1,91 @@
+# WaFi Models
+
+[English](README.md) · **中文**
+
+Model training, calibration, evaluation and SafeTensors export for WaFi.
+
+Part of WaFi's 3-repository architecture:
+1. **`huangyingting/wafi-datasets`** (`public`) — Reproducible dataset pipeline & fair multi-WAF benchmark suite
+2. **`huangyingting/wafi-models`** (`public`, this repo) — GPU training, calibration, evaluation & model cards
+3. **`huangyingting/wafi`** (`private`) — Pure-Rust zero-dependency SIMD gateway & inference runtime (`crates/wafi-classifier`)
+
+---
+
+## Architecture & Engineering Docs (深入浅出指南)
+
+**Result so far:** training has ended. The offline winner at finding attacks on its own is the small Transformer `k2_splicehard`; it is not released and the gateway cannot run it yet. The released model is still Student `v6` ([MODEL_CARD.md](MODEL_CARD.md)).
+
+Zero ML/LLM background required. The documents are in Chinese, in four layers from conclusions to raw numbers — start at [**`docs/README.md`**](docs/zh/README.md), or go straight to:
+
+| I want… | Read |
+| --- | --- |
+| The conclusions, what works, and the checklist for the next training | [**12. 训练经验总表**](docs/zh/12-training-playbook.md) |
+| How the **model** was chosen, step by step | [**13. 模型训练全程**](docs/zh/13-how-we-got-here.md) |
+| How the **data** was cleaned, why, and what each change brought | [**14. 数据处理全程**](docs/zh/14-data-journey.md) |
+| One model in depth: data, architecture, recipe, how to rerun | [08 Student](docs/zh/08-student-path.md) · [09 CNN](docs/zh/09-cnn-path.md) · [10 Transformer](docs/zh/10-transformer-path.md) · [11 Distillation & teacher](docs/zh/11-distillation-and-teacher.md) |
+| The reasoning of every round, and every number | [`docs/rounds/`](docs/zh/rounds/student.md) · [`docs/data/`](docs/zh/data/README.md) |
+| Terms, exams and scoring rules | [**00. 用词、考卷和评分规则**](docs/zh/00-terms-and-scoring.md) |
+| Architecture and the released `v1`–`v6` models | [01 Architecture](docs/zh/01-architecture.md) · [02 Data](docs/zh/02-data-engineering.md) · [03 Algorithms](docs/zh/03-algorithms-and-training.md) · [04 Iterations](docs/zh/04-iterations-and-lessons.md) · [05 Roadmap](docs/zh/05-industry-insights-and-roadmap.md) · [06 Troubleshooting](docs/zh/06-troubleshooting-casebook.md) |
+
+See also: [MODEL_CARD.md](MODEL_CARD.md) · [CONVENTIONS.md](CONVENTIONS.md) · [reports/README.md](reports/README.md)
+
+---
+
+## Model Families
+
+| Family | Module | Purpose | Target Runtime |
+| --- | --- | --- | --- |
+| **WAF Attack Detector** | `src/wafi_models/waf_attack/` | Hashed n-gram Student (`4.2 MiB` `int8`) that supplements `wafi-semantic`; optional `DeBERTa-v3-xsmall` Teacher | Rust Student kernel (not written yet); `crates/wafi-classifier` for the Teacher |
+| **WAF Attack Detector, offline candidate** | `experiments/transformer/` | Small convolution + attention model `k2_splicehard`, chosen for what it detects on its own; not released | Not written yet |
+| **Prompt Guard** *(planned)* | `src/wafi_models/prompt_guard/` | LLM prompt-injection & jailbreak classifier | `crates/wafi-classifier` |
+| **Response DLP** *(planned)* | `src/wafi_models/response_dlp/` | Context-aware PII / secret leakage disambiguation | `wafi-semantic::response` |
+
+---
+
+## Quickstart
+
+```bash
+uv sync --extra dev
+
+# 1. Inspect configs and GPU availability
+uv run wafi-ml status
+
+# 2. Run fast CPU Char N-gram TF-IDF data-quality baseline (~2 min)
+uv run wafi-ml baseline \
+  --data-dir ../wafi-datasets/artifacts/03_ml/semantic_cascade_v1 \
+  --out reports/waf_attack_tfidf_v6.json
+
+# 3. (Optional, Teacher only) Tag the values that wafi-semantic misses, for example weighting
+uv run wafi-ml tag-residual \
+  --data-dir ../wafi-datasets/artifacts/03_ml/semantic_cascade_v1 \
+  --wafi-bin /path/to/wafi-gateway \
+  --out checkpoints/wafi_semantic_residual.json
+
+# 4. Train the Student, one run per seed (about 5 minutes each on one GPU)
+uv run wafi-ml train-student --config configs/waf_attack_student_v6.yaml --seeds 1 2 3
+
+# 4b. Choose between candidates on `val` only (about 1 minute). Keep the exams below for the final model.
+uv run wafi-ml select \
+  --models a=checkpoints/candidate-a b=checkpoints/candidate-b \
+  --data-dir ../wafi-datasets/artifacts/03_ml/semantic_cascade_v1 \
+  --formats ../wafi-datasets/registry/benign_formats.tsv
+
+# 5. (Optional) Train the DeBERTa-v3 Teacher with hard-negative mining
+uv run wafi-ml train-teacher --config configs/waf_attack_teacher_v3.yaml
+
+# 6. Collect the verdicts of the WAF engine the model will assist (gateway must be running)
+(cd ../wafi-datasets && uv run wafi-ds --raw-root /path/to/testdata benchmark replay \
+  --engine wafi-semantic --out-dir /path/to/verdicts --save-verdicts)
+
+# 7. Compare models on the same requests at the same false-positive budget, including evasion tests
+uv run wafi-ml evaluate \
+  --models v5=checkpoints/wafi-attack-student-v5 v6=checkpoints/wafi-attack-student-v6 \
+  --datasets-repo ../wafi-datasets --raw-root /path/to/testdata \
+  --engine-verdicts /path/to/verdicts \
+  --out reports/waf_attack_evaluation_v6.json
+
+# 8. Publish trained weights to HuggingFace Model Hub (private by default; add --public to publish openly)
+uv run wafi-ml publish-hf \
+  --model-dir checkpoints/wafi-attack-student-v6/seed1 \
+  --repo-id huangyingting/wafi-attack-student
+```

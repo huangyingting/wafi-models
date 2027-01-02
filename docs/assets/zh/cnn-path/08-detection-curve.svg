@@ -1,0 +1,337 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="915px" height="485px" viewBox="0 0 732.32 387.81" version="1.1" role="img">
+ <title>全误报率区间上 CNN j2 与 Student a3 的检出曲线</title><defs>
+  <style type="text/css">*{stroke-linejoin: round; stroke-linecap: butt}</style>
+ </defs>
+ <rect x="0.5" y="0.5" width="731.32" height="386.81" rx="12" ry="12" fill="#ffffff" stroke="#e2e8f0" stroke-width="1" /><g id="figure_1" transform="translate(22.00, 22.00)">
+  <g id="axes_1">
+   <g id="patch_2">
+    <path d="M 63 299.808  L 355.285714 299.808  L 355.285714 55.872  L 63 55.872  z " style="fill: #ffffff" />
+   </g>
+   <g id="matplotlib.axis_1">
+    <g id="xtick_1">
+     <g id="line2d_1" />
+     <g id="text_1">
+      <text style="font-size: 10px; font-family: 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans CJK SC', 'WenQuanYi Zen Hei', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; text-anchor: middle; fill: #64748b" x="76.285714" y="313.806047" transform="rotate(-0 76.285714 313.806047)">0.02%</text>
+     </g>
+    </g>
+    <g id="xtick_2">
+     <g id="line2d_2" />
+     <g id="text_2">
+      <text style="font-size: 10px; font-family: 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans CJK SC', 'WenQuanYi Zen Hei', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; text-anchor: middle; fill: #64748b" x="153.738159" y="313.806047" transform="rotate(-0 153.738159 313.806047)">0.1%</text>
+     </g>
+    </g>
+    <g id="xtick_3">
+     <g id="line2d_3" />
+     <g id="text_3">
+      <text style="font-size: 10px; font-family: 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans CJK SC', 'WenQuanYi Zen Hei', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; text-anchor: middle; fill: #64748b" x="231.190603" y="313.806047" transform="rotate(-0 231.190603 313.806047)">0.5%</text>
+     </g>
+    </g>
+    <g id="xtick_4">
+     <g id="line2d_4" />
+     <g id="text_4">
+      <text style="font-size: 10px; font-family: 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans CJK SC', 'WenQuanYi Zen Hei', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; text-anchor: middle; fill: #64748b" x="264.547555" y="313.806047" transform="rotate(-0 264.547555 313.806047)">1%</text>
+     </g>
+    </g>
+    <g id="xtick_5">
+     <g id="line2d_5" />
+     <g id="text_5">
+      <text style="font-size: 10px; font-family: 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans CJK SC', 'WenQuanYi Zen Hei', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; text-anchor: middle; fill: #64748b" x="342" y="313.806047" transform="rotate(-0 342 313.806047)">5%</text>
+     </g>
+    </g>
+    <g id="text_6">
+     <text style="font-size: 10px; font-family: 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans CJK SC', 'WenQuanYi Zen Hei', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; text-anchor: middle; fill: #334155" x="209.142857" y="330.284563" transform="rotate(-0 209.142857 330.284563)">允许的误报率（按整条正常请求）</text>
+    </g>
+   </g>
+   <g id="matplotlib.axis_2">
+    <g id="ytick_1">
+     <g id="line2d_6">
+      <path d="M 63 299.808  L 355.285714 299.808  " clip-path="url(#pbc163ee6b4)" style="fill: none; stroke: #e2e8f0; stroke-opacity: 0.9; stroke-width: 0.8; stroke-linecap: square" />
+     </g>
+     <g id="line2d_7" />
+     <g id="text_7">
+      <text style="font-size: 10px; font-family: 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans CJK SC', 'WenQuanYi Zen Hei', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; text-anchor: end; fill: #334155" x="57" y="303.807023" transform="rotate(-0 57 303.807023)">60</text>
+     </g>
+    </g>
+    <g id="ytick_2">
+     <g id="line2d_8">
+      <path d="M 63 270.768  L 355.285714 270.768  " clip-path="url(#pbc163ee6b4)" style="fill: none; stroke: #e2e8f0; stroke-opacity: 0.9; stroke-width: 0.8; stroke-linecap: square" />
+     </g>
+     <g id="line2d_9" />
+     <g id="text_8">
+      <text style="font-size: 10px; font-family: 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans CJK SC', 'WenQuanYi Zen Hei', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; text-anchor: end; fill: #334155" x="57" y="274.767023" transform="rotate(-0 57 274.767023)">65</text>
+     </g>
+    </g>
+    <g id="ytick_3">
+     <g id="line2d_10">
+      <path d="M 63 241.728  L 355.285714 241.728  " clip-path="url(#pbc163ee6b4)" style="fill: none; stroke: #e2e8f0; stroke-opacity: 0.9; stroke-width: 0.8; stroke-linecap: square" />
+     </g>
+     <g id="line2d_11" />
+     <g id="text_9">
+      <text style="font-size: 10px; font-family: 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans CJK SC', 'WenQuanYi Zen Hei', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; text-anchor: end; fill: #334155" x="57" y="245.727023" transform="rotate(-0 57 245.727023)">70</text>
+     </g>
+    </g>
+    <g id="ytick_4">
+     <g id="line2d_12">
+      <path d="M 63 212.688  L 355.285714 212.688  " clip-path="url(#pbc163ee6b4)" style="fill: none; stroke: #e2e8f0; stroke-opacity: 0.9; stroke-width: 0.8; stroke-linecap: square" />
+     </g>
+     <g id="line2d_13" />
+     <g id="text_10">
+      <text style="font-size: 10px; font-family: 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans CJK SC', 'WenQuanYi Zen Hei', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; text-anchor: end; fill: #334155" x="57" y="216.687023" transform="rotate(-0 57 216.687023)">75</text>
+     </g>
+    </g>
+    <g id="ytick_5">
+     <g id="line2d_14">
+      <path d="M 63 183.648  L 355.285714 183.648  " clip-path="url(#pbc163ee6b4)" style="fill: none; stroke: #e2e8f0; stroke-opacity: 0.9; stroke-width: 0.8; stroke-linecap: square" />
+     </g>
+     <g id="line2d_15" />
+     <g id="text_11">
+      <text style="font-size: 10px; font-family: 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans CJK SC', 'WenQuanYi Zen Hei', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; text-anchor: end; fill: #334155" x="57" y="187.647023" transform="rotate(-0 57 187.647023)">80</text>
+     </g>
+    </g>
+    <g id="ytick_6">
+     <g id="line2d_16">
+      <path d="M 63 154.608  L 355.285714 154.608  " clip-path="url(#pbc163ee6b4)" style="fill: none; stroke: #e2e8f0; stroke-opacity: 0.9; stroke-width: 0.8; stroke-linecap: square" />
+     </g>
+     <g id="line2d_17" />
+     <g id="text_12">
+      <text style="font-size: 10px; font-family: 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans CJK SC', 'WenQuanYi Zen Hei', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; text-anchor: end; fill: #334155" x="57" y="158.607023" transform="rotate(-0 57 158.607023)">85</text>
+     </g>
+    </g>
+    <g id="ytick_7">
+     <g id="line2d_18">
+      <path d="M 63 125.568  L 355.285714 125.568  " clip-path="url(#pbc163ee6b4)" style="fill: none; stroke: #e2e8f0; stroke-opacity: 0.9; stroke-width: 0.8; stroke-linecap: square" />
+     </g>
+     <g id="line2d_19" />
+     <g id="text_13">
+      <text style="font-size: 10px; font-family: 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans CJK SC', 'WenQuanYi Zen Hei', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; text-anchor: end; fill: #334155" x="57" y="129.567023" transform="rotate(-0 57 129.567023)">90</text>
+     </g>
+    </g>
+    <g id="ytick_8">
+     <g id="line2d_20">
+      <path d="M 63 96.528  L 355.285714 96.528  " clip-path="url(#pbc163ee6b4)" style="fill: none; stroke: #e2e8f0; stroke-opacity: 0.9; stroke-width: 0.8; stroke-linecap: square" />
+     </g>
+     <g id="line2d_21" />
+     <g id="text_14">
+      <text style="font-size: 10px; font-family: 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans CJK SC', 'WenQuanYi Zen Hei', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; text-anchor: end; fill: #334155" x="57" y="100.527023" transform="rotate(-0 57 100.527023)">95</text>
+     </g>
+    </g>
+    <g id="ytick_9">
+     <g id="line2d_22">
+      <path d="M 63 67.488  L 355.285714 67.488  " clip-path="url(#pbc163ee6b4)" style="fill: none; stroke: #e2e8f0; stroke-opacity: 0.9; stroke-width: 0.8; stroke-linecap: square" />
+     </g>
+     <g id="line2d_23" />
+     <g id="text_15">
+      <text style="font-size: 10px; font-family: 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans CJK SC', 'WenQuanYi Zen Hei', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; text-anchor: end; fill: #334155" x="57" y="71.487023" transform="rotate(-0 57 71.487023)">100</text>
+     </g>
+    </g>
+    <g id="text_16">
+     <text style="font-size: 10px; font-family: 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans CJK SC', 'WenQuanYi Zen Hei', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; text-anchor: middle; fill: #334155" x="31.007422" y="177.84" transform="rotate(-90 31.007422 177.84)">13 类平均检出率 %</text>
+    </g>
+   </g>
+   <g id="FillBetweenPolyCollection_1">
+    <defs>
+     <path id="mfba7d8837b" d="M 76.285714 -257.326356  L 76.285714 -175.433556  L 83.011605 -224.453076  L 89.828382 -224.453076  L 96.75126 -241.935156  L 103.490825 -241.935156  L 110.359165 -242.109396  L 117.198301 -242.341716  L 123.995672 -242.341716  L 130.810764 -242.341716  L 137.593899 -242.341716  L 144.422104 -243.329076  L 151.219042 -245.187636  L 158.061645 -245.187636  L 164.860158 -245.187636  L 171.685582 -245.187636  L 178.474836 -245.187636  L 185.30573 -245.187636  L 192.117323 -245.187636  L 198.918555 -245.187636  L 205.733556 -245.187636  L 212.546017 -249.543636  L 219.356908 -257.732916  L 226.173685 -257.965236  L 232.985422 -258.081396  L 239.803948 -258.313716  L 246.61374 -259.939956  L 253.42854 -260.056116  L 260.241083 -261.566196  L 267.055675 -261.566196  L 273.867884 -261.566196  L 280.681443 -261.566196  L 287.495687 -261.566196  L 294.308519 -261.566196  L 301.120011 -261.566196  L 307.933306 -266.270676  L 314.747281 -267.722676  L 321.559866 -268.419636  L 328.373283 -268.535796  L 335.186299 -268.535796  L 342 -268.593876  L 342 -269.929716  L 342 -269.929716  L 335.186299 -269.929716  L 328.373283 -269.871636  L 321.559866 -269.116596  L 314.747281 -268.826196  L 307.933306 -268.187316  L 301.120011 -266.270676  L 294.308519 -266.270676  L 287.495687 -266.270676  L 280.681443 -266.270676  L 273.867884 -266.270676  L 267.055675 -266.270676  L 260.241083 -266.270676  L 253.42854 -265.457556  L 246.61374 -265.457556  L 239.803948 -265.457556  L 232.985422 -265.457556  L 226.173685 -265.457556  L 219.356908 -265.109076  L 212.546017 -265.109076  L 205.733556 -265.109076  L 198.918555 -265.109076  L 192.117323 -265.109076  L 185.30573 -264.818676  L 178.474836 -264.818676  L 171.685582 -264.818676  L 164.860158 -264.644436  L 158.061645 -262.146996  L 151.219042 -261.159636  L 144.422104 -261.159636  L 137.593899 -261.159636  L 130.810764 -261.159636  L 123.995672 -261.159636  L 117.198301 -258.604116  L 110.359165 -258.429876  L 103.490825 -258.197556  L 96.75126 -258.139476  L 89.828382 -257.326356  L 83.011605 -257.326356  L 76.285714 -257.326356  z " />
+    </defs>
+    <g clip-path="url(#pbc163ee6b4)">
+     <use xlink:href="#mfba7d8837b" x="0" y="343.806516" style="fill: #2563eb; fill-opacity: 0.14" />
+    </g>
+   </g>
+   <g id="FillBetweenPolyCollection_2">
+    <defs>
+     <path id="me16a0f9469" d="M 76.285714 -216.554196  L 76.285714 -203.950836  L 83.011605 -203.950836  L 89.828382 -214.986036  L 96.75126 -214.986036  L 103.490825 -214.986036  L 110.359165 -214.986036  L 117.198301 -214.986036  L 123.995672 -214.986036  L 130.810764 -214.986036  L 137.593899 -214.986036  L 144.422104 -230.493396  L 151.219042 -238.682676  L 158.061645 -240.599316  L 164.860158 -240.599316  L 171.685582 -240.599316  L 178.474836 -240.599316  L 185.30573 -240.599316  L 192.117323 -240.599316  L 198.918555 -240.599316  L 205.733556 -240.599316  L 212.546017 -243.851796  L 219.356908 -243.909876  L 226.173685 -243.909876  L 232.985422 -243.909876  L 239.803948 -245.013396  L 246.61374 -253.493076  L 253.42854 -253.493076  L 260.241083 -254.712756  L 267.055675 -257.790996  L 273.867884 -257.790996  L 280.681443 -257.790996  L 287.495687 -257.790996  L 294.308519 -257.790996  L 301.120011 -257.790996  L 307.933306 -257.790996  L 314.747281 -258.952596  L 321.559866 -261.450036  L 328.373283 -262.146996  L 335.186299 -264.005556  L 342 -264.005556  L 342 -267.490356  L 342 -267.490356  L 335.186299 -267.141876  L 328.373283 -267.083796  L 321.559866 -267.083796  L 314.747281 -266.793396  L 307.933306 -264.121716  L 301.120011 -263.831316  L 294.308519 -262.553556  L 287.495687 -262.495476  L 280.681443 -261.682356  L 273.867884 -259.823796  L 267.055675 -259.823796  L 260.241083 -258.662196  L 253.42854 -257.849076  L 246.61374 -257.849076  L 239.803948 -257.790996  L 232.985422 -257.152116  L 226.173685 -255.990516  L 219.356908 -255.061236  L 212.546017 -255.061236  L 205.733556 -255.061236  L 198.918555 -255.061236  L 192.117323 -255.061236  L 185.30573 -255.061236  L 178.474836 -255.061236  L 171.685582 -255.061236  L 164.860158 -255.061236  L 158.061645 -254.015796  L 151.219042 -253.086516  L 144.422104 -250.879476  L 137.593899 -248.323956  L 130.810764 -248.323956  L 123.995672 -236.649876  L 117.198301 -236.649876  L 110.359165 -236.649876  L 103.490825 -236.649876  L 96.75126 -236.475636  L 89.828382 -234.094356  L 83.011605 -216.554196  L 76.285714 -216.554196  z " />
+    </defs>
+    <g clip-path="url(#pbc163ee6b4)">
+     <use xlink:href="#me16a0f9469" x="0" y="343.806516" style="fill: #059669; fill-opacity: 0.14" />
+    </g>
+   </g>
+   <g id="line2d_24">
+    <path d="M 76.285714 120.57312  L 83.011605 103.788  L 89.828382 102.16176  L 96.75126 96.06336  L 103.490825 96.00528  L 110.359165 95.88912  L 117.198301 95.77296  L 123.995672 94.90176  L 130.810764 94.2048  L 137.593899 94.2048  L 144.422104 93.74016  L 151.219042 93.0432  L 158.061645 92.7528  L 164.860158 91.93968  L 171.685582 91.82352  L 178.474836 91.82352  L 185.30573 90.66192  L 192.117323 90.60384  L 198.918555 88.86144  L 205.733556 88.28064  L 212.546017 86.59632  L 219.356908 82.2984  L 226.173685 82.008  L 232.985422 81.94992  L 239.803948 81.25296  L 246.61374 80.67216  L 253.42854 80.556  L 260.241083 79.80096  L 267.055675 79.80096  L 273.867884 79.80096  L 280.681443 79.80096  L 287.495687 79.80096  L 294.308519 79.80096  L 301.120011 79.16208  L 307.933306 76.37424  L 314.747281 75.56112  L 321.559866 74.98032  L 328.373283 74.63184  L 335.186299 74.57376  L 342 74.57376  " clip-path="url(#pbc163ee6b4)" style="fill: none; stroke: #2563eb; stroke-width: 2.3; stroke-linecap: square" />
+   </g>
+   <g id="line2d_25">
+    <path d="M 76.285714 133.6992  L 83.011605 132.01488  L 89.828382 118.65648  L 96.75126 117.78528  L 103.490825 117.66912  L 110.359165 117.66912  L 117.198301 117.66912  L 123.995672 117.66912  L 130.810764 113.83584  L 137.593899 113.83584  L 144.422104 105.8208  L 151.219042 100.07088  L 158.061645 98.44464  L 164.860158 97.28304  L 171.685582 97.28304  L 178.474836 97.28304  L 185.30573 97.28304  L 192.117323 97.28304  L 198.918555 97.28304  L 205.733556 97.28304  L 212.546017 96.2376  L 219.356908 95.19216  L 226.173685 94.32096  L 232.985422 91.47504  L 239.803948 90.31344  L 246.61374 87.46752  L 253.42854 87.46752  L 260.241083 86.77056  L 267.055675 85.2024  L 273.867884 84.79584  L 280.681443 84.0408  L 287.495687 83.7504  L 294.308519 83.34384  L 301.120011 82.8792  L 307.933306 82.70496  L 314.747281 81.4272  L 321.559866 80.2656  L 328.373283 79.51056  L 335.186299 78.5232  L 342 77.53584  " clip-path="url(#pbc163ee6b4)" style="fill: none; stroke: #059669; stroke-width: 2.3; stroke-linecap: square" />
+   </g>
+   <g id="line2d_26">
+    <path d="M 153.738159 299.808  L 153.738159 55.872  " clip-path="url(#pbc163ee6b4)" style="fill: none; stroke-dasharray: 4.44,1.92; stroke-dashoffset: 0; stroke: #d97706; stroke-width: 1.2" />
+   </g>
+   <g id="line2d_27">
+    <path d="M 231.190603 299.808  L 231.190603 55.872  " clip-path="url(#pbc163ee6b4)" style="fill: none; stroke-dasharray: 4.44,1.92; stroke-dashoffset: 0; stroke: #d97706; stroke-width: 1.2" />
+   </g>
+   <g id="patch_3">
+    <path d="M 63 299.808  L 355.285714 299.808  " style="fill: none; stroke: #cbd5e1; stroke-width: 0.9; stroke-linejoin: miter; stroke-linecap: square" />
+   </g>
+   <g id="text_17">
+    <text style="font-weight: 700; font-size: 11px; font-family: 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans CJK SC', 'WenQuanYi Zen Hei', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; text-anchor: start; fill: #0f172a" x="63" y="45.872" transform="rotate(-0 63 45.872)">选拔集</text>
+   </g>
+   <g id="legend_1">
+    <g id="line2d_28">
+     <path d="M 271.963902 272.666203  L 281.163902 272.666203  L 290.363902 272.666203  " style="fill: none; stroke: #2563eb; stroke-width: 2.3; stroke-linecap: square" />
+    </g>
+    <g id="text_18">
+     <text style="font-size: 9.2px; font-family: 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans CJK SC', 'WenQuanYi Zen Hei', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; text-anchor: start; fill: #0f172a" x="297.723902" y="275.886203" transform="rotate(-0 297.723902 275.886203)">CNN 擂主 j2</text>
+    </g>
+    <g id="line2d_29">
+     <path d="M 271.963902 286.466203  L 281.163902 286.466203  L 290.363902 286.466203  " style="fill: none; stroke: #059669; stroke-width: 2.3; stroke-linecap: square" />
+    </g>
+    <g id="text_19">
+     <text style="font-size: 9.2px; font-family: 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans CJK SC', 'WenQuanYi Zen Hei', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; text-anchor: start; fill: #0f172a" x="297.723902" y="289.686203" transform="rotate(-0 297.723902 289.686203)">Student a3</text>
+    </g>
+   </g>
+  </g>
+  <g id="axes_2">
+   <g id="patch_4">
+    <path d="M 384.514286 299.808  L 676.8 299.808  L 676.8 55.872  L 384.514286 55.872  z " style="fill: #ffffff" />
+   </g>
+   <g id="matplotlib.axis_3">
+    <g id="xtick_6">
+     <g id="line2d_30" />
+     <g id="text_20">
+      <text style="font-size: 10px; font-family: 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans CJK SC', 'WenQuanYi Zen Hei', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; text-anchor: middle; fill: #64748b" x="397.8" y="313.806047" transform="rotate(-0 397.8 313.806047)">0.02%</text>
+     </g>
+    </g>
+    <g id="xtick_7">
+     <g id="line2d_31" />
+     <g id="text_21">
+      <text style="font-size: 10px; font-family: 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans CJK SC', 'WenQuanYi Zen Hei', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; text-anchor: middle; fill: #64748b" x="475.252445" y="313.806047" transform="rotate(-0 475.252445 313.806047)">0.1%</text>
+     </g>
+    </g>
+    <g id="xtick_8">
+     <g id="line2d_32" />
+     <g id="text_22">
+      <text style="font-size: 10px; font-family: 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans CJK SC', 'WenQuanYi Zen Hei', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; text-anchor: middle; fill: #64748b" x="552.704889" y="313.806047" transform="rotate(-0 552.704889 313.806047)">0.5%</text>
+     </g>
+    </g>
+    <g id="xtick_9">
+     <g id="line2d_33" />
+     <g id="text_23">
+      <text style="font-size: 10px; font-family: 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans CJK SC', 'WenQuanYi Zen Hei', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; text-anchor: middle; fill: #64748b" x="586.061841" y="313.806047" transform="rotate(-0 586.061841 313.806047)">1%</text>
+     </g>
+    </g>
+    <g id="xtick_10">
+     <g id="line2d_34" />
+     <g id="text_24">
+      <text style="font-size: 10px; font-family: 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans CJK SC', 'WenQuanYi Zen Hei', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; text-anchor: middle; fill: #64748b" x="663.514286" y="313.806047" transform="rotate(-0 663.514286 313.806047)">5%</text>
+     </g>
+    </g>
+    <g id="text_25">
+     <text style="font-size: 10px; font-family: 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans CJK SC', 'WenQuanYi Zen Hei', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; text-anchor: middle; fill: #334155" x="530.657143" y="330.284563" transform="rotate(-0 530.657143 330.284563)">允许的误报率（按整条正常请求）</text>
+    </g>
+   </g>
+   <g id="matplotlib.axis_4">
+    <g id="ytick_10">
+     <g id="line2d_35">
+      <path d="M 384.514286 299.808  L 676.8 299.808  " clip-path="url(#pa106d74548)" style="fill: none; stroke: #e2e8f0; stroke-opacity: 0.9; stroke-width: 0.8; stroke-linecap: square" />
+     </g>
+     <g id="line2d_36" />
+    </g>
+    <g id="ytick_11">
+     <g id="line2d_37">
+      <path d="M 384.514286 270.768  L 676.8 270.768  " clip-path="url(#pa106d74548)" style="fill: none; stroke: #e2e8f0; stroke-opacity: 0.9; stroke-width: 0.8; stroke-linecap: square" />
+     </g>
+     <g id="line2d_38" />
+    </g>
+    <g id="ytick_12">
+     <g id="line2d_39">
+      <path d="M 384.514286 241.728  L 676.8 241.728  " clip-path="url(#pa106d74548)" style="fill: none; stroke: #e2e8f0; stroke-opacity: 0.9; stroke-width: 0.8; stroke-linecap: square" />
+     </g>
+     <g id="line2d_40" />
+    </g>
+    <g id="ytick_13">
+     <g id="line2d_41">
+      <path d="M 384.514286 212.688  L 676.8 212.688  " clip-path="url(#pa106d74548)" style="fill: none; stroke: #e2e8f0; stroke-opacity: 0.9; stroke-width: 0.8; stroke-linecap: square" />
+     </g>
+     <g id="line2d_42" />
+    </g>
+    <g id="ytick_14">
+     <g id="line2d_43">
+      <path d="M 384.514286 183.648  L 676.8 183.648  " clip-path="url(#pa106d74548)" style="fill: none; stroke: #e2e8f0; stroke-opacity: 0.9; stroke-width: 0.8; stroke-linecap: square" />
+     </g>
+     <g id="line2d_44" />
+    </g>
+    <g id="ytick_15">
+     <g id="line2d_45">
+      <path d="M 384.514286 154.608  L 676.8 154.608  " clip-path="url(#pa106d74548)" style="fill: none; stroke: #e2e8f0; stroke-opacity: 0.9; stroke-width: 0.8; stroke-linecap: square" />
+     </g>
+     <g id="line2d_46" />
+    </g>
+    <g id="ytick_16">
+     <g id="line2d_47">
+      <path d="M 384.514286 125.568  L 676.8 125.568  " clip-path="url(#pa106d74548)" style="fill: none; stroke: #e2e8f0; stroke-opacity: 0.9; stroke-width: 0.8; stroke-linecap: square" />
+     </g>
+     <g id="line2d_48" />
+    </g>
+    <g id="ytick_17">
+     <g id="line2d_49">
+      <path d="M 384.514286 96.528  L 676.8 96.528  " clip-path="url(#pa106d74548)" style="fill: none; stroke: #e2e8f0; stroke-opacity: 0.9; stroke-width: 0.8; stroke-linecap: square" />
+     </g>
+     <g id="line2d_50" />
+    </g>
+    <g id="ytick_18">
+     <g id="line2d_51">
+      <path d="M 384.514286 67.488  L 676.8 67.488  " clip-path="url(#pa106d74548)" style="fill: none; stroke: #e2e8f0; stroke-opacity: 0.9; stroke-width: 0.8; stroke-linecap: square" />
+     </g>
+     <g id="line2d_52" />
+    </g>
+   </g>
+   <g id="FillBetweenPolyCollection_3">
+    <defs>
+     <path id="mcb214c17e3" d="M 397.8 -179.441076  L 397.8 -138.204276  L 404.525891 -150.342996  L 411.342668 -163.701396  L 418.265546 -172.645716  L 425.005111 -177.640596  L 431.87345 -178.337556  L 438.712586 -179.731476  L 445.509958 -181.183476  L 452.32505 -181.880436  L 459.108185 -183.855156  L 465.93639 -183.855156  L 472.733327 -183.855156  L 479.57593 -183.855156  L 486.374444 -183.855156  L 493.199868 -183.855156  L 499.989121 -184.029396  L 506.820015 -184.029396  L 513.631609 -184.029396  L 520.43284 -184.029396  L 527.247842 -185.829876  L 534.060303 -187.281876  L 540.871194 -188.908116  L 547.68797 -189.779316  L 554.499708 -193.380276  L 561.318234 -195.819636  L 568.128026 -198.607476  L 574.942825 -200.466036  L 581.755369 -200.698356  L 588.569961 -201.395316  L 595.382169 -201.453396  L 602.195729 -209.642676  L 609.009973 -220.445556  L 615.822804 -225.091956  L 622.634297 -227.124756  L 629.447591 -232.003476  L 636.261567 -234.442836  L 643.074152 -235.023636  L 649.887568 -235.023636  L 656.700585 -235.023636  L 663.514286 -235.023636  L 663.514286 -239.902356  L 663.514286 -239.902356  L 656.700585 -239.495796  L 649.887568 -238.624596  L 643.074152 -237.753396  L 636.261567 -236.417556  L 629.447591 -236.417556  L 622.634297 -236.243316  L 615.822804 -231.364596  L 609.009973 -225.498516  L 602.195729 -218.761236  L 595.382169 -218.064276  L 588.569961 -218.064276  L 581.755369 -217.657716  L 574.942825 -217.541556  L 568.128026 -216.728436  L 561.318234 -216.728436  L 554.499708 -215.160276  L 547.68797 -215.160276  L 540.871194 -214.230996  L 534.060303 -212.604756  L 527.247842 -211.326996  L 520.43284 -208.829556  L 513.631609 -208.829556  L 506.820015 -207.726036  L 499.989121 -207.145236  L 493.199868 -205.460916  L 486.374444 -204.822036  L 479.57593 -204.299316  L 472.733327 -201.685716  L 465.93639 -201.685716  L 459.108185 -199.827156  L 452.32505 -199.827156  L 445.509958 -199.827156  L 438.712586 -197.910516  L 431.87345 -191.463636  L 425.005111 -187.049556  L 418.265546 -181.764276  L 411.342668 -181.183476  L 404.525891 -179.499156  L 397.8 -179.441076  z " />
+    </defs>
+    <g clip-path="url(#pa106d74548)">
+     <use xlink:href="#mcb214c17e3" x="0" y="343.806516" style="fill: #2563eb; fill-opacity: 0.14" />
+    </g>
+   </g>
+   <g id="FillBetweenPolyCollection_4">
+    <defs>
+     <path id="m61fd848156" d="M 397.8 -128.098356  L 397.8 -121.651476  L 404.525891 -124.962036  L 411.342668 -127.401396  L 418.265546 -128.156436  L 425.005111 -129.376116  L 431.87345 -129.376116  L 438.712586 -129.376116  L 445.509958 -129.376116  L 452.32505 -138.901236  L 459.108185 -144.593076  L 465.93639 -149.820276  L 472.733327 -150.575316  L 479.57593 -156.615636  L 486.374444 -156.847956  L 493.199868 -162.655956  L 499.989121 -163.120596  L 506.820015 -165.269556  L 513.631609 -176.537076  L 520.43284 -182.228916  L 527.247842 -185.829876  L 534.060303 -187.339956  L 540.871194 -189.198516  L 547.68797 -192.915636  L 554.499708 -195.064596  L 561.318234 -196.632756  L 568.128026 -198.723636  L 574.942825 -200.872596  L 581.755369 -202.789236  L 588.569961 -202.789236  L 595.382169 -202.789236  L 602.195729 -204.531636  L 609.009973 -205.402836  L 615.822804 -205.460916  L 622.634297 -206.854836  L 629.447591 -208.306836  L 636.261567 -208.945716  L 643.074152 -221.549076  L 649.887568 -227.182836  L 656.700585 -231.713076  L 663.514286 -233.803956  L 663.514286 -236.069076  L 663.514286 -236.069076  L 656.700585 -235.023636  L 649.887568 -232.468116  L 643.074152 -231.306516  L 636.261567 -229.796436  L 629.447591 -227.879796  L 622.634297 -225.730836  L 615.822804 -223.930356  L 609.009973 -223.001076  L 602.195729 -218.877396  L 595.382169 -216.612276  L 588.569961 -216.031476  L 581.755369 -215.566836  L 574.942825 -214.579476  L 568.128026 -207.493716  L 561.318234 -205.228596  L 554.499708 -204.531636  L 547.68797 -204.531636  L 540.871194 -204.531636  L 534.060303 -204.531636  L 527.247842 -204.241236  L 520.43284 -200.117556  L 513.631609 -196.748916  L 506.820015 -194.890356  L 499.989121 -193.670676  L 493.199868 -189.314676  L 486.374444 -183.158196  L 479.57593 -181.996596  L 472.733327 -181.531956  L 465.93639 -180.312276  L 459.108185 -174.910836  L 452.32505 -170.845236  L 445.509958 -167.999316  L 438.712586 -163.004436  L 431.87345 -156.557556  L 425.005111 -153.537396  L 418.265546 -144.360756  L 411.342668 -139.598196  L 404.525891 -130.595796  L 397.8 -128.098356  z " />
+    </defs>
+    <g clip-path="url(#pa106d74548)">
+     <use xlink:href="#m61fd848156" x="0" y="343.806516" style="fill: #059669; fill-opacity: 0.14" />
+    </g>
+   </g>
+   <g id="line2d_53">
+    <path d="M 397.8 185.3904  L 404.525891 180.4536  L 411.342668 172.09008  L 418.265546 168.08256  L 425.005111 162.79728  L 431.87345 161.05488  L 438.712586 157.91856  L 445.509958 156.11808  L 452.32505 154.608  L 459.108185 152.5752  L 465.93639 151.58784  L 472.733327 148.62576  L 479.57593 146.88336  L 486.374444 146.24448  L 493.199868 145.77984  L 499.989121 145.08288  L 506.820015 144.61824  L 513.631609 143.74704  L 520.43284 143.34048  L 527.247842 141.19152  L 534.060303 140.088  L 540.871194 138.98448  L 547.68797 137.99712  L 554.499708 136.37088  L 561.318234 134.39616  L 568.128026 133.4088  L 574.942825 132.5376  L 581.755369 132.47952  L 588.569961 132.01488  L 595.382169 131.49216  L 602.195729 128.12352  L 609.009973 120.9216  L 615.822804 115.28784  L 622.634297 112.73232  L 629.447591 109.82832  L 636.261567 108.26016  L 643.074152 107.33088  L 649.887568 107.04048  L 656.700585 106.75008  L 663.514286 106.51776  " clip-path="url(#pa106d74548)" style="fill: none; stroke: #2563eb; stroke-width: 2.3; stroke-linecap: square" />
+   </g>
+   <g id="line2d_54">
+    <path d="M 397.8 218.90256  L 404.525891 216.1728  L 411.342668 209.4936  L 418.265546 207.63504  L 425.005111 198.34224  L 431.87345 197.2968  L 438.712586 194.74128  L 445.509958 192.82464  L 452.32505 188.41056  L 459.108185 184.2288  L 465.93639 180.39552  L 472.733327 176.0976  L 479.57593 172.09008  L 486.374444 170.34768  L 493.199868 164.94624  L 499.989121 161.51952  L 506.820015 160.416  L 513.631609 155.7696  L 520.43284 150.8328  L 527.247842 147.9288  L 534.060303 147.348  L 540.871194 146.53488  L 547.68797 145.08288  L 554.499708 143.97936  L 561.318234 142.46928  L 568.128026 140.9592  L 574.942825 137.59056  L 581.755369 135.55776  L 588.569961 134.16384  L 595.382169 133.46688  L 602.195729 131.02752  L 609.009973 128.06544  L 615.822804 126.4392  L 622.634297 125.39376  L 629.447591 123.88368  L 636.261567 122.31552  L 643.074152 117.26256  L 649.887568 113.3712  L 656.700585 110.58336  L 663.514286 109.13136  " clip-path="url(#pa106d74548)" style="fill: none; stroke: #059669; stroke-width: 2.3; stroke-linecap: square" />
+   </g>
+   <g id="line2d_55">
+    <path d="M 475.252445 299.808  L 475.252445 55.872  " clip-path="url(#pa106d74548)" style="fill: none; stroke-dasharray: 4.44,1.92; stroke-dashoffset: 0; stroke: #d97706; stroke-width: 1.2" />
+   </g>
+   <g id="line2d_56">
+    <path d="M 552.704889 299.808  L 552.704889 55.872  " clip-path="url(#pa106d74548)" style="fill: none; stroke-dasharray: 4.44,1.92; stroke-dashoffset: 0; stroke: #d97706; stroke-width: 1.2" />
+   </g>
+   <g id="patch_5">
+    <path d="M 384.514286 299.808  L 676.8 299.808  " style="fill: none; stroke: #cbd5e1; stroke-width: 0.9; stroke-linejoin: miter; stroke-linecap: square" />
+   </g>
+   <g id="text_26">
+    <text style="font-weight: 700; font-size: 11px; font-family: 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans CJK SC', 'WenQuanYi Zen Hei', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; text-anchor: start; fill: #0f172a" x="384.514286" y="45.872" transform="rotate(-0 384.514286 45.872)">留出来源（训练时未见来源）</text>
+   </g>
+   <g id="legend_2">
+    <g id="line2d_57">
+     <path d="M 593.478187 272.666203  L 602.678188 272.666203  L 611.878187 272.666203  " style="fill: none; stroke: #2563eb; stroke-width: 2.3; stroke-linecap: square" />
+    </g>
+    <g id="text_27">
+     <text style="font-size: 9.2px; font-family: 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans CJK SC', 'WenQuanYi Zen Hei', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; text-anchor: start; fill: #0f172a" x="619.238187" y="275.886203" transform="rotate(-0 619.238187 275.886203)">CNN 擂主 j2</text>
+    </g>
+    <g id="line2d_58">
+     <path d="M 593.478187 286.466203  L 602.678188 286.466203  L 611.878187 286.466203  " style="fill: none; stroke: #059669; stroke-width: 2.3; stroke-linecap: square" />
+    </g>
+    <g id="text_28">
+     <text style="font-size: 9.2px; font-family: 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans CJK SC', 'WenQuanYi Zen Hei', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; text-anchor: start; fill: #0f172a" x="619.238187" y="289.686203" transform="rotate(-0 619.238187 289.686203)">Student a3</text>
+    </g>
+   </g>
+  </g>
+  <g id="text_29">
+   <text style="font-weight: 700; font-size: 13px; font-family: 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans CJK SC', 'WenQuanYi Zen Hei', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; text-anchor: start; fill: #0f172a" x="11.52" y="22.539531" transform="rotate(-0 11.52 22.539531)">全误报率区间上 CNN j2 与 Student a3 的检出曲线</text>
+  </g>
+ </g>
+ <defs>
+  <clipPath id="pbc163ee6b4">
+   <rect x="63" y="55.872" width="292.285714" height="243.936" />
+  </clipPath>
+  <clipPath id="pa106d74548">
+   <rect x="384.514286" y="55.872" width="292.285714" height="243.936" />
+  </clipPath>
+ </defs>
+</svg>

@@ -1,0 +1,267 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="754px" height="471px" viewBox="0 0 603.40 377.12" version="1.1" role="img">
+ <title>留出来源（误报 0.5%）：短字段少漏了，超长字段仍漏接近一半</title><defs>
+  <style type="text/css">*{stroke-linejoin: round; stroke-linecap: butt}</style>
+ </defs>
+ <rect x="0.5" y="0.5" width="602.40" height="376.12" rx="12" ry="12" fill="#ffffff" stroke="#e2e8f0" stroke-width="1" /><g id="figure_1" transform="translate(22.00, 22.00)">
+  <g id="axes_1">
+   <g id="patch_2">
+    <path d="M 45.679766 277.248969  L 547.879766 277.248969  L 547.879766 33.312969  L 45.679766 33.312969  z " style="fill: #ffffff" />
+   </g>
+   <g id="matplotlib.axis_1">
+    <g id="xtick_1">
+     <g id="line2d_1" />
+     <g id="text_1">
+      <text style="font-size: 10px; font-family: 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans CJK SC', 'WenQuanYi Zen Hei', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; fill: #64748b" transform="translate(88.2627 291.696234)">≤32</text>
+      <text style="font-size: 10px; font-family: 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans CJK SC', 'WenQuanYi Zen Hei', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; fill: #64748b" transform="translate(76.928325 302.634125)">(4888 条)</text>
+     </g>
+    </g>
+    <g id="xtick_2">
+     <g id="line2d_2" />
+     <g id="text_2">
+      <text style="font-size: 10px; font-family: 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans CJK SC', 'WenQuanYi Zen Hei', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; fill: #64748b" transform="translate(162.99187 291.696234)">33–64</text>
+      <text style="font-size: 10px; font-family: 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans CJK SC', 'WenQuanYi Zen Hei', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; fill: #64748b" transform="translate(156.272339 302.634125)">(4666 条)</text>
+     </g>
+    </g>
+    <g id="xtick_3">
+     <g id="line2d_3" />
+     <g id="text_3">
+      <text style="font-size: 10px; font-family: 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans CJK SC', 'WenQuanYi Zen Hei', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; fill: #64748b" transform="translate(239.337446 291.696234)">65–128</text>
+      <text style="font-size: 10px; font-family: 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans CJK SC', 'WenQuanYi Zen Hei', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; fill: #64748b" transform="translate(235.616353 302.634125)">(3106 条)</text>
+     </g>
+    </g>
+    <g id="xtick_4">
+     <g id="line2d_4" />
+     <g id="text_4">
+      <text style="font-size: 10px; font-family: 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans CJK SC', 'WenQuanYi Zen Hei', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; fill: #64748b" transform="translate(315.683022 291.696234)">129–256</text>
+      <text style="font-size: 10px; font-family: 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans CJK SC', 'WenQuanYi Zen Hei', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; fill: #64748b" transform="translate(314.960366 302.634125)">(1236 条)</text>
+     </g>
+    </g>
+    <g id="xtick_5">
+     <g id="line2d_5" />
+     <g id="text_5">
+      <text style="font-size: 10px; font-family: 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans CJK SC', 'WenQuanYi Zen Hei', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; fill: #64748b" transform="translate(395.027036 291.696234)">257–512</text>
+      <text style="font-size: 10px; font-family: 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans CJK SC', 'WenQuanYi Zen Hei', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; fill: #64748b" transform="translate(397.302817 302.634125)">(482 条)</text>
+     </g>
+    </g>
+    <g id="xtick_6">
+     <g id="line2d_6" />
+     <g id="text_6">
+      <text style="font-size: 10px; font-family: 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans CJK SC', 'WenQuanYi Zen Hei', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; fill: #64748b" transform="translate(483.14605 291.696234)">&gt;512</text>
+      <text style="font-size: 10px; font-family: 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans CJK SC', 'WenQuanYi Zen Hei', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; fill: #64748b" transform="translate(476.646831 302.634125)">(271 条)</text>
+     </g>
+    </g>
+    <g id="text_7">
+     <text style="font-size: 10px; font-family: 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans CJK SC', 'WenQuanYi Zen Hei', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; text-anchor: middle; fill: #334155" x="296.779766" y="319.600922" transform="rotate(-0 296.779766 319.600922)">攻击字段长度（字节）</text>
+    </g>
+   </g>
+   <g id="matplotlib.axis_2">
+    <g id="ytick_1">
+     <g id="line2d_7">
+      <path d="M 45.679766 277.248969  L 547.879766 277.248969  " clip-path="url(#p6674d9ddf2)" style="fill: none; stroke: #e2e8f0; stroke-opacity: 0.9; stroke-width: 0.8; stroke-linecap: square" />
+     </g>
+     <g id="line2d_8" />
+     <g id="text_8">
+      <text style="font-size: 10px; font-family: 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans CJK SC', 'WenQuanYi Zen Hei', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; text-anchor: end; fill: #334155" x="39.679766" y="281.247992" transform="rotate(-0 39.679766 281.247992)">0</text>
+     </g>
+    </g>
+    <g id="ytick_2">
+     <g id="line2d_9">
+      <path d="M 45.679766 237.904453  L 547.879766 237.904453  " clip-path="url(#p6674d9ddf2)" style="fill: none; stroke: #e2e8f0; stroke-opacity: 0.9; stroke-width: 0.8; stroke-linecap: square" />
+     </g>
+     <g id="line2d_10" />
+     <g id="text_9">
+      <text style="font-size: 10px; font-family: 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans CJK SC', 'WenQuanYi Zen Hei', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; text-anchor: end; fill: #334155" x="39.679766" y="241.903476" transform="rotate(-0 39.679766 241.903476)">10</text>
+     </g>
+    </g>
+    <g id="ytick_3">
+     <g id="line2d_11">
+      <path d="M 45.679766 198.559936  L 547.879766 198.559936  " clip-path="url(#p6674d9ddf2)" style="fill: none; stroke: #e2e8f0; stroke-opacity: 0.9; stroke-width: 0.8; stroke-linecap: square" />
+     </g>
+     <g id="line2d_12" />
+     <g id="text_10">
+      <text style="font-size: 10px; font-family: 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans CJK SC', 'WenQuanYi Zen Hei', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; text-anchor: end; fill: #334155" x="39.679766" y="202.55896" transform="rotate(-0 39.679766 202.55896)">20</text>
+     </g>
+    </g>
+    <g id="ytick_4">
+     <g id="line2d_13">
+      <path d="M 45.679766 159.21542  L 547.879766 159.21542  " clip-path="url(#p6674d9ddf2)" style="fill: none; stroke: #e2e8f0; stroke-opacity: 0.9; stroke-width: 0.8; stroke-linecap: square" />
+     </g>
+     <g id="line2d_14" />
+     <g id="text_11">
+      <text style="font-size: 10px; font-family: 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans CJK SC', 'WenQuanYi Zen Hei', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; text-anchor: end; fill: #334155" x="39.679766" y="163.214444" transform="rotate(-0 39.679766 163.214444)">30</text>
+     </g>
+    </g>
+    <g id="ytick_5">
+     <g id="line2d_15">
+      <path d="M 45.679766 119.870904  L 547.879766 119.870904  " clip-path="url(#p6674d9ddf2)" style="fill: none; stroke: #e2e8f0; stroke-opacity: 0.9; stroke-width: 0.8; stroke-linecap: square" />
+     </g>
+     <g id="line2d_16" />
+     <g id="text_12">
+      <text style="font-size: 10px; font-family: 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans CJK SC', 'WenQuanYi Zen Hei', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; text-anchor: end; fill: #334155" x="39.679766" y="123.869928" transform="rotate(-0 39.679766 123.869928)">40</text>
+     </g>
+    </g>
+    <g id="ytick_6">
+     <g id="line2d_17">
+      <path d="M 45.679766 80.526388  L 547.879766 80.526388  " clip-path="url(#p6674d9ddf2)" style="fill: none; stroke: #e2e8f0; stroke-opacity: 0.9; stroke-width: 0.8; stroke-linecap: square" />
+     </g>
+     <g id="line2d_18" />
+     <g id="text_13">
+      <text style="font-size: 10px; font-family: 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans CJK SC', 'WenQuanYi Zen Hei', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; text-anchor: end; fill: #334155" x="39.679766" y="84.525412" transform="rotate(-0 39.679766 84.525412)">50</text>
+     </g>
+    </g>
+    <g id="ytick_7">
+     <g id="line2d_19">
+      <path d="M 45.679766 41.181872  L 547.879766 41.181872  " clip-path="url(#p6674d9ddf2)" style="fill: none; stroke: #e2e8f0; stroke-opacity: 0.9; stroke-width: 0.8; stroke-linecap: square" />
+     </g>
+     <g id="line2d_20" />
+     <g id="text_14">
+      <text style="font-size: 10px; font-family: 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans CJK SC', 'WenQuanYi Zen Hei', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; text-anchor: end; fill: #334155" x="39.679766" y="45.180895" transform="rotate(-0 39.679766 45.180895)">60</text>
+     </g>
+    </g>
+    <g id="text_15">
+     <text style="font-size: 10px; font-family: 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans CJK SC', 'WenQuanYi Zen Hei', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; text-anchor: middle; fill: #334155" x="19.684063" y="155.280969" transform="rotate(-90 19.684063 155.280969)">漏检 %</text>
+    </g>
+   </g>
+   <g>
+    <path d="M 68.51 277.25 L 68.51 234.15 A 4.00 4.00 0 0 1 72.51 230.15 L 83.07 230.15 A 4.00 4.00 0 0 1 87.07 234.15 L 87.07 277.25 Z" clip-path="url(#p6674d9ddf2)" style="fill: #059669" />
+   </g>
+   <g>
+    <path d="M 147.85 277.25 L 147.85 247.45 A 4.00 4.00 0 0 1 151.85 243.45 L 162.42 243.45 A 4.00 4.00 0 0 1 166.42 247.45 L 166.42 277.25 Z" clip-path="url(#p6674d9ddf2)" style="fill: #059669" />
+   </g>
+   <g>
+    <path d="M 227.20 277.25 L 227.20 246.27 A 4.00 4.00 0 0 1 231.20 242.27 L 241.76 242.27 A 4.00 4.00 0 0 1 245.76 246.27 L 245.76 277.25 Z" clip-path="url(#p6674d9ddf2)" style="fill: #059669" />
+   </g>
+   <g>
+    <path d="M 306.54 277.25 L 306.54 200.91 A 4.00 4.00 0 0 1 310.54 196.91 L 321.11 196.91 A 4.00 4.00 0 0 1 325.11 200.91 L 325.11 277.25 Z" clip-path="url(#p6674d9ddf2)" style="fill: #059669" />
+   </g>
+   <g>
+    <path d="M 385.88 277.25 L 385.88 153.10 A 4.00 4.00 0 0 1 389.88 149.10 L 400.45 149.10 A 4.00 4.00 0 0 1 404.45 153.10 L 404.45 277.25 Z" clip-path="url(#p6674d9ddf2)" style="fill: #059669" />
+   </g>
+   <g>
+    <path d="M 465.23 277.25 L 465.23 83.82 A 4.00 4.00 0 0 1 469.23 79.82 L 479.79 79.82 A 4.00 4.00 0 0 1 483.79 83.82 L 483.79 277.25 Z" clip-path="url(#p6674d9ddf2)" style="fill: #059669" />
+   </g>
+   <g>
+    <path d="M 89.14 277.25 L 89.14 234.04 A 4.00 4.00 0 0 1 93.14 230.04 L 103.70 230.04 A 4.00 4.00 0 0 1 107.70 234.04 L 107.70 277.25 Z" clip-path="url(#p6674d9ddf2)" style="fill: #93c5fd" />
+   </g>
+   <g>
+    <path d="M 168.48 277.25 L 168.48 253.35 A 4.00 4.00 0 0 1 172.48 249.35 L 183.05 249.35 A 4.00 4.00 0 0 1 187.05 253.35 L 187.05 277.25 Z" clip-path="url(#p6674d9ddf2)" style="fill: #93c5fd" />
+   </g>
+   <g>
+    <path d="M 247.82 277.25 L 247.82 251.58 A 4.00 4.00 0 0 1 251.82 247.58 L 262.39 247.58 A 4.00 4.00 0 0 1 266.39 251.58 L 266.39 277.25 Z" clip-path="url(#p6674d9ddf2)" style="fill: #93c5fd" />
+   </g>
+   <g>
+    <path d="M 327.17 277.25 L 327.17 204.96 A 4.00 4.00 0 0 1 331.17 200.96 L 341.74 200.96 A 4.00 4.00 0 0 1 345.74 204.96 L 345.74 277.25 Z" clip-path="url(#p6674d9ddf2)" style="fill: #93c5fd" />
+   </g>
+   <g>
+    <path d="M 406.51 277.25 L 406.51 152.55 A 4.00 4.00 0 0 1 410.51 148.55 L 421.08 148.55 A 4.00 4.00 0 0 1 425.08 152.55 L 425.08 277.25 Z" clip-path="url(#p6674d9ddf2)" style="fill: #93c5fd" />
+   </g>
+   <g>
+    <path d="M 485.86 277.25 L 485.86 86.22 A 4.00 4.00 0 0 1 489.86 82.22 L 500.42 82.22 A 4.00 4.00 0 0 1 504.42 86.22 L 504.42 277.25 Z" clip-path="url(#p6674d9ddf2)" style="fill: #93c5fd" />
+   </g>
+   <g>
+    <path d="M 109.77 277.25 L 109.77 233.96 A 4.00 4.00 0 0 1 113.77 229.96 L 124.33 229.96 A 4.00 4.00 0 0 1 128.33 233.96 L 128.33 277.25 Z" clip-path="url(#p6674d9ddf2)" style="fill: #2563eb" />
+   </g>
+   <g>
+    <path d="M 189.11 277.25 L 189.11 254.02 A 4.00 4.00 0 0 1 193.11 250.02 L 203.68 250.02 A 4.00 4.00 0 0 1 207.68 254.02 L 207.68 277.25 Z" clip-path="url(#p6674d9ddf2)" style="fill: #2563eb" />
+   </g>
+   <g>
+    <path d="M 268.45 277.25 L 268.45 254.30 A 4.00 4.00 0 0 1 272.45 250.30 L 283.02 250.30 A 4.00 4.00 0 0 1 287.02 254.30 L 287.02 277.25 Z" clip-path="url(#p6674d9ddf2)" style="fill: #2563eb" />
+   </g>
+   <g>
+    <path d="M 347.80 277.25 L 347.80 223.96 A 4.00 4.00 0 0 1 351.80 219.96 L 362.36 219.96 A 4.00 4.00 0 0 1 366.36 223.96 L 366.36 277.25 Z" clip-path="url(#p6674d9ddf2)" style="fill: #2563eb" />
+   </g>
+   <g>
+    <path d="M 427.14 277.25 L 427.14 184.93 A 4.00 4.00 0 0 1 431.14 180.93 L 441.71 180.93 A 4.00 4.00 0 0 1 445.71 184.93 L 445.71 277.25 Z" clip-path="url(#p6674d9ddf2)" style="fill: #2563eb" />
+   </g>
+   <g>
+    <path d="M 506.49 277.25 L 506.49 103.18 A 4.00 4.00 0 0 1 510.49 99.18 L 521.05 99.18 A 4.00 4.00 0 0 1 525.05 103.18 L 525.05 277.25 Z" clip-path="url(#p6674d9ddf2)" style="fill: #2563eb" />
+   </g>
+   <g id="patch_3">
+    <path d="M 45.679766 277.248969  L 547.879766 277.248969  " style="fill: none; stroke: #cbd5e1; stroke-width: 0.9; stroke-linejoin: miter; stroke-linecap: square" />
+   </g>
+   <g id="text_16">
+    <text style="font-size: 8.8px; font-family: 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans CJK SC', 'WenQuanYi Zen Hei', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; text-anchor: middle; fill: #334155" x="77.790288" y="225.464632" transform="rotate(-0 77.790288 225.464632)">12</text>
+   </g>
+   <g id="text_17">
+    <text style="font-size: 8.8px; font-family: 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans CJK SC', 'WenQuanYi Zen Hei', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; text-anchor: middle; fill: #334155" x="157.134302" y="238.763079" transform="rotate(-0 157.134302 238.763079)">9</text>
+   </g>
+   <g id="text_18">
+    <text style="font-size: 8.8px; font-family: 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans CJK SC', 'WenQuanYi Zen Hei', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; text-anchor: middle; fill: #334155" x="236.478315" y="237.582743" transform="rotate(-0 236.478315 237.582743)">9</text>
+   </g>
+   <g id="text_19">
+    <text style="font-size: 8.8px; font-family: 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans CJK SC', 'WenQuanYi Zen Hei', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; text-anchor: middle; fill: #334155" x="315.822329" y="192.218516" transform="rotate(-0 315.822329 192.218516)">20</text>
+   </g>
+   <g id="text_20">
+    <text style="font-size: 8.8px; font-family: 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans CJK SC', 'WenQuanYi Zen Hei', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; text-anchor: middle; fill: #334155" x="395.166343" y="144.414929" transform="rotate(-0 395.166343 144.414929)">33</text>
+   </g>
+   <g id="text_21">
+    <text style="font-size: 8.8px; font-family: 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans CJK SC', 'WenQuanYi Zen Hei', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; text-anchor: middle; fill: #334155" x="474.510356" y="75.129236" transform="rotate(-0 474.510356 75.129236)">50</text>
+   </g>
+   <g id="text_22">
+    <text style="font-size: 8.8px; font-family: 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans CJK SC', 'WenQuanYi Zen Hei', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; text-anchor: middle; fill: #334155" x="98.419731" y="225.346599" transform="rotate(-0 98.419731 225.346599)">12</text>
+   </g>
+   <g id="text_23">
+    <text style="font-size: 8.8px; font-family: 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans CJK SC', 'WenQuanYi Zen Hei', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; text-anchor: middle; fill: #334155" x="177.763745" y="244.664756" transform="rotate(-0 177.763745 244.664756)">7</text>
+   </g>
+   <g id="text_24">
+    <text style="font-size: 8.8px; font-family: 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans CJK SC', 'WenQuanYi Zen Hei', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; text-anchor: middle; fill: #334155" x="257.107759" y="242.894253" transform="rotate(-0 257.107759 242.894253)">8</text>
+   </g>
+   <g id="text_25">
+    <text style="font-size: 8.8px; font-family: 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans CJK SC', 'WenQuanYi Zen Hei', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; text-anchor: middle; fill: #334155" x="336.451772" y="196.271001" transform="rotate(-0 336.451772 196.271001)">19</text>
+   </g>
+   <g id="text_26">
+    <text style="font-size: 8.8px; font-family: 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans CJK SC', 'WenQuanYi Zen Hei', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; text-anchor: middle; fill: #334155" x="415.795786" y="143.864106" transform="rotate(-0 415.795786 143.864106)">33</text>
+   </g>
+   <g id="text_27">
+    <text style="font-size: 8.8px; font-family: 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans CJK SC', 'WenQuanYi Zen Hei', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; text-anchor: middle; fill: #334155" x="495.1398" y="77.529252" transform="rotate(-0 495.1398 77.529252)">50</text>
+   </g>
+   <g id="text_28">
+    <text style="font-weight: 700; font-size: 8.8px; font-family: 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans CJK SC', 'WenQuanYi Zen Hei', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; text-anchor: middle; fill: #0f172a" x="119.049175" y="225.26791" transform="rotate(-0 119.049175 225.26791)">12</text>
+   </g>
+   <g id="text_29">
+    <text style="font-weight: 700; font-size: 8.8px; font-family: 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans CJK SC', 'WenQuanYi Zen Hei', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; text-anchor: middle; fill: #0f172a" x="198.393189" y="245.333613" transform="rotate(-0 198.393189 245.333613)">7</text>
+   </g>
+   <g id="text_30">
+    <text style="font-weight: 700; font-size: 8.8px; font-family: 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans CJK SC', 'WenQuanYi Zen Hei', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; text-anchor: middle; fill: #0f172a" x="277.737202" y="245.609024" transform="rotate(-0 277.737202 245.609024)">7</text>
+   </g>
+   <g id="text_31">
+    <text style="font-weight: 700; font-size: 8.8px; font-family: 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans CJK SC', 'WenQuanYi Zen Hei', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; text-anchor: middle; fill: #0f172a" x="357.081216" y="215.274403" transform="rotate(-0 357.081216 215.274403)">15</text>
+   </g>
+   <g id="text_32">
+    <text style="font-weight: 700; font-size: 8.8px; font-family: 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans CJK SC', 'WenQuanYi Zen Hei', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; text-anchor: middle; fill: #0f172a" x="436.42523" y="176.244643" transform="rotate(-0 436.42523 176.244643)">24</text>
+   </g>
+   <g id="text_33">
+    <text style="font-weight: 700; font-size: 8.8px; font-family: 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans CJK SC', 'WenQuanYi Zen Hei', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; text-anchor: middle; fill: #0f172a" x="515.769243" y="94.486738" transform="rotate(-0 515.769243 94.486738)">45</text>
+   </g>
+   <g id="text_34">
+    <text style="font-weight: 700; font-size: 11.5px; font-family: 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans CJK SC', 'WenQuanYi Zen Hei', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; text-anchor: start; fill: #0f172a" x="45.679766" y="21.312969" transform="rotate(-0 45.679766 21.312969)">留出来源（误报 0.5%）：短字段少漏了，超长字段仍漏接近一半</text>
+   </g>
+   <g id="legend_1">
+    <g id="patch_4">
+     <path d="M 53.959766 48.951172  L 72.359766 48.951172  L 72.359766 42.511172  L 53.959766 42.511172  z " style="fill: #059669" />
+    </g>
+    <g id="text_35">
+     <text style="font-size: 9.2px; font-family: 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans CJK SC', 'WenQuanYi Zen Hei', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; text-anchor: start; fill: #0f172a" x="79.719766" y="48.951172" transform="rotate(-0 79.719766 48.951172)">Student a3</text>
+    </g>
+    <g id="patch_5">
+     <path d="M 53.959766 62.751172  L 72.359766 62.751172  L 72.359766 56.311172  L 53.959766 56.311172  z " style="fill: #93c5fd" />
+    </g>
+    <g id="text_36">
+     <text style="font-size: 9.2px; font-family: 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans CJK SC', 'WenQuanYi Zen Hei', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; text-anchor: start; fill: #0f172a" x="79.719766" y="62.751172" transform="rotate(-0 79.719766 62.751172)">CNN n1</text>
+    </g>
+    <g id="patch_6">
+     <path d="M 53.959766 77.027344  L 72.359766 77.027344  L 72.359766 70.587344  L 53.959766 70.587344  z " style="fill: #2563eb" />
+    </g>
+    <g id="text_37">
+     <text style="font-size: 9.2px; font-family: 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans CJK SC', 'WenQuanYi Zen Hei', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; text-anchor: start; fill: #0f172a" x="79.719766" y="77.027344" transform="rotate(-0 79.719766 77.027344)">CNN 擂主 j2</text>
+    </g>
+   </g>
+  </g>
+ </g>
+ <defs>
+  <clipPath id="p6674d9ddf2">
+   <rect x="45.679766" y="33.312969" width="502.2" height="243.936" />
+  </clipPath>
+ </defs>
+</svg>

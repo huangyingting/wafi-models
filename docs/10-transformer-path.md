@@ -1,541 +1,543 @@
-# 10. Transformer 路径复盘：单独检出最好，但提升主要来自数据
+# 10. Transformer Path Retrospective: Best Standalone Recall, Driven Mostly by Data
 
-> [文档首页](README.md) · [结论和指南](12-training-playbook.md) · [模型训练全程](13-how-we-got-here.md) · [数据处理全程](14-data-journey.md) · [用词和评分](00-terms-and-scoring.md)
+**English** · [中文](zh/10-transformer-path.md)
+
+> [Docs Home](README.md) · [Training Playbook](12-training-playbook.md) · [Model Training Journey](13-how-we-got-here.md) · [Data Journey](14-data-journey.md) · [Terms & Scoring](00-terms-and-scoring.md)
 >
-> 这条路径的[**逐轮记录**](rounds/transformer.md)（每一轮怎么想的、为什么这么改）· [**全部数字**](data/transformer.md)（逐个种子、两档误报、13 类检出、填充、CPU、训练损失）
+> For this path: [**Round-by-Round Log**](rounds/transformer.md) (what we thought each round and why we made each change) · [**Full Data Tables**](data/transformer.md) (per-seed numbers, both FPR budgets, 13-class recall, padding, CPU, training loss)
 
-**Transformer 最好的做法是 `k2_splicehard`，封顶分 94.23，也是四条路径的最终选择。** 在没参与挑选的确认集上，它比 CNN 高 5.1 分 [0.4, 11.1]，比 Student 高 4.5 分 [2.1, 7.2]，见 [12 篇第 1 节](12-training-playbook.md#1-最终结论)。分四步走到：
+**The best Transformer recipe is `k2_splicehard`, with a capped score of 94.23, and it is the final winner across all four paths.** On the confirmation half (never used for selection), it beats CNN by 5.1 points [0.4, 11.1] and Student by 4.5 points [2.1, 7.2]; see [Doc 12, Section 1](12-training-playbook.md#1-final-conclusions). We got there in four steps:
 
-1. **照搬喂法，再加折叠和错开**（`t3`）：68.36 → 92.19，最大的一步。
-2. **训练 6 轮，不是 3 轮**（`d1`）：93.36。
-3. **先卷积看附近，再用注意力看远处**（`g1`）：94.07。
-4. **加填充样本，难例加到 40%**（`k2`）：94.23。攻击藏进长内容时，最差的检出从 9.6% 升到 95.0%。
+1. **Adopt the benign feeding recipe, plus shape folding and a shifted patch grid** (`t3`): 68.36 → 92.19, the largest jump.
+2. **Train for 6 epochs instead of 3** (`d1`): 93.36.
+3. **Use convolution first for local context, then attention for long-range context** (`g1`): 94.07.
+4. **Add padded samples and raise hard benign mining to 40%** (`k2`): 94.23. Worst-case recall when hiding attacks inside long content jumped from 9.6% to 95.0%.
 
-代价是 CPU 约为 Student 的 3.3–3.4 倍，长字段误报也更高。试了 55 个做法（3 个太慢或中途停掉，没有成绩）后到此结束；最后 4 个是加注意力层和加头，没有换掉它，见[第 8.1 节](#81-加注意力层加头最大的一组更好但太慢)。
+The trade-offs are CPU latency (~3.3–3.4× Student) and higher long-field FPR. We stopped after 55 trials (3 were too slow or stopped early without scores); the final 4 added attention layers and heads without dethroning `k2` — see [Section 8.1](#81-more-attention-layers-and-heads-the-largest-variant-wins-slightly-too-slowly).
 
-**能确定的：**
+**What is established:**
 
-- **比 Student 好。** 选拔集和只看一次的确认集上都成立，置信区间不含 0。
-- **抗填充大幅提高。** 把攻击藏进长内容，六种填充里最差的一种仍认出 95%；CNN 擂主是 6.3%，Student 擂主是 76.5%。
-- **多给难分的正常样本有用。** 去掉这一项，成绩确实变差。
+- **Better than Student.** Holds on both the selection half and the one-shot confirmation half, with 95% confidence intervals excluding 0.
+- **Large gain in padding resilience.** When short attacks are hidden in long content, worst-case recall across six padding types stays at 95%; the CNN champion was at 6.3% and the Student champion at 76.5%.
+- **More hard benign mining helps.** Removing it reliably drops the score.
 
-**不能确定的：**
+**What remains uncertain:**
 
-- **0.5% 档是否比 CNN 好。** 它的优势集中在更严的 0.1% 一档，0.5% 档几乎一样。两档合算的封顶分，和 `j2` 比，置信区间包含 0；后来和 `u1` 比，选拔集上仍包含 0，确认集上不包含。
-- **注意力有没有用。** 长字段和抗填充的改善来自训练数据，CNN 用类似的数据也能做到，见[第 6 节](#6-填充短攻击藏进长内容原来几乎都能绕过)。
+- **Whether it beats CNN at the 0.5% FPR budget.** Its lead is concentrated at the stricter 0.1% budget; at 0.5% they are virtually tied. On the combined capped score across both budgets, the CI against `j2` includes 0; against the later `u1`, it still includes 0 on the selection half, though not on the confirmation half.
+- **Whether attention itself mattered.** The long-field and padding gains came from training data; CNN achieves the same with similar data — see [Section 6](#6-padding-short-attacks-hidden-in-long-content-bypassed-almost-everything).
 
-| 3 个种子平均，误报预算 0.5% | Transformer 起点 | Student `t2` | CNN `j2` | **Transformer `k2`** |
+| 3-seed average, 0.5% FPR budget | Transformer baseline | Student `t2` | CNN `j2` | **Transformer `k2`** |
 |---|---:|---:|---:|---:|
-| 选拔集，13 类攻击平均检出 | 61.8% | 97.0% | 97.5% | **97.7%** |
-| 留出来源，13 类攻击平均检出 | 55.6% | 88.0% | 88.0% | **91.5%** |
-| 确认集，13 类攻击平均检出 | 没测 | 96.3% | 98.1% | **98.5%** |
-| 确认集，长字段攻击漏检 | 没测 | 20.2% | 5.8% | **3.4%** |
-| 留出来源，长字段攻击漏检 | 83.1% | 49.9% | 45.3% | **30.8%** |
-| 短攻击藏进长内容，六种里最差的检出 | 没测 | 76.5% | 6.3% | **95.0%** |
-| 选拔集，长字段正常请求误报 | 0.002% | 0.041% | **0.013%** | 0.082% |
-| 单线程 CPU，P50 / P95 | 2.47 / 10.13 ms | **0.85 / 3.48 ms** | 2.76 / 12.14 ms | 2.83 / 11.86 ms |
+| Selection half, 13-class macro recall | 61.8% | 97.0% | 97.5% | **97.7%** |
+| Held-out sources, 13-class macro recall | 55.6% | 88.0% | 88.0% | **91.5%** |
+| Confirmation half, 13-class macro recall | Not tested | 96.3% | 98.1% | **98.5%** |
+| Confirmation half, long-field miss rate | Not tested | 20.2% | 5.8% | **3.4%** |
+| Held-out sources, long-field miss rate | 83.1% | 49.9% | 45.3% | **30.8%** |
+| Short attacks hidden in long content, worst of 6 types | Not tested | 76.5% | 6.3% | **95.0%** |
+| Selection half, long-field benign FPR | 0.002% | 0.041% | **0.013%** | 0.082% |
+| Single-thread CPU, P50 / P95 | 2.47 / 10.13 ms | **0.85 / 3.48 ms** | 2.76 / 12.14 ms | 2.83 / 11.86 ms |
 
-Student 的 CPU 用的是 `a3_freq` 的数字，`t2_pad3` 结构相同，只换了训练数据。
+Student's CPU numbers come from `a3_freq`; `t2_pad3` has the exact same architecture and only changed the training data.
 
-**怎么读：正文里的 CNN 擂主指当时的 `j2`。** 后来把 `k2` 的训练数据原样给了另外两条路径：CNN 抗填充大涨，擂主换成 `u1_k2data`；Student 没有提高，见 [09 篇第 15 节](09-cnn-path.md#15-后续换成-transformer-的数据擂主换成-u1_k2data)。
+**How to read this doc: the CNN champion referenced in the main text is `j2` from that point in time.** Later, we fed `k2`'s training data unchanged to the other two paths: CNN's padding resilience surged and its champion became `u1_k2data`, while Student did not improve — see [Doc 09, Section 15](09-cnn-path.md#15-follow-up-switching-to-transformers-data-new-champion-u1_k2data).
 
-总览见 [wafi-models#1](https://github.com/huangyingting/wafi-models/issues/1)，当时的记录见 [wafi-models#4](https://github.com/huangyingting/wafi-models/issues/4)。
+See [wafi-models#1](https://github.com/huangyingting/wafi-models/issues/1) for the overview and [wafi-models#4](https://github.com/huangyingting/wafi-models/issues/4) for the original experiment log.
 
 ---
 
-## 1. 数据：同一份，改的是怎么喂
+## 1. Data: same dataset, different feeding
 
-攻击值、正常值、选拔集、确认集和 18 个留出来源，都和前两条路径一样（快照 `20261231_v3.4`），整理方法见 [08 篇第 2 节](08-student-path.md#2-数据怎么整理为什么这样做)。变的是喂法：
+Attack values, benign values, the selection half, the confirmation half, and the 18 held-out sources are identical to the previous two paths (snapshot `20261231_v3.4`); see [Doc 08, Section 2](08-student-path.md#2-how-the-data-was-prepared-and-why) for data preparation. What changed was the feeding recipe:
 
-| 做法 | 为什么试 | 结果 |
+| Technique | Why we tried it | Outcome |
 |---|---|---|
-| 按请求数抽正常值 | 前两条路径提升最大的一步 | **采用**，仍然是最大的一步 |
-| 折叠长数字和随机串、格子随机错开 | CNN 上有效 | **采用** |
-| 把攻击嵌进长的真实文本，正常值同样处理 | 短攻击藏进长内容就漏 | **采用**，抗填充的关键 |
-| 难分的正常样本从 20% 加到 40% | 压住嵌入带来的误报 | **采用**，逐项去掉后证明有用 |
-| 先在正常流量上预训练 | Transformer 没有“相邻字节更重要”的先天假设，需要更多数据 | 采用，但没证明有用 |
-| 四种人造填充：真实文本、随机单词、表单、重复字符 | 填充种类更多 | 抗填充略好，但长字段误报超限，或者总分没有提高 |
-| 加入解码后的内容 | CNN 上最接近成功 | 平均更高，没证明 |
-| 语法标签 | 同上 | 没有帮助 |
-| 直接读字节，不用片段表 | 让模型自己学相邻字节的组合 | 差很多；逐字节的版本训练还很慢 |
+| Sample benign values by request count | Largest gain on both prior paths | **Adopted**; still the largest single jump |
+| Shape folding for long numbers/random strings + random patch shift | Worked on CNN | **Adopted** |
+| Splice attacks into long real benign text, same for benign values | Short attacks hidden in long content were missed | **Adopted**; the key to padding resilience |
+| Raise hard benign mining from 20% to 40% | Curb false positives introduced by splicing | **Adopted**; proven helpful by ablation |
+| Pretrain on benign traffic first | Transformers lack a built-in locality bias and need more data | Adopted, but gain unproven |
+| Four synthetic padding types: real text, random words, form pairs, repeated chars | Broader padding diversity | Slightly better padding recall, but long-field FPR exceeded limit or overall score did not improve |
+| Add decoded views | Closest runner-up on CNN | Higher average, unproven |
+| Syntax labels | Same as above | Did not help |
+| Read raw bytes without an n-gram table | Let the model learn local byte combinations itself | Much worse; byte-by-byte variants were also very slow to train |
 
-**预训练怎么做：** 只用训练集里的正常值，随机遮住 20% 的字节（每段 2–12 字节），让模型猜被遮住的部分，训练 12,000 步，约 11 分钟。
+**How pretraining worked:** Using only benign values from the training set, randomly mask 20% of bytes (spans of 2–12 bytes) and train the model to predict the masked spans for 12,000 steps (~11 minutes).
 
 ---
 
-## 2. 模型
+## 2. Model
 
 ```mermaid
 flowchart TD
-    A["一个字段，转小写<br/>切成 512 字节的窗口，重叠 256"] --> B["每 8 字节一格<br/>训练时起点随机错开"]
-    A --> A2["折叠长数字和随机串，再看一遍"] --> B
-    B --> C["每格取 2–5 字节的片段<br/>查 65,536 行的表，每行 32 个数"]
-    C --> D["第一层：卷积<br/>看相邻的格子"]
-    D --> E["第二层：注意力，4 个头<br/>任意两格都能互相参考"]
-    C --> F["判断一：整个窗口的片段汇总"]
-    E --> G["判断二：整个窗口的平均和最大值"]
-    F --> H["两者相加 = 窗口分数<br/>字段取最高的窗口，请求取最高的字段"]
+    A["Single field, lowercased<br/>split into 512-byte windows, overlap 256"] --> B["8-byte patches<br/>random start shift during training"]
+    A --> A2["Shape-fold long numbers and random strings, score again"] --> B
+    B --> C["Extract 2–5 byte n-grams per patch<br/>lookup in 65,536-row table, 32 floats/row"]
+    C --> D["Layer 1: Convolution<br/>attends to neighboring patches"]
+    D --> E["Layer 2: Attention, 4 heads<br/>any two patches can attend to each other"]
+    C --> F["Head 1: Window-wide n-gram bag summary"]
+    E --> G["Head 2: Window-wide mean and max pooling"]
+    F --> H["Sum of both = window score<br/>max window = field score, max field = request score"]
     G --> H
 ```
 
-总共约 227 万个参数，其中 210 万在片段表里，网络只有 17 万。CNN 是 234 万，Student 约 422 万。
+Total parameters are ~2.27M, of which 2.10M sit in the n-gram hash table and only 170K in the neural layers. For comparison, CNN has 2.34M and Student ~4.22M.
 
-针对 Transformer 的特点，做了这些选择：
+Design choices tailored to the Transformer's traits:
 
-| Transformer 的特点 | 问题 | 做法 |
+| Transformer trait | Problem | Solution |
 |---|---|---|
-| 不知道相邻的格子更相关 | 学得慢，数据要得多 | **第一层换成卷积**，第二层再用注意力 |
-| 位置要另外告诉它 | 绝对位置会让它记住“攻击总在开头” | **只告诉它两格相距多远** |
-| 收敛慢 | 3 轮没学够 | **训练 6 轮** |
-| 每格和每格都要算一遍 | 窗口越长越慢 | 512 字节的窗口，只用一层注意力 |
+| No built-in notion that adjacent patches are more related | Learns slowly and needs more data | **Replace layer 1 with convolution**, use attention in layer 2 |
+| Needs explicit positional encoding | Absolute positions make it memorize "attacks start at index 0" | **Provide relative patch distance only** |
+| Slower convergence | 3 epochs underfit | **Train for 6 epochs** |
+| Pairwise all-to-all patch computation | Cost grows quickly with window length | 512-byte windows, single attention layer |
 
 ---
 
-## 3. 怎么评估
+## 3. How we evaluated
 
-沿用前两条路径的规则，解释见 [00 篇](00-terms-and-scoring.md#3-成绩怎么算)和 [09 篇第 3 节](09-cnn-path.md#3-怎么评估)。简单说：
+We followed the same rules as the previous two paths; see [Doc 00](00-terms-and-scoring.md#3-how-scores-are-computed) and [Doc 09, Section 3](09-cnn-path.md#3-how-we-evaluated). In brief:
 
-- **综合分**：选拔集和留出来源，各在误报预算 0.1% 和 0.5% 下算 13 类平均检出率，4 个数取平均。
-- **封顶分**：同一个值最多计 10 次误报。换擂主看它。
-- **换擂主**：跑满 3 个种子，封顶分至少高 0.3，95% 置信区间不含 0，长字段漏检、误报和 CPU 都不能超限。
+- **Overall score**: average of 4 numbers — 13-class macro recall on the selection half and on held-out sources, each at 0.1% and 0.5% FPR budgets.
+- **Capped score (cap 10)**: any single value counts toward at most 10 false positives. Used to decide champion promotions.
+- **Promotion bar**: all 3 seeds run, capped score up by at least +0.3, 95% CI excluding 0, and long-field miss rate, long-field FPR, and CPU within limits.
 
-**这条路径中途改过规则，时间点如下：**
+**Rules changed mid-path at these timestamps:**
 
-| 改动 | 什么时候改的 |
+| Change | When it was made |
 |---|---|
-| 新增抗填充测试。两档误报下都提高至少 10 点时，封顶分只要求平均不降、区间下限高于 −1 | 看过 `i3`、`k1`、`k2` 各 1 个种子之后，跑其余种子之前 |
-| 长字段误报上限由 0.03% 放宽到 0.1% | 同上 |
-| 目标改为“单独能认出多少攻击”，和 WAF 合用放到以后 | 第 9 轮中途。挑选标准本来就按单独检出计算，没有变化 |
+| Added the padding test. If recall rises by ≥10 points at both FPR budgets, the capped score only needs to not drop on average, with CI lower bound > −1 | After seeing seed 1 of `i3`, `k1`, `k2`, before running the remaining seeds |
+| Raised long-field FPR limit from 0.03% to 0.1% | Same as above |
+| Shifted primary target to standalone recall; WAF-combined evaluation deferred | Mid-Round 9. Selection criteria were already based on standalone recall, so promotion math did not change |
 
-**`k2` 是靠前两条新规则当上擂主的。** 按旧规则，`g1_mix` 会留任。所以要分开看：抗填充是实打实的提高，总分只能说没有变差。
+**`k2` became champion under the first two new rules.** Under the old rules, `g1_mix` would have stayed champion. Read the results separately: padding resilience is a clear, real win; on overall score, we can only say it did not regress.
 
 ---
 
-## 4. 第一步：对齐喂法和位置
+## 4. Step 1: align benign feeding and positions
 
-![Transformer 一步步怎么涨上来的](assets/transformer-path/01-ladder.png)
+![Step-by-step progression of the Transformer path](assets/transformer-path/01-ladder.svg)
 
-起点 `t0` 是以前最好的 Transformer，综合分 55.80。
+Baseline `t0` was the best prior Transformer, with an overall score of 55.80.
 
-| 3 个种子平均 | 改了什么 | 综合分 | 封顶分 |
+| 3-seed average | Change | Overall score | Capped score |
 |---|---|---:|---:|
-| `t0` | 起点 | 55.80 | 68.36 |
-| `t1` | 换成 Student 的正常样本喂法 | 87.98 | 91.14 |
-| `t2` | 再把绝对位置换成相对位置 | 87.64 | 91.19 |
-| `t3` | 再加折叠、格子错开 | **90.24** | **92.19** |
+| `t0` | Baseline | 55.80 | 68.36 |
+| `t1` | Switch to Student's benign feeding recipe | 87.98 | 91.14 |
+| `t2` | Replace absolute positions with relative positions | 87.64 | 91.19 |
+| `t3` | Add shape folding and shifted patch grid | **90.24** | **92.19** |
 
-**网络不改，只换喂法，封顶分就涨了约 23 分。** 三条路径都是这个结果。相对位置单独看没有提升。
+**Without touching the network, changing benign feeding alone raised the capped score by ~23 points.** All three paths showed the same pattern. Relative positions alone gave no gain.
 
 ---
 
-## 5. 第二步：训练更久，先卷积后注意力
+## 5. Step 2: train longer, convolution before attention
 
-下面只列换擂主的结果。中间每一轮为什么这么试，见[逐轮记录第 2 到 6 节](rounds/transformer.md#2-轮-23什么数据适合-transformer)。
+Only champion promotions are listed below. For why each intermediate round was tried, see [Round-by-Round Log, Sections 2–6](rounds/transformer.md#2-rounds-23-what-data-fits-the-transformer).
 
-| 换擂主 | 封顶分提高（95% 区间） |
+| Promotion | Capped score gain (95% CI) |
 |---|---|
-| `t3` → `d1`：训练 3 轮改成 6 轮 | **+1.17** [0.66, 1.80] |
-| `d1` → `g1`：第一层注意力换成卷积 | **+0.71** [0.15, 1.48] |
-| `g1` → `k2`：预训练 + 嵌入 + 难例 | +0.16 [−0.50, 0.92]，靠抗填充当选 |
+| `t3` → `d1`: train 6 epochs instead of 3 | **+1.17** [0.66, 1.80] |
+| `d1` → `g1`: replace layer-1 attention with convolution | **+0.71** [0.15, 1.48] |
+| `g1` → `k2`: pretraining + splicing + hard benign mining | +0.16 [−0.50, 0.92], promoted for padding resilience |
 
-- **Transformer 确实需要训练更久。** Student 和 CNN 多训练几轮都没有可靠的提升。但它训练到 10 轮，也没有更多好处（`e2`、`k4`，各 1 个种子）。
-- **让卷积先看相邻的格子，比全用注意力好**，CPU 仍在上限以内。
-- 到这一步，`g1` 的封顶分是 94.07，CNN `j2` 是 93.78，**差距仍在误差范围内**。
+- **Transformers genuinely need longer training.** Neither Student nor CNN showed reliable gains from extra epochs. Extending further to 10 epochs gave no additional benefit (`e2`, `k4`, 1 seed each).
+- **Letting convolution inspect adjacent patches before attention beats pure attention**, while keeping CPU within budget.
+- At this stage, `g1`'s capped score was 94.07 vs. CNN `j2`'s 93.78 — **still within noise**.
 
 ---
 
-## 6. 填充：短攻击藏进长内容，原来几乎都能绕过
+## 6. Padding: short attacks hidden in long content bypassed almost everything
 
-### 6.1 怎么发现的
+### 6.1 How we discovered it
 
-长字段漏检一直很高，原来以为是字段太长。逐条看才发现，271 条长攻击里有 63 条是同一个项目的 JavaScript 沙箱逃逸代码，几乎全漏；而且超过 512 字节以后，更长并不会漏得更多。**原来的指标混着两个问题：没见过这种攻击，和攻击被长内容淹没。**
+Long-field miss rate stayed stubbornly high, and we initially blamed field length. Inspecting misses one by one revealed that 63 of the 271 long attacks came from a single project's JavaScript sandbox-escape snippets and were almost all missed; beyond 512 bytes, longer fields did not miss more often. **The original metric conflated two issues: unseen attack syntax, and attacks drowned out by long benign content.**
 
-于是单独测第二个问题：取 2,000 条没训练过的短攻击，原样塞进 1 KB 和 8 KB 的普通内容里，看还能认出多少。单独放时，所有模型都能认出约 97%。
+So we tested the second issue directly: take 2,000 unseen short attacks and embed them verbatim inside 1 KB and 8 KB of ordinary content, then measure recall. Standalone, every model caught ~97% of them.
 
-![藏进不同内容后还能认出多少](assets/transformer-path/02-padding.png)
+![Detection recall when short attacks are hidden inside different padding types](assets/transformer-path/02-padding.svg)
 
-原来的 Transformer `g1` 和 CNN `j2`，遇到随机单词只能认出不到一成。**攻击者不需要改攻击，加一段废话就能绕过。**
+Both the original Transformer `g1` and CNN `j2` caught under 10% when surrounded by random words. **An attacker did not need to alter the payload at all — wrapping it in filler bypassed the model.**
 
-### 6.2 怎么解决的
+### 6.2 How we fixed it
 
-每轮把约 3% 的攻击和正常样本换成“嵌入版”：原值原样插进 200–3,000 字节的真实正常文本里，位置随机，不切断单词。正常值也做同样的处理，避免“有拼接痕迹”变成攻击的标志。
+Each epoch, ~3% of both attack and benign samples were converted to spliced variants: insert the original value verbatim into 200–3,000 bytes of real benign text at a random word boundary (without splitting words). Benign values got the exact same treatment so "splice seams" would not become an attack shortcut.
 
-`k2` 训练时**只见过真实文本这一种填充**，另外五种都没见过，检出仍有 95%–97%。这说明它学到的是“攻击可以出现在任何内容中间”。
+During training, `k2` **only ever saw real text padding**, yet it achieved 95%–97% recall across all five unseen padding types. That indicates it learned that an attack can appear anywhere inside surrounding content.
 
-### 6.3 三处改动，谁在起作用
+### 6.3 Which of the three changes actually mattered
 
-从擂主里逐个去掉，各跑 3 个种子：
+We ablated each change from the champion one at a time, running all 3 seeds each:
 
-| | 封顶分 | `k2` 比它高（95% 区间） | 六种填充里最差的检出 | 留出来源长字段漏检 | 长字段误报 |
+| | Capped score | `k2` minus ablation (95% CI) | Worst of 6 padding types | Held-out long-field miss | Long-field FPR |
 |---|---:|---|---:|---:|---:|
 | **`k2`** | 94.23 | | **95.0%** | **30.8%** | 0.082% |
-| `x1`：去掉预训练 | 93.81 | +0.42 [−0.02, 0.89] | 93.9% | 32.7% | **0.134%**，超限 |
-| `x2`：去掉嵌入 | 94.50 | −0.27 [−0.72, 0.20] | **45.6%** | **44.3%** | 0.024% |
-| `x3`：难例回到 20% | 93.80 | **+0.44** [0.12, 0.80] | 94.6% | 34.4% | 0.093% |
+| `x1`: remove pretraining | 93.81 | +0.42 [−0.02, 0.89] | 93.9% | 32.7% | **0.134%**, over limit |
+| `x2`: remove splicing | 94.50 | −0.27 [−0.72, 0.20] | **45.6%** | **44.3%** | 0.024% |
+| `x3`: hard benigns back to 20% | 93.80 | **+0.44** [0.12, 0.80] | 94.6% | 34.4% | 0.093% |
 
-- **嵌入解决了抗填充和长字段漏检**，对总分没有可测出的影响，代价是长字段误报上升。
-- **难例加到 40% 有用**，是三处里唯一证明能提高总分的。
-- **预训练很可能有一点用**，但差一点没能证明。
+- **Splicing drives padding resilience and long-field recall**, with no measurable effect on overall score, at the cost of higher long-field FPR.
+- **Raising hard benign mining to 40% works** — the only one of the three proven to raise the capped score.
+- **Pretraining likely helps slightly**, falling just shy of statistical significance (and keeping long-field FPR under budget).
 
-### 6.4 这是数据的功劳，不是注意力的功劳
+### 6.4 This came from the data, not from attention
 
-| 误报预算 0.5% | CNN `j2` | CNN `s1_pad1` | Transformer `g1` | Transformer `k2` |
+| 0.5% FPR budget | CNN `j2` | CNN `s1_pad1` | Transformer `g1` | Transformer `k2` |
 |---|---:|---:|---:|---:|
-| 训练时有没有填充 | 没有 | 有 | 没有 | 有 |
-| 六种填充里最差的检出 | 6.3% | **95.0%** | 9.6% | **95.0%** |
-| 留出来源，长字段漏检 | 45.3% | **32.8%** | 45.8% | **30.8%** |
+| Trained with padding | No | Yes | No | Yes |
+| Worst recall across 6 padding types | 6.3% | **95.0%** | 9.6% | **95.0%** |
+| Held-out sources, long-field miss rate | 45.3% | **32.8%** | 45.8% | **30.8%** |
 
-没有填充训练时，两种模型一样差；有了之后，一样好。`s1_pad1` 没能当 CNN 的擂主，是因为长字段误报 0.128% 超了上限，封顶分也低 0.06。Student 用填充数据训练后也有进步，但只到 76.5%，可能是因为它不知道片段的先后顺序。
+Without padding training, both architectures failed equally; with it, both succeeded equally. `s1_pad1` missed CNN champion promotion only because its long-field FPR was 0.128% (over the 0.1% cap) and its capped score dipped by 0.06. Student also improved with padded data, but topped out at 76.5%, likely because it lacks token/n-gram order sensitivity.
 
 ---
 
-## 7. 长字段
+## 7. Long fields
 
-![漏检率随攻击长度的变化](assets/transformer-path/03-length.png)
+![Miss rate by attack length on held-out sources](assets/transformer-path/03-length.svg)
 
-| 留出来源漏检，误报预算 0.5% | ≤32 字节 | 33–64 | 65–128 | 129–256 | 257–512 | >512 |
+| Held-out miss rate, 0.5% FPR budget | ≤32 bytes | 33–64 | 65–128 | 129–256 | 257–512 | >512 |
 |---|---:|---:|---:|---:|---:|---:|
 | Student `t2` | 14.1% | 7.9% | 7.8% | 16.1% | 28.9% | 49.9% |
 | CNN `j2` | 12.0% | 6.9% | 6.9% | 14.6% | 24.5% | 45.3% |
-| Transformer `g1`，没有填充训练 | 11.6% | 6.4% | 6.1% | 13.9% | 24.4% | 45.8% |
+| Transformer `g1` (no padding training) | 11.6% | 6.4% | 6.1% | 13.9% | 24.4% | 45.8% |
 | **Transformer `k2`** | **9.1%** | **5.2%** | **5.3%** | **10.0%** | **18.4%** | **30.8%** |
 
-- **每个长度都最好**，越长差距越大。
-- **注意力看得更远，但没有带来长字段优势**：`g1` 和 CNN 几乎一样。09 篇原来期待它在 128 字节以上赢，这个期待没有实现，是填充训练补上的。
-- 剩下的大头仍是没见过的攻击写法。271 条里 `k2` 平均漏 83 条，其中 49 条是上面说的沙箱逃逸代码。
+- **Best at every length bucket**, with the gap widening as payloads grow longer.
+- **Long-range attention did not produce a long-field edge by itself**: `g1` matched CNN closely. Doc 09 had hoped attention would win above 128 bytes; that expectation did not pan out — padding training closed the gap instead.
+- The bulk of remaining misses are unseen attack families. Out of 271 long attacks, `k2` misses 83 on average, 49 of which are the sandbox-escape snippets noted above.
 
-**长字段误报是 `k2` 的主要代价。** 选拔集 0.082%，接近上限；确认集 0.107%，略微超过。另外，一整段重复的同一个字符，14% 会被误报，Student `t2` 是 0.1%。
+**Long-field FPR is `k2`'s main trade-off.** It sits at 0.082% on the selection half (near the 0.1% cap) and 0.107% on the confirmation half (slightly above it). In addition, long runs of a single repeated character trigger a 14% FPR, versus 0.1% on Student `t2`.
 
 ---
 
-## 8. 没有用，或没能证明的做法
+## 8. What did not help, or stayed inconclusive
 
-每个做法的逐轮对比见[逐轮记录](rounds/transformer.md)，全部数字见[数据表](data/transformer.md)。
+For round-by-round comparisons see the [Round-by-Round Log](rounds/transformer.md); for every metric see the [Full Data Tables](data/transformer.md).
 
-![Transformer 路径的全部做法](assets/transformer-path/05-all-trials.png)
+![All trials on the Transformer path](assets/transformer-path/05-all-trials.svg)
 
-**直接读字节（`t4`、`t5`、`t6`）。** 每个字节一个位置的版本训练太慢，只训了一个模型就停了。8 个字节拼成一格的版本，综合分只有 63.9。和 CNN 的结论一样：**这个数据量下，用现成的片段表更划算。** 把字节加到片段版上（`t7`、`e1`、`e4`）也没有可靠的提升。
+**Reading raw bytes directly (`t4`, `t5`, `t6`).** Per-byte position variants trained too slowly and were stopped after one run. The 8-byte-patch byte variant scored only 63.9 overall. Same lesson as CNN: **at this dataset size, a prebuilt n-gram hash table is far more effective.** Adding byte inputs alongside n-grams (`t7`, `e1`, `e4`) also failed to yield reliable gains.
 
-**更长的窗口（`d4`）、更多正常样本（`d2`）、重复攻击样本（`f2`）、语法标签（`d6`）、调学习率和丢弃率（`g5`、`g6`、`i1`、`i4`）。** 都没有可靠的提升。
+**Longer windows (`d4`), doubled benigns (`d2`), repeated attack samples (`f2`), syntax labels (`d6`), and learning-rate/dropout tweaks (`g5`, `g6`, `i1`, `i4`).** None produced reliable gains.
 
-**解码内容（`g2`、`i2`）。** 不改层数和头数的做法里，它们跑满 3 个种子后封顶分最高：94.63 和 94.61，比 `k2` 还高约 0.4。但区间都包含 0，而且都没做填充训练。和 CNN 上的结论一样：**很可能有用，没能证明。**
+**Decoded views (`g2`, `i2`).** Among trials that kept the same layer and head counts, these achieved the highest 3-seed capped scores: 94.63 and 94.61 — ~0.4 points above `k2`. However, their CIs included 0, and neither had padding training. Same verdict as CNN: **likely helpful, unproven.**
 
-**四种人造填充（`l1`–`l4`、`m1`–`m3`）。** 优点是重复字符的误报从 14% 降到 0–5%。但直接用，长字段误报会升到 0.18%–0.26%；最后两轮停掉填充，误报压得下来，封顶分又没有超过 `k2`。其中 `l4` 跑满了 3 个种子，封顶分比 `k2` 低 0.33，长字段误报 0.048%，重复字符误报 2.5%。**如果上线后更怕误报，`l4_pad3plain` 是最好的备选。**
+**Four synthetic padding types (`l1`–`l4`, `m1`–`m3`).** Their strength is slashing repeated-character FPR from 14% down to 0–5%. Used throughout training, however, they pushed long-field FPR to 0.18%–0.26%; turning padding off for the final two epochs brought FPR back down, but capped scores stayed below `k2`. Among them, `l4` completed all 3 seeds: capped score 0.33 below `k2`, long-field FPR 0.048%, repeated-char FPR 2.5%. **If production deployments prioritize lower FPR, `l4_pad3plain` is the best fallback.**
 
-### 8.1 加注意力层、加头：最大的一组更好，但太慢
+### 8.1 More attention layers and heads: the largest variant wins slightly, too slowly
 
-路径结束后加做了一轮。除了层数和头数，配方和 `k2` 完全相同，每组各自重新预训练。4 组和换擂主的规则都在看到结果之前写好，跑完就停。
+We ran one extra round after the main path closed. Aside from layer and head counts, the recipe matched `k2` identically, with each variant freshly pretrained. All four variants and the promotion rules were pre-registered before seeing results, and we stopped right after they finished.
 
-| 3 个种子平均 | `k2` | `n1_l3` | `n2_l4` | `n3_h8` | `n4_l4h8` |
+| 3-seed average | `k2` | `n1_l3` | `n2_l4` | `n3_h8` | `n4_l4h8` |
 |---|---:|---:|---:|---:|---:|
-| 卷积层 + 注意力层 | 1 + 1 | 1 + **2** | 1 + **3** | 1 + 1 | 1 + **3** |
-| 头数 | 4 | 4 | 4 | **8** | **8** |
-| 封顶分 | 94.23 | 94.10 | 94.47 | 93.98 | **94.86** |
-| 比 `k2`，95% 区间 | | −0.13 [−0.60, 0.22] | +0.24 [−0.28, 0.71] | −0.25 [−0.71, 0.11] | **+0.63 [0.15, 1.11]** |
-| 留出来源，长字段漏检，0.5% | 30.8% | 31.6% | 28.5% | 31.6% | **28.4%** |
-| 长字段误报，0.5%，上限 0.1% | **0.082%** | **0.080%** | 0.166% | 0.104% | 0.168% |
-| 抗填充，最差的检出，0.5% | 95.0% | 95.2% | 95.4% | 94.5% | **95.7%** |
-| CPU P50 / P95，毫秒 | **2.83 / 11.86** | 3.54 / 15.53 | 4.22 / 19.15 | 2.95 / 12.61 | 4.60 / 21.49 |
-| CPU 和起点比，上限 1.5 | **1.15 / 1.17** | 1.44 / 1.53 | 1.71 / 1.89 | 1.20 / 1.25 | 1.86 / 2.12 |
+| Conv layers + attention layers | 1 + 1 | 1 + **2** | 1 + **3** | 1 + 1 | 1 + **3** |
+| Attention heads | 4 | 4 | 4 | **8** | **8** |
+| Capped score | 94.23 | 94.10 | 94.47 | 93.98 | **94.86** |
+| vs. `k2`, 95% CI | | −0.13 [−0.60, 0.22] | +0.24 [−0.28, 0.71] | −0.25 [−0.71, 0.11] | **+0.63 [0.15, 1.11]** |
+| Held-out long-field miss, 0.5% | 30.8% | 31.6% | 28.5% | 31.6% | **28.4%** |
+| Long-field FPR, 0.5% (cap 0.1%) | **0.082%** | **0.080%** | 0.166% | 0.104% | 0.168% |
+| Padding recall, worst type, 0.5% | 95.0% | 95.2% | 95.4% | 94.5% | **95.7%** |
+| CPU P50 / P95 (ms) | **2.83 / 11.86** | 3.54 / 15.53 | 4.22 / 19.15 | 2.95 / 12.61 | 4.60 / 21.49 |
+| CPU relative to baseline (cap 1.5×) | **1.15 / 1.17** | 1.44 / 1.53 | 1.71 / 1.89 | 1.20 / 1.25 | 1.86 / 2.12 |
 
-![加层加头的四组做法：封顶分比 k2 高多少，CPU 是起点的几倍](assets/transformer-path/06-more-attention.png)
+![Four deeper/wider attention trials: capped score gain over k2 vs. CPU multiple of baseline](assets/transformer-path/06-more-attention.svg)
 
-**怎么看：** 越往右越慢，越往上越好，粉色区域超过了 CPU 上限。唯一能确定更好的 `n4_l4h8`（3 层注意力、8 个头）在粉色里，旁边不改结构的“两个 `k2` 取平均”也能到同样的高度。
+**How to read the chart:** Further right is slower, higher up is better, and the pink zone exceeds the CPU limit. The only clearly higher-scoring variant, `n4_l4h8` (3 attention layers, 8 heads), sits deep in the pink zone — and simply averaging two seeds of `k2` without changing the architecture reaches the same height.
 
-**`k2` 不换。** `n4_l4h8` 是唯一分数明显更好的，但两条线都超了：
+**`k2` stays champion.** `n4_l4h8` is the only variant with a clear score increase, but it breaches both guardrails:
 
-- **CPU 比 `k2` 多 63%（P50）到 81%（P95）。** 这是训练前就知道的，跑它只为看趋势。
-- **长字段误报翻倍**，17,909 条长的正常请求里，平均从 15 条涨到 30 条。数量小，各种子差别也大（12、30、48 条）。
+- **CPU rises 63% (P50) to 81% (P95) over `k2`.** We knew this beforehand and ran it purely to map the scaling trend.
+- **Long-field FPR doubles**, rising from an average of 15 to 30 false positives out of 17,909 long benign requests. Counts are small and noisy across seeds (12, 30, 48).
 
-**提升本身也只是刚好站得住。** 一次比 4 组，碰巧赢一组的机会更大；校正后区间是 [0.01, 1.27]。再把种子的波动算进去是 [−0.04, 1.34]，就不能确定了。
+**The gain itself barely holds up statistically.** Testing 4 variants at once raises the chance of a lucky winner; after multiple-comparison adjustment, the CI narrows to [0.01, 1.27]. Factoring in seed variance widens it to [−0.04, 1.34], which is no longer conclusive.
 
-**多花的 CPU，不改结构也能换来同样的提升。** 把两个不同种子的 `k2` 取平均，封顶分高 0.80，[0.46, 1.05]，CPU 约为起点的 2.3 倍，比 `n4` 略多；和 `n4` 分不出高下，−0.17 [−0.52, 0.22]（`n4` 减它）。它的长字段误报是 0.114%，也略微超限。所以 `n4` 的好处更像是“多算一些就好一点”，不是多层注意力看到了新东西。
+**The same extra CPU buys the same gain without changing the architecture.** Averaging two different seeds of `k2` raises the capped score by +0.80 [0.46, 1.05] at ~2.3× baseline CPU (slightly more than `n4`), and is statistically indistinguishable from `n4` at −0.17 [−0.52, 0.22] (`n4` minus 2-seed `k2`). Its long-field FPR is 0.114%, also slightly over cap. Thus `n4`'s gain looks more like "spend more compute, get a small bump" than deeper attention discovering qualitatively new structure.
 
-**只加一样，都没能证明有用：**
+**Adding only one dimension did not prove useful:**
 
-- **只加头**，没有变好。2 层时 8 头比 4 头低 0.25，4 层时高 0.39，方向相反，看不出头数本身有没有用。
-- **只多加一层注意力**，没有变好，CPU 的 P95 已经到上限。
-- 预训练时，层数越多，猜对被遮字节的比例越高（16.5% → 17.0% → 17.4%），但没有同样变成认攻击的能力。
+- **More heads alone** did not help. At 2 layers, 8 heads scored 0.25 lower than 4 heads; at 4 layers, 0.39 higher — opposite signs, showing no consistent head-count benefit.
+- **One extra attention layer alone** gave no gain while already hitting the P95 CPU cap.
+- During pretraining, deeper stacks did predict masked bytes more accurately (16.5% → 17.0% → 17.4%), but that did not translate proportionally into attack detection.
 
-**如果以后 CPU 允许到现在的约 1.8 倍**，可以重新考虑 `n4`，但要先把长字段误报压下来，再用一份没看过的考卷确认。
+**If future CPU budgets allow ~1.8× current latency**, `n4` could be reconsidered — provided its long-field FPR is brought under control and confirmed on a fresh holdout set.
 
 ---
 
-## 9. 最终评估
+## 9. Final evaluation
 
-擂主选定之后才做的检查，都没有参与挑选。
+All checks below ran after the champion was locked in and played no part in selection.
 
-### 9.1 确认集
+### 9.1 Confirmation half
 
-只看一次，3 个种子平均：
+Evaluated once, 3-seed average:
 
 | | Student `t2` | CNN `j2` | **`k2`** |
 |---|---:|---:|---:|
-| **误报预算 0.1%** | | | |
-| 13 类平均检出 | 90.3% | 89.5% | **95.9%** |
-| 留出来源，13 类平均检出 | 71.9% | 72.9% | **80.8%** |
-| 未见来源，总检出 | 71.4% | 77.2% | **89.1%** |
-| 长字段漏检（155 条） | 40.9% | 34.4% | **10.5%** |
-| **误报预算 0.5%** | | | |
-| 13 类平均检出 | 96.3% | 98.1% | **98.5%** |
-| 留出来源，13 类平均检出 | 82.2% | 89.7% | **91.1%** |
-| 未见来源，总检出 | 87.6% | 95.1% | 95.1% |
-| 长字段漏检（155 条） | 20.2% | 5.8% | **3.4%** |
+| **0.1% FPR budget** | | | |
+| 13-class macro recall | 90.3% | 89.5% | **95.9%** |
+| Held-out sources, 13-class macro recall | 71.9% | 72.9% | **80.8%** |
+| Unseen sources, overall recall | 71.4% | 77.2% | **89.1%** |
+| Long-field miss rate (155 attacks) | 40.9% | 34.4% | **10.5%** |
+| **0.5% FPR budget** | | | |
+| 13-class macro recall | 96.3% | 98.1% | **98.5%** |
+| Held-out sources, 13-class macro recall | 82.2% | 89.7% | **91.1%** |
+| Unseen sources, overall recall | 87.6% | 95.1% | 95.1% |
+| Long-field miss rate (155 attacks) | 20.2% | 5.8% | **3.4%** |
 
-“留出来源”用的攻击和选拔时相同，只是阈值按确认集重定，不算全新的证据。
+"Held-out sources" uses the same attack set as during selection, with thresholds recalibrated on the confirmation half, so it is not completely fresh evidence.
 
-![各种考法下 k2 比对手高多少](assets/transformer-path/04-gain.png)
+![How much k2 leads rivals across evaluation splits](assets/transformer-path/04-gain.svg)
 
-| 封顶分，`k2` 减对手（95% 区间） | 合计 | 0.1% 档 | 0.5% 档 |
+| Capped score, `k2` minus rival (95% CI) | Combined | 0.1% budget | 0.5% budget |
 |---|---|---|---|
-| 选拔集，减 Student `t2` | **+2.2** [1.5, 3.1] | **+2.7** [1.7, 4.1] | **+1.8** [0.9, 2.7] |
-| 确认集，减 Student `t2` | **+4.5** [2.1, 7.2] | **+7.1** [3.0, 9.9] | **+2.0** [0.9, 5.0] |
-| 选拔集，减 CNN `j2` | +0.5 [−0.2, 1.1] | +0.8 [−0.3, 1.6] | +0.1 [−0.3, 0.7] |
-| 确认集，减 CNN `j2` | +3.5 [−0.2, 16.8] | +6.9 [−0.2, 32.2] | +0.2 [−0.5, 4.0] |
+| Selection half vs. Student `t2` | **+2.2** [1.5, 3.1] | **+2.7** [1.7, 4.1] | **+1.8** [0.9, 2.7] |
+| Confirmation half vs. Student `t2` | **+4.5** [2.1, 7.2] | **+7.1** [3.0, 9.9] | **+2.0** [0.9, 5.0] |
+| Selection half vs. CNN `j2` | +0.5 [−0.2, 1.1] | +0.8 [−0.3, 1.6] | +0.1 [−0.3, 0.7] |
+| Confirmation half vs. CNN `j2` | +3.5 [−0.2, 16.8] | +6.9 [−0.2, 32.2] | +0.2 [−0.5, 4.0] |
 
-- **对 Student 的优势，换一批站点仍然成立，而且更大。**
-- **对 CNN，0.5% 档没有差别。** 0.1% 档平均高 6.9 分，但区间很宽：这一档只允许约 65 条误报，一个站点出现几次就能改变结果，原因见 [09 篇 9.1 节](09-cnn-path.md#91-确认集)。
+- **The lead over Student holds on new sites — and widens.**
+- **Against CNN, there is no difference at 0.5%.** At 0.1%, `k2` averages +6.9 points higher, but the CI is very wide: at that budget only ~65 false positives are allowed, so a handful of hits on one site swings the outcome — see [Doc 09, Section 9.1](09-cnn-path.md#91-confirmation-half).
 
-### 9.2 阈值能不能照搬
+### 9.2 Do thresholds transfer across sites
 
-把选拔集上定的阈值直接用到确认集，实际误报率是：
+Applying thresholds calibrated on the selection half directly to the confirmation half yields actual FPRs of:
 
 | | Student `t2` | CNN `j2` | **`k2`** |
 |---|---:|---:|---:|
-| 预算 0.1% | 0.46% | 0.30% | **0.21%** |
-| 预算 0.5% | 0.63% | 0.61% | **0.45%** |
+| 0.1% budget | 0.46% | 0.30% | **0.21%** |
+| 0.5% budget | 0.63% | 0.61% | **0.45%** |
 
-`k2` 最稳，但 0.1% 档仍是预算的两倍。**换站点必须重新定阈值。**
+`k2` is the most stable, yet at the 0.1% budget its actual FPR is still double the target. **Thresholds must be recalibrated when deploying to new sites.**
 
-### 9.3 更严的数据规则
+### 9.3 Stricter data hygiene
 
-考卷里出现过的正常值，一律不进训练，连同预训练一起重做。做这一步还有一个原因：预训练用到了 17,719 条和验证集重复的正常值，需要确认成绩不是靠它们得来的。
+Every benign value appearing anywhere in the evaluation sets was excluded from training, and pretraining was re-run from scratch under the same exclusion. This also verified that our scores did not depend on 17,719 benign values that overlapped between pretraining and the validation set.
 
-| 综合分 / 封顶分 | Student `a3` | CNN `j2` | **`k2`** |
+| Overall score / Capped score | Student `a3` | CNN `j2` | **`k2`** |
 |---|---:|---:|---:|
-| 选拔集 | 73.77 / 89.40 | 84.53 / 92.58 | **89.69 / 93.26** |
-| 确认集 | 77.39 / 84.79 | 80.85 / 86.46 | **89.66 / 91.98** |
+| Selection half | 73.77 / 89.40 | 84.53 / 92.58 | **89.69 / 93.26** |
+| Confirmation half | 77.39 / 84.79 | 80.85 / 86.46 | **89.66 / 91.98** |
 
-**结论不变**：明显好于 Student；和 CNN 比，合计仍不能确定，但 0.1% 档的优势在两份考卷上都成立（+1.7 [0.5, 3.3]，+10.9 [0.5, 29.6]）。Student 这里用的是上一任擂主，`t2_pad3` 没有按这套规则重训。
+**The verdict holds:** clearly ahead of Student; against CNN, the combined score is still inconclusive, while the 0.1% budget lead holds on both splits (+1.7 [0.5, 3.3] and +10.9 [0.5, 29.6]). Student uses the prior champion `a3` here because `t2_pad3` was not retrained under this strict split.
 
-### 9.4 检出是不是因为真的认出了攻击
+### 9.4 Did the model actually recognize the attack
 
-攻击请求里，凡是正常请求也带着的值（如 `Host: localhost`），触发告警不算检出。按这个更严的算法，封顶分 `k2` 94.04，CNN 93.70，Student 91.92，**排名和结论都不变**。
+If an attack request only triggered on a value that also appears in benign requests (such as `Host: localhost`), we withheld detection credit. Under this stricter scoring, capped scores are `k2` 94.04, CNN 93.70, and Student 91.92 — **rankings and conclusions are unchanged.**
 
-单个来源会受影响：`crs_regression` 上 `k2` 显示 100%，其实是 `localhost` 碰巧越过了告警线，更严算法下是 86%。
+Individual sources can shift: on `crs_regression`, `k2` appeared to score 100%, which turned out to be `localhost` barely crossing the threshold; under strict credit it is 86%.
 
-### 9.5 外部套件
+### 9.5 External suites
 
-只评测，不参与挑选。每格是“检出率 / 误报率”：
+Evaluation only; never used for selection. Each cell shows `recall / FPR`:
 
-| | 只用 WAF | Student `t2` | CNN `j2` | **`k2`** |
+| | WAF only | Student `t2` | CNN `j2` | **`k2`** |
 |---|---:|---:|---:|---:|
-| BlazeHTTP，预算 0.1% | 91.0% / 5.02% | 79.6% / **0.46%** | **81.2%** / 0.57% | 80.8% / 1.54% |
-| BlazeHTTP，预算 0.5% | | 83.3% / **1.20%** | **83.4%** / 1.92% | 82.5% / 2.43% |
-| HttpParams，预算 0.1% | 97.2% / 0% | 89.4% / 0.01% | 95.9% / 0% | **98.3%** / 0.01% |
-| HttpParams，预算 0.5% | | 95.1% / **33.36%** | 98.3% / 0.01% | **98.8%** / 0.05% |
-| CSIC，预算 0.1% | 没有结果 | 15.7% / 0% | 16.6% / 0% | **17.1%** / 0.01% |
+| BlazeHTTP, 0.1% budget | 91.0% / 5.02% | 79.6% / **0.46%** | **81.2%** / 0.57% | 80.8% / 1.54% |
+| BlazeHTTP, 0.5% budget | | 83.3% / **1.20%** | **83.4%** / 1.92% | 82.5% / 2.43% |
+| HttpParams, 0.1% budget | 97.2% / 0% | 89.4% / 0.01% | 95.9% / 0% | **98.3%** / 0.01% |
+| HttpParams, 0.5% budget | | 95.1% / **33.36%** | 98.3% / 0.01% | **98.8%** / 0.05% |
+| CSIC, 0.1% budget | No result | 15.7% / 0% | 16.6% / 0% | **17.1%** / 0.01% |
 
-- **HttpParams 上 `k2` 最好**，单独用的检出率就超过了 WAF。
-- **BlazeHTTP 上 `k2` 没有赢，误报还最高。** 逐条看过，多是带 `passwd`、`union`、`select` 的搜索链接，以及 51 条 `1920*1080*1` 这样的尺寸参数。
-- Student `t2` 的 33.36% 是一个种子造成的，原因见 [08 篇第 15 节](08-student-path.md#15-后续用填充数据重训擂主换成-t2_pad3)。
+- **`k2` wins on HttpParams**, exceeding the standalone WAF even on its own.
+- **On BlazeHTTP, `k2` does not win and has the highest FPR.** Manual inspection showed mostly search URLs containing `passwd`, `union`, or `select`, plus 51 viewport parameters like `1920*1080*1`.
+- Student `t2`'s 33.36% FPR came from a single seed; see [Doc 08, Section 15](08-student-path.md#15-follow-up-retraining-with-padding-data-new-champion-t2_pad3).
 
 ### 9.6 CPU
 
-单线程，同一段代码、同一批请求：
+Single-threaded, measured with the same code on the same request batch:
 
-| | P50 | P95 | 和起点比 |
+| | P50 | P95 | Relative to baseline |
 |---|---:|---:|---:|
-| 起点 `t0` | 2.47 ms | 10.13 ms | 1 / 1 |
-| Student（`a3`，结构同 `t2`） | **0.85 ms** | **3.48 ms** | 0.34 / 0.34 |
+| Baseline `t0` | 2.47 ms | 10.13 ms | 1 / 1 |
+| Student (`a3`, same architecture as `t2`) | **0.85 ms** | **3.48 ms** | 0.34 / 0.34 |
 | CNN `j2` | 2.76 ms | 12.14 ms | 1.12 / 1.20 |
 | `k2` | 2.83 ms | 11.86 ms | 1.15 / 1.17 |
 
-在上限 1.5 倍以内，和 CNN 持平，约为 Student 的 3.3–3.4 倍。更多层、更多头的耗时见[第 8.1 节](#81-加注意力层加头最大的一组更好但太慢)。
+Well within the 1.5× limit, on par with CNN, and ~3.3–3.4× Student. For deeper/wider variants, see [Section 8.1](#81-more-attention-layers-and-heads-the-largest-variant-wins-slightly-too-slowly).
 
 ---
 
-## 10. 还能提高多少
+## 10. How much headroom is left
 
-留出来源、0.5% 档，按 13 类平均：Student 漏 12.0%，CNN 漏 12.0%，`k2` 漏 8.5%。**`k2` 漏掉的攻击，83% CNN 也漏，69% 三个模型全漏。**
+On held-out sources at the 0.5% budget, 13-class macro miss rates are 12.0% for Student, 12.0% for CNN, and 8.5% for `k2`. **Of the attacks `k2` misses, 83% are also missed by CNN, and 69% are missed by all three models.**
 
-三种很不一样的结构错在同样的题上，说明剩下的问题主要在数据：训练集里没有类似的写法。继续在这批数据上换小模型，收益会越来越小。
-
----
-
-## 11. 经验
-
-1. **先对齐喂法，再比模型。** 三条路径都是喂法贡献最大，换网络只值零点几到一分。
-2. **指标要能测出你真正担心的事。** “长字段漏检”跑了两条路径，才发现它测的主要不是长度。专门做一个填充测试，问题一眼就看出来了。
-3. **缺什么样本就补什么样本，比换结构有效。** 抗填充靠 3% 的训练样本就解决了。
-4. **补攻击样本，要同时给正常样本做同样的处理，并且多给难分的正常样本。** 否则误报会一起涨。
-5. **选定擂主后逐项去掉再测。** 三处改动里只有难例证明能提高总分，嵌入只管抗填充。
-6. **Transformer 需要更长的训练和一点先天结构。** 训练加倍、第一层用卷积，是仅有的两处证明有效的网络和训练改动。
+Three very different architectures failing on the exact same examples means the bottleneck is now the data: the training set simply lacks those payload styles. Further small-model swaps on the same dataset will yield diminishing returns.
 
 ---
 
-## 12. 最终配方和重跑方法
+## 11. Lessons learned
 
-| 项 | 起点 `t0` | `k2_splicehard` |
+1. **Align benign feeding before comparing architectures.** Across all three paths, feeding contributed the lion's share; switching architectures was worth a fraction of a point to ~1 point.
+2. **Make sure the metric measures what you actually fear.** "Long-field miss rate" ran across two entire paths before we realized it wasn't primarily measuring length. A dedicated padding test exposed the real vulnerability immediately.
+3. **Adding the missing sample type beats changing the architecture.** Padding resilience was solved with 3% spliced training examples.
+4. **Match every attack augmentation with the same benign augmentation, and increase hard benign mining.** Otherwise false positives climb right along with recall.
+5. **Ablate the champion one piece at a time after selection.** Out of three changes in `k2`, only hard benign mining proved to lift the overall score; splicing strictly addressed padding and long attacks.
+6. **Transformers need longer training and a bit of local inductive bias.** Doubling epochs and placing a convolution layer first were the only two architecture/schedule changes proven to help.
+
+---
+
+## 12. Final recipe and how to reproduce
+
+| Setting | Baseline `t0` | `k2_splicehard` |
 |---|---|---|
-| 正常样本 | 每条请求抽 1 个字段 | **全部字段；每轮 600,000 个，按请求数的平方根抽，40% 难例** |
-| 嵌入版样本 | 无 | **约 3%，攻击和正常样本同样处理，只用真实长文本** |
-| 批大小 | 512 | **1,024** |
-| 折叠、格子错开 | 无 | **有** |
-| 位置信息 | 绝对位置 | **相对位置** |
-| 网络 | 两层注意力，宽 96，4 头 | **一层卷积 + 一层注意力**，宽 96，4 头 |
-| 预训练 | 无 | **正常流量，遮 20% 的字节，12,000 步** |
-| 轮数 | 3 | **6** |
-| 优化器 | AdamW，最高学习率 0.0015，权重衰减 0.01 | 相同 |
-| 损失 | Focal（指数 1）+ 0.3 × 类别损失 | 相同 |
+| Benign samples | 1 field per request | **All fields; 600,000/epoch, √(request count) sampling, 40% hard benigns** |
+| Spliced samples | None | **~3%, applied equally to attacks and benigns, real long text only** |
+| Batch size | 512 | **1,024** |
+| Shape folding & shifted patch grid | No | **Yes** |
+| Positional encoding | Absolute | **Relative** |
+| Network | 2 attention layers, width 96, 4 heads | **1 conv layer + 1 attention layer**, width 96, 4 heads |
+| Pretraining | None | **Benign traffic, 20% byte masking, 12,000 steps** |
+| Epochs | 3 | **6** |
+| Optimizer | AdamW, peak LR 0.0015, weight decay 0.01 | Same |
+| Loss | Focal (gamma 1) + 0.3 × class auxiliary loss | Same |
 
-完整配方在 `experiments/transformer/champion.json`。一个种子要训练 4 个模型，几组同时跑时约 15–25 分钟。训练不能逐位复现，同一个种子重跑，封顶分能差约 1 分。
+The full recipe lives in `experiments/transformer/champion.json`. Each seed trains 4 models, taking ~15–25 minutes when several runs execute concurrently. Training is not bit-exact; rerunning the same seed can vary by ~1 point in capped score.
 
-先按 [08 篇第 13 节](08-student-path.md#13-最终配方和重跑方法)生成训练集和考卷，然后：
+First generate the training and evaluation sets following [Doc 08, Section 13](08-student-path.md#13-final-recipe-and-how-to-reproduce), then run:
 
 ```bash
 cd experiments/transformer
 alias py=../../.venv/bin/python
 
-py run.py champion                       # 擂主，种子 1 2 3；已有存档就直接读
-py run.py try NAME key=value             # 试一个新做法，种子 1；加 --seeds 1 2 3 跑满
-py run.py promote NAME                   # 满足条件才会换擂主；CPU 要另外量
-py pretrain.py NAME key=value init=      # 改了层数、头数或宽度，要先重新预训练，再在 try 里写 init=NAME
-py hide.py transformer:k2_splicehard     # 抗填充
-py close.py credit k2_splicehard cnn:j2_shape_slide student:t2_pad3   # 9.4 节的更严算法
+py run.py champion                       # Champion, seeds 1 2 3; reads cache if already run
+py run.py try NAME key=value             # Try a new recipe, seed 1; add --seeds 1 2 3 for all seeds
+py run.py promote NAME                   # Promotes only if all bars pass; measure CPU separately
+py pretrain.py NAME key=value init=      # Re-pretrain if changing layers/heads/width, then pass init=NAME to try
+py hide.py transformer:k2_splicehard     # Padding resilience test
+py close.py credit k2_splicehard cnn:j2_shape_slide student:t2_pad3   # Strict credit check from Section 9.4
 CUDA_VISIBLE_DEVICES= py cpu.py k2_splicehard
-py report.py                             # 汇总正式结果
+py report.py                             # Compile official report
 ```
 
-在仓库根目录重画本文的图（第 8.1 节那张见[附录 D](#附录-d脚本和结果文件)）：
+To regenerate the figures in this doc from the repository root (for the Section 8.1 figure, see [Appendix D](#appendix-d-scripts-and-result-files)):
 
 ```bash
 uv run --no-sync --with matplotlib python experiments/transformer/figures.py
 ```
 
-脚本依赖本机的 `/data/wafi-work`，原始流量和权重不进仓库。`close.py confirm` 会打开确认集，**这份确认集三条路径都已经看过，不能再用来挑做法。**
+The scripts depend on local `/data/wafi-work`; raw traffic and model weights are not committed to the repository. `close.py confirm` opens the confirmation half — **all three paths have already looked at this confirmation half, so it must not be used for future model selection.**
 
 ---
 
-## 13. 没解决的问题，和给蒸馏的建议
+## 13. Unresolved issues and advice for distillation
 
-**没解决的**
+**Unresolved issues**
 
-- 长字段误报接近上限，重复字符误报 14%。
-- BlazeHTTP 的误报是三个模型里最高的。
-- 没见过的长攻击仍漏 31%，JavaScript 沙箱逃逸漏掉近八成。
-- 0.1% 档的阈值换一批站点就不准。
+- Long-field FPR is close to the cap, and repeated-character FPR is 14%.
+- BlazeHTTP FPR is the highest of the three models.
+- Unseen long attacks still miss 31%, with JavaScript sandbox-escape snippets missing nearly 80%.
+- Thresholds calibrated for the 0.1% budget do not transfer cleanly to new sites.
 
-**给蒸馏的**
+**Advice for distillation**
 
-- **最值得教的是 Student。** 它的 CPU 只有三成，和 `k2` 的差距是确定的，所以有东西可学。CNN 和 `k2` 的 CPU 差不多，成绩也分不出高下，教它意义不大。
-- **除了 DeBERTa，也可以让 `k2` 当老师。** 它们要先在同一份考卷上比过，老师必须明显更强。
-- **打分用的内容要包含填充版攻击和难分的正常值。** 否则学生学不到老师在这些内容上的判断。
-- **老师的误报也会被学走。** 有标签的样本以标签为准。
-- **对照组是同一个 Student、同样的数据、不看老师的分数。** 否则分不清提升来自老师还是数据。
+- **Student is the best student to teach.** Its CPU is only ~30% of `k2`'s, and the score gap to `k2` is well established, so there is real headroom to transfer. CNN has similar CPU and an indistinguishable score vs. `k2`, making distillation into CNN low value.
+- **Besides DeBERTa, `k2` itself can act as a teacher.** Benchmark candidate teachers on the exact same test set first — the teacher must be clearly stronger.
+- **Scoring inputs must include padded attacks and hard benign values.** Otherwise the student cannot learn the teacher's behavior on them.
+- **The teacher's false positives will also transfer.** Keep ground-truth labels authoritative on labeled samples.
+- **Use a strict control: the exact same Student on the exact same data without teacher scores.** Otherwise you cannot separate teacher value from data value.
 
-下一条路径是蒸馏，试了 5 次没有更好，已经停止；老师 DeBERTa 换喂法后提高很多，见 [11 篇](11-distillation-and-teacher.md)。逐次记录见 [wafi-models#5](https://github.com/huangyingting/wafi-models/issues/5)。
+The next path is distillation, which stopped after 5 trials failed to beat the champion; retraining the DeBERTa teacher with the new feeding recipe delivered major gains instead — see [Doc 11](11-distillation-and-teacher.md). Trial-by-trial notes live in [wafi-models#5](https://github.com/huangyingting/wafi-models/issues/5).
 
 ---
 
-## 附录 A：所有做法
+## Appendix A: All trials
 
-共 52 个有成绩。长字段漏检是误报预算 0.5% 时的成绩；“比 k2”是封顶分的差和 95% 区间，只用两边都有的种子。只跑了 1 个种子的做法，区间不含种子之间的差别。“长字段误报超限”指超过 0.1%。
+52 scored trials in total. Long-field miss rates are at the 0.5% FPR budget; "vs. `k2`" is the capped-score delta and 95% CI across shared seeds only. For 1-seed trials, the CI does not include seed-to-seed variance. "Long-field FPR over limit" means >0.1%.
 
-| 做法 | 改了什么 | 种子数 | 综合分 | 封顶分 | 长字段漏检，选拔 / 留出 | 长字段误报 | 比 k2 | 结论 |
+| Trial | Change | Seeds | Overall | Capped | Long-field miss, sel / held-out | Long-field FPR | vs. `k2` | Verdict |
 |---|---|---:|---:|---:|---:|---:|---|---|
-| **起点和擂主** | | | | | | | | |
-| `t0_start` | 起点：以前的 Transformer，每条正常请求抽 1 个字段 | 3 | 55.80 | 68.36 | 66.1 / 83.1% | 0.002% | −25.9 [−30.3, −21.4] | 被 t3 换掉 |
-| `t3_fold` | t1 + 相对位置 + 折叠 + 格子错开，训练 3 轮 | 3 | 90.24 | 92.19 | 5.2 / 57.2% | 0.011% | −2.0 [−2.9, −1.5] | 被 d1 换掉 |
-| `d1_long6` | t3，训练 6 轮 | 3 | 90.59 | 93.36 | 4.0 / 48.8% | 0.013% | −0.9 [−1.7, −0.4] | 被 g1 换掉 |
-| `g1_mix` | d1，第一层注意力换成卷积 | 3 | 91.86 | 94.07 | 4.6 / 45.8% | 0.015% | −0.2 [−0.9, 0.5] | 被 k2 换掉 |
-| `k2_splicehard` | g1 + 预训练 + 嵌入 3% + 难例 40% | 3 | 93.30 | 94.23 | 1.7 / 30.8% | 0.082% |  | **擂主** |
-| **喂法、位置、字节输入** | | | | | | | | |
-| `t1_feed` | t0 + Student 的正常样本喂法，批大小 1,024 | 3 | 87.98 | 91.14 | 4.6 / 57.2% | 0.008% | −3.1 [−4.2, −2.2] | 并入 t3 |
-| `t2_rope` | t1，绝对位置换成相对位置 | 3 | 87.64 | 91.19 | 7.5 / 62.9% | 0.002% | −3.0 [−4.5, −2.3] | 并入 t3 |
-| `t8_bias` | t3，相对位置换一种写法（距离偏置） | 3 | 88.69 | 91.98 | 4.6 / 53.8% | 0.006% | −2.2 [−3.4, −1.4] | 不采用 |
-| `t6_cell` | t3，不用片段表，直接读字节 | 1 | 63.88 | 69.02 | 32.8 / 88.9% | 0.006% | −25.4 [−32.9, −19.4] | 差太多，停 |
-| `t7_both` | t3，片段表 + 字节一起用 | 3 | 90.64 | 92.79 | 6.3 / 53.5% | 0.023% | −1.4 [−2.4, −0.5] | 提升不确定，被挡 |
-| **训练 3 轮时试的单项** | | | | | | | | |
-| `d2_more` | t3，每轮正常样本加倍 | 1 | 89.81 | 92.31 | 3.4 / 56.1% | 0.000% | −2.1 [−3.4, −1.1] | 不采用 |
-| `d3_views` | t3 + 解码内容 | 1 | 90.51 | 92.48 | 8.6 / 54.2% | 0.000% | −1.9 [−2.9, −0.9] | 不采用，后来并入 g2 |
-| `d4_wide` | t3，窗口 2,048 | 1 | 87.61 | 91.27 | 5.2 / 58.3% | 0.000% | −3.1 [−4.5, −1.6] | 不采用 |
-| `d6_syntax` | t3 + 语法标签 | 1 | 89.17 | 92.03 | 5.2 / 54.6% | 0.006% | −2.3 [−3.7, −1.4] | 不采用 |
-| `d7_hosted` | t3 + 嵌入约 15% | 1 | 89.44 | 91.76 | 1.7 / 43.5% | 0.095% | −2.6 [−5.6, −1.5] | 不采用 |
-| `f2_attack2` | t3，攻击样本重复两遍 | 1 | 87.87 | 91.52 | 5.2 / 63.5% | 0.011% | −2.9 [−4.6, −2.1] | 不采用 |
-| **训练更久** | | | | | | | | |
-| `e1_both6` | t7，训练 6 轮 | 3 | 90.92 | 93.15 | 5.2 / 51.8% | 0.032% | −1.1 [−2.0, −0.2] | 不采用 |
-| `e2_both10` | t7，训练 10 轮 | 1 | 90.66 | 93.50 | 1.7 / 49.8% | 0.045% | −0.9 [−2.7, 0.3] | 不采用 |
-| `e3_views6` | d1 + 片段和字节 + 解码内容 | 3 | 90.14 | 93.74 | 6.9 / 50.3% | 0.030% | −0.5 [−1.2, 0.2] | 不采用 |
-| `e4_mix6` | g1 + 字节输入 | 3 | 91.33 | 93.41 | 4.0 / 50.7% | 0.037% | −0.8 [−1.4, −0.2] | 不采用 |
-| `f1_pre6` | e1 + 预训练 | 3 | 92.55 | 94.33 | 2.3 / 48.5% | 0.006% | +0.1 [−0.6, 0.7] | 提升不确定，被挡 |
-| `f3_splice6` | e1 + 嵌入约 6% | 1 | 90.04 | 92.54 | 0.0 / 32.8% | 0.106% | −1.8 [−2.9, −1.1] | 不采用 |
-| **先卷积后注意力** | | | | | | | | |
-| `g2_mixviews` | g1 + 解码内容 | 3 | 92.24 | 94.63 | 5.2 / 41.2% | 0.013% | +0.4 [−0.3, 0.9] | 提升不确定，被挡 |
-| `g3_hard` | g1，难例 40% | 1 | 89.84 | 93.62 | 3.4 / 47.6% | 0.011% | −0.8 [−3.0, 0.0] | 不采用 |
-| `g4_lr2` | g1，学习率加倍 | 1 | 92.22 | 94.87 | 3.4 / 42.8% | 0.017% | +0.5 [−0.8, 0.9] | 并入 i1 |
-| `g5_drop` | g1，多丢片段 | 1 | 90.93 | 93.97 | 6.9 / 43.5% | 0.000% | −0.4 [−2.3, 0.4] | 不采用 |
-| `g6_lrhalf` | g1，学习率减半 | 1 | 92.29 | 94.17 | 5.2 / 35.1% | 0.006% | −0.2 [−1.2, 0.5] | 不采用 |
-| `h1_premix` | g1 + 预训练 | 3 | 92.90 | 94.33 | 2.3 / 43.5% | 0.010% | +0.1 [−0.4, 0.5] | 提升不确定，被挡 |
-| `i1_lr2` | g2，学习率加倍 | 3 | 92.11 | 94.43 | 5.2 / 45.0% | 0.008% | +0.2 [−0.5, 0.8] | 不采用 |
-| `i2_pre` | g2 + 预训练 | 3 | 93.21 | 94.61 | 5.2 / 42.6% | 0.028% | +0.4 [−0.2, 0.8] | 提升不确定，被挡 |
-| `i4_prelr2` | i2，学习率加倍 | 1 | 92.77 | 94.77 | 3.4 / 42.8% | 0.011% | +0.4 [−0.6, 0.9] | 不采用 |
-| `i5_both` | g2 + 字节输入 | 1 | 91.76 | 93.95 | 6.9 / 46.9% | 0.034% | −0.4 [−1.6, 0.4] | 不采用 |
-| `j1_pre128` | i2，解码内容最长 128 | 3 | 92.81 | 94.15 | 4.0 / 42.4% | 0.008% | −0.1 [−0.7, 0.3] | 不采用 |
-| `k4_pre10` | h1，训练 10 轮 | 1 | 93.40 | 94.39 | 3.4 / 41.3% | 0.017% | +0.0 [−0.8, 0.7] | 不采用 |
-| `k5_prelong` | h1，预训练时多看长内容 | 1 | 92.82 | 94.17 | 5.2 / 46.9% | 0.006% | −0.2 [−1.1, 0.4] | 不采用 |
-| **填充训练** | | | | | | | | |
-| `i3_splice` | g2 + 嵌入约 3% | 1 | 92.68 | 93.79 | 0.0 / 25.8% | 0.095% | −0.6 [−1.6, 0.1] | 改做 k1、k2 |
-| `k1_splicelong` | h1 + 嵌入约 3% + 长值多抽 | 1 | 93.59 | 94.72 | 3.4 / 32.5% | 0.073% | +0.3 [−0.5, 0.7] | 没跑满 3 个种子 |
-| `k3_splicelonghard` | k2 + 长值多抽 | 1 | 94.02 | 94.67 | 1.7 / 36.9% | 0.140% | +0.3 [−0.4, 0.8] | 长字段误报超限 |
-| `l1_pad1` | k2，填充改为四种，约 3% | 1 | 93.09 | 94.22 | 1.7 / 33.9% | 0.212% | −0.2 [−0.9, 0.2] | 长字段误报超限 |
-| `l2_pad3` | k2，四种填充，约 9% | 1 | 93.10 | 93.69 | 1.7 / 27.7% | 0.179% | −0.7 [−2.0, −0.1] | 长字段误报超限 |
-| `l3_pad6` | k2，四种填充，约 18% | 1 | 93.69 | 94.03 | 0.0 / 28.8% | 0.262% | −0.3 [−1.2, 0.5] | 长字段误报超限 |
-| `l4_pad3plain` | l2，最后两轮不填充 | 3 | 92.42 | 93.90 | 2.9 / 39.2% | 0.048% | −0.3 [−0.9, −0.0] | 没有更好，不换 |
-| `m1_pad1plain2` | l1，最后两轮不填充 | 1 | 92.88 | 94.12 | 1.7 / 39.5% | 0.011% | −0.3 [−1.7, 0.2] | 没有更好，不换 |
-| `m2_pad1plain1` | l1，最后一轮不填充 | 1 | 93.76 | 94.21 | 3.4 / 30.3% | 0.128% | −0.2 [−1.1, 0.3] | 长字段误报超限 |
-| `m3_pad1longplain2` | m1 + 长值多抽 | 1 | 91.93 | 93.49 | 3.4 / 39.1% | 0.011% | −0.9 [−2.3, −0.2] | 不采用 |
-| **从擂主去掉一项** | | | | | | | | |
-| `x1_noinit` | k2，不预训练 | 3 | 92.86 | 93.81 | 0.6 / 32.7% | 0.134% | −0.4 [−0.9, 0.0] | 没有更好 |
-| `x2_nosplice` | k2，不嵌入 | 3 | 93.48 | 94.50 | 1.7 / 44.3% | 0.024% | +0.3 [−0.2, 0.7] | 综合分打平，抗填充明显变差 |
-| `x3_nohard` | k2，难例回到 20% | 3 | 92.33 | 93.80 | 1.7 / 34.4% | 0.093% | −0.4 [−0.8, −0.1] | **更差**，难例有用 |
-| **擂主加层、加头** | | | | | | | | |
-| `n1_l3` | k2，注意力 1 层改 2 层 | 3 | 93.35 | 94.10 | 1.1 / 31.6% | 0.080% | −0.1 [−0.6, 0.2] | 没有更好，CPU 到上限 |
-| `n2_l4` | k2，注意力 1 层改 3 层 | 3 | 93.64 | 94.47 | 1.1 / 28.5% | 0.166% | +0.2 [−0.3, 0.7] | 没有更好，CPU 和长字段误报超限 |
-| `n3_h8` | k2，4 头改 8 头 | 3 | 92.98 | 93.98 | 2.3 / 31.6% | 0.104% | −0.2 [−0.7, 0.1] | 没有更好，长字段误报略超 |
-| `n4_l4h8` | k2，注意力 3 层，8 头 | 3 | 94.10 | 94.86 | 0.0 / 28.4% | 0.168% | **+0.6 [0.1, 1.1]** | 更好，但 CPU 和长字段误报超限，不换 |
+| **Baseline & champions** | | | | | | | | |
+| `t0_start` | Baseline: prior Transformer, 1 field per benign request | 3 | 55.80 | 68.36 | 66.1 / 83.1% | 0.002% | −25.9 [−30.3, −21.4] | Replaced by `t3` |
+| `t3_fold` | `t1` + relative pos + shape folding + shifted grid, 3 epochs | 3 | 90.24 | 92.19 | 5.2 / 57.2% | 0.011% | −2.0 [−2.9, −1.5] | Replaced by `d1` |
+| `d1_long6` | `t3`, 6 epochs | 3 | 90.59 | 93.36 | 4.0 / 48.8% | 0.013% | −0.9 [−1.7, −0.4] | Replaced by `g1` |
+| `g1_mix` | `d1`, replace layer-1 attention with conv | 3 | 91.86 | 94.07 | 4.6 / 45.8% | 0.015% | −0.2 [−0.9, 0.5] | Replaced by `k2` |
+| `k2_splicehard` | `g1` + pretraining + 3% splicing + 40% hard benigns | 3 | 93.30 | 94.23 | 1.7 / 30.8% | 0.082% | | **Champion** |
+| **Feeding, positions, byte inputs** | | | | | | | | |
+| `t1_feed` | `t0` + Student benign feeding, batch size 1,024 | 3 | 87.98 | 91.14 | 4.6 / 57.2% | 0.008% | −3.1 [−4.2, −2.2] | Folded into `t3` |
+| `t2_rope` | `t1`, absolute → relative position | 3 | 87.64 | 91.19 | 7.5 / 62.9% | 0.002% | −3.0 [−4.5, −2.3] | Folded into `t3` |
+| `t8_bias` | `t3`, alternative relative position (distance bias) | 3 | 88.69 | 91.98 | 4.6 / 53.8% | 0.006% | −2.2 [−3.4, −1.4] | Rejected |
+| `t6_cell` | `t3`, raw bytes instead of n-gram table | 1 | 63.88 | 69.02 | 32.8 / 88.9% | 0.006% | −25.4 [−32.9, −19.4] | Far behind, stopped |
+| `t7_both` | `t3`, n-gram table + raw bytes combined | 3 | 90.64 | 92.79 | 6.3 / 53.5% | 0.023% | −1.4 [−2.4, −0.5] | Gain inconclusive, blocked |
+| **Single-change trials at 3 epochs** | | | | | | | | |
+| `d2_more` | `t3`, double benigns per epoch | 1 | 89.81 | 92.31 | 3.4 / 56.1% | 0.000% | −2.1 [−3.4, −1.1] | Rejected |
+| `d3_views` | `t3` + decoded views | 1 | 90.51 | 92.48 | 8.6 / 54.2% | 0.000% | −1.9 [−2.9, −0.9] | Rejected, later folded into `g2` |
+| `d4_wide` | `t3`, 2,048-byte window | 1 | 87.61 | 91.27 | 5.2 / 58.3% | 0.000% | −3.1 [−4.5, −1.6] | Rejected |
+| `d6_syntax` | `t3` + syntax labels | 1 | 89.17 | 92.03 | 5.2 / 54.6% | 0.006% | −2.3 [−3.7, −1.4] | Rejected |
+| `d7_hosted` | `t3` + ~15% splicing | 1 | 89.44 | 91.76 | 1.7 / 43.5% | 0.095% | −2.6 [−5.6, −1.5] | Rejected |
+| `f2_attack2` | `t3`, repeat attack samples 2× | 1 | 87.87 | 91.52 | 5.2 / 63.5% | 0.011% | −2.9 [−4.6, −2.1] | Rejected |
+| **Longer training** | | | | | | | | |
+| `e1_both6` | `t7`, 6 epochs | 3 | 90.92 | 93.15 | 5.2 / 51.8% | 0.032% | −1.1 [−2.0, −0.2] | Rejected |
+| `e2_both10` | `t7`, 10 epochs | 1 | 90.66 | 93.50 | 1.7 / 49.8% | 0.045% | −0.9 [−2.7, 0.3] | Rejected |
+| `e3_views6` | `d1` + n-grams & bytes + decoded views | 3 | 90.14 | 93.74 | 6.9 / 50.3% | 0.030% | −0.5 [−1.2, 0.2] | Rejected |
+| `e4_mix6` | `g1` + raw byte inputs | 3 | 91.33 | 93.41 | 4.0 / 50.7% | 0.037% | −0.8 [−1.4, −0.2] | Rejected |
+| `f1_pre6` | `e1` + pretraining | 3 | 92.55 | 94.33 | 2.3 / 48.5% | 0.006% | +0.1 [−0.6, 0.7] | Gain inconclusive, blocked |
+| `f3_splice6` | `e1` + ~6% splicing | 1 | 90.04 | 92.54 | 0.0 / 32.8% | 0.106% | −1.8 [−2.9, −1.1] | Rejected |
+| **Convolution before attention** | | | | | | | | |
+| `g2_mixviews` | `g1` + decoded views | 3 | 92.24 | 94.63 | 5.2 / 41.2% | 0.013% | +0.4 [−0.3, 0.9] | Gain inconclusive, blocked |
+| `g3_hard` | `g1`, 40% hard benigns | 1 | 89.84 | 93.62 | 3.4 / 47.6% | 0.011% | −0.8 [−3.0, 0.0] | Rejected |
+| `g4_lr2` | `g1`, 2× learning rate | 1 | 92.22 | 94.87 | 3.4 / 42.8% | 0.017% | +0.5 [−0.8, 0.9] | Folded into `i1` |
+| `g5_drop` | `g1`, higher n-gram dropout | 1 | 90.93 | 93.97 | 6.9 / 43.5% | 0.000% | −0.4 [−2.3, 0.4] | Rejected |
+| `g6_lrhalf` | `g1`, 0.5× learning rate | 1 | 92.29 | 94.17 | 5.2 / 35.1% | 0.006% | −0.2 [−1.2, 0.5] | Rejected |
+| `h1_premix` | `g1` + pretraining | 3 | 92.90 | 94.33 | 2.3 / 43.5% | 0.010% | +0.1 [−0.4, 0.5] | Gain inconclusive, blocked |
+| `i1_lr2` | `g2`, 2× learning rate | 3 | 92.11 | 94.43 | 5.2 / 45.0% | 0.008% | +0.2 [−0.5, 0.8] | Rejected |
+| `i2_pre` | `g2` + pretraining | 3 | 93.21 | 94.61 | 5.2 / 42.6% | 0.028% | +0.4 [−0.2, 0.8] | Gain inconclusive, blocked |
+| `i4_prelr2` | `i2`, 2× learning rate | 1 | 92.77 | 94.77 | 3.4 / 42.8% | 0.011% | +0.4 [−0.6, 0.9] | Rejected |
+| `i5_both` | `g2` + raw byte inputs | 1 | 91.76 | 93.95 | 6.9 / 46.9% | 0.034% | −0.4 [−1.6, 0.4] | Rejected |
+| `j1_pre128` | `i2`, decoded views capped at 128 bytes | 3 | 92.81 | 94.15 | 4.0 / 42.4% | 0.008% | −0.1 [−0.7, 0.3] | Rejected |
+| `k4_pre10` | `h1`, 10 epochs | 1 | 93.40 | 94.39 | 3.4 / 41.3% | 0.017% | +0.0 [−0.8, 0.7] | Rejected |
+| `k5_prelong` | `h1`, oversample long content in pretraining | 1 | 92.82 | 94.17 | 5.2 / 46.9% | 0.006% | −0.2 [−1.1, 0.4] | Rejected |
+| **Padding training** | | | | | | | | |
+| `i3_splice` | `g2` + ~3% splicing | 1 | 92.68 | 93.79 | 0.0 / 25.8% | 0.095% | −0.6 [−1.6, 0.1] | Pivoted to `k1`, `k2` |
+| `k1_splicelong` | `h1` + ~3% splicing + oversample long values | 1 | 93.59 | 94.72 | 3.4 / 32.5% | 0.073% | +0.3 [−0.5, 0.7] | Only 1 seed run |
+| `k3_splicelonghard` | `k2` + oversample long values | 1 | 94.02 | 94.67 | 1.7 / 36.9% | 0.140% | +0.3 [−0.4, 0.8] | Long-field FPR over limit |
+| `l1_pad1` | `k2`, 4 padding types, ~3% | 1 | 93.09 | 94.22 | 1.7 / 33.9% | 0.212% | −0.2 [−0.9, 0.2] | Long-field FPR over limit |
+| `l2_pad3` | `k2`, 4 padding types, ~9% | 1 | 93.10 | 93.69 | 1.7 / 27.7% | 0.179% | −0.7 [−2.0, −0.1] | Long-field FPR over limit |
+| `l3_pad6` | `k2`, 4 padding types, ~18% | 1 | 93.69 | 94.03 | 0.0 / 28.8% | 0.262% | −0.3 [−1.2, 0.5] | Long-field FPR over limit |
+| `l4_pad3plain` | `l2`, no padding in last 2 epochs | 3 | 92.42 | 93.90 | 2.9 / 39.2% | 0.048% | −0.3 [−0.9, −0.0] | Not better, not promoted |
+| `m1_pad1plain2` | `l1`, no padding in last 2 epochs | 1 | 92.88 | 94.12 | 1.7 / 39.5% | 0.011% | −0.3 [−1.7, 0.2] | Not better, not promoted |
+| `m2_pad1plain1` | `l1`, no padding in last 1 epoch | 1 | 93.76 | 94.21 | 3.4 / 30.3% | 0.128% | −0.2 [−1.1, 0.3] | Long-field FPR over limit |
+| `m3_pad1longplain2` | `m1` + oversample long values | 1 | 91.93 | 93.49 | 3.4 / 39.1% | 0.011% | −0.9 [−2.3, −0.2] | Rejected |
+| **Champion ablations** | | | | | | | | |
+| `x1_noinit` | `k2`, no pretraining | 3 | 92.86 | 93.81 | 0.6 / 32.7% | 0.134% | −0.4 [−0.9, 0.0] | Not better |
+| `x2_nosplice` | `k2`, no splicing | 3 | 93.48 | 94.50 | 1.7 / 44.3% | 0.024% | +0.3 [−0.2, 0.7] | Overall tied, padding much worse |
+| `x3_nohard` | `k2`, hard benigns back to 20% | 3 | 92.33 | 93.80 | 1.7 / 34.4% | 0.093% | −0.4 [−0.8, −0.1] | **Worse**; hard benigns help |
+| **More layers & heads on champion** | | | | | | | | |
+| `n1_l3` | `k2`, 1 → 2 attention layers | 3 | 93.35 | 94.10 | 1.1 / 31.6% | 0.080% | −0.1 [−0.6, 0.2] | Not better, hits CPU cap |
+| `n2_l4` | `k2`, 1 → 3 attention layers | 3 | 93.64 | 94.47 | 1.1 / 28.5% | 0.166% | +0.2 [−0.3, 0.7] | Not better, CPU & long-field FPR over limit |
+| `n3_h8` | `k2`, 4 → 8 heads | 3 | 92.98 | 93.98 | 2.3 / 31.6% | 0.104% | −0.2 [−0.7, 0.1] | Not better, long-field FPR slightly over |
+| `n4_l4h8` | `k2`, 3 attention layers, 8 heads | 3 | 94.10 | 94.86 | 0.0 / 28.4% | 0.168% | **+0.6 [0.1, 1.1]** | Better, but CPU & long-field FPR over limit; not promoted |
 
-另有 3 个没有成绩：`t4_byte`、`t5_lag`（每个字节一个位置，训练太慢）和 `h2_premixboth`（中途停掉）。
+Three additional trials had no scores: `t4_byte` and `t5_lag` (one position per byte, too slow to train) and `h2_premixboth` (stopped early).
 
 ---
 
-## 附录 B：各类攻击的检出率
+## Appendix B: Per-class recall
 
-误报预算 0.5%，3 个种子平均，单位 %，每格是 Student `t2` / CNN `j2` / `k2`。留出来源里，很多样本的类别是按整个来源标的。
+0.5% FPR budget, 3-seed average, in %. Each cell is Student `t2` / CNN `j2` / `k2`. In held-out sources, many samples carry source-level class labels.
 
-| 类别 | 选拔集条数 | 选拔集 | 留出来源条数 | 留出来源 | 确认集 |
+| Class | Selection count | Selection half | Held-out count | Held-out sources | Confirmation half |
 |---|---:|---:|---:|---:|---:|
 | SQL | 4,747 | 99.5 / 99.8 / 99.8 | 2,378 | 93.9 / 93.8 / 97.1 | 98.8 / 99.7 / 99.8 |
 | XSS | 2,163 | 99.8 / 99.7 / 99.7 | 1,893 | 94.6 / 93.4 / 96.5 | 99.8 / 99.9 / 99.9 |
-| 路径 | 1,543 | 99.5 / 99.4 / 99.3 | 2,218 | 87.4 / 89.7 / 90.4 | 99.3 / 99.5 / 99.2 |
+| Path | 1,543 | 99.5 / 99.4 / 99.3 | 2,218 | 87.4 / 89.7 / 90.4 | 99.3 / 99.5 / 99.2 |
 | Shell | 821 | 95.0 / 96.6 / 97.4 | 2,585 | 85.7 / 86.5 / 90.7 | 92.0 / 96.7 / 97.5 |
-| 模板 | 261 | 93.6 / 96.4 / 96.2 | 2,532 | 87.3 / 89.1 / 92.4 | 91.4 / 95.8 / 96.7 |
-| 表达式 / Log4j | 248 | 95.8 / 96.1 / 95.8 | 2,211 | 90.6 / 90.3 / 93.0 | 94.4 / 96.1 / 97.6 |
+| Template | 261 | 93.6 / 96.4 / 96.2 | 2,532 | 87.3 / 89.1 / 92.4 | 91.4 / 95.8 / 96.7 |
+| Expression / Log4j | 248 | 95.8 / 96.1 / 95.8 | 2,211 | 90.6 / 90.3 / 93.0 | 94.4 / 96.1 / 97.6 |
 | SSRF | 171 | 97.5 / 98.6 / 98.8 | 1,100 | 88.6 / 89.2 / 94.5 | 93.9 / 99.3 / 99.5 |
-| 代码 | 158 | 95.6 / 96.6 / 96.0 | 1,572 | 87.8 / 87.6 / 91.3 | 92.3 / 95.7 / 96.6 |
+| Code | 158 | 95.6 / 96.6 / 96.0 | 1,572 | 87.8 / 87.6 / 91.3 | 92.3 / 95.7 / 96.6 |
 | XML | 137 | 99.5 / 99.8 / 99.8 | 790 | 94.0 / 92.3 / 94.6 | 99.2 / 98.9 / 99.5 |
 | NoSQL | 70 | 99.0 / 98.6 / 99.5 | 1,000 | 80.6 / 79.0 / 84.2 | 95.9 / 98.8 / 98.2 |
 | LDAP | 61 | 96.7 / 96.7 / 98.9 | 950 | 89.9 / 87.7 / 91.5 | 98.2 / 98.2 / 98.8 |
-| 反序列化 | 58 | 89.7 / 90.2 / 90.2 | 1,860 | 71.0 / 77.5 / 81.4 | 98.1 / 98.1 / 98.7 |
+| Deserialization | 58 | 89.7 / 90.2 / 90.2 | 1,860 | 71.0 / 77.5 / 81.4 | 98.1 / 98.1 / 98.7 |
 | XPath | 34 | 100.0 / 99.0 / 99.0 | 713 | 92.3 / 88.2 / 92.3 | 98.7 / 98.1 / 98.7 |
 
 ---
 
-## 附录 C：18 个留出来源的检出率
+## Appendix C: Recall across the 18 held-out sources
 
-误报预算 0.5%，3 个种子平均，单位 %。**单个来源会受一两个字段影响**，读 `crs_regression` 时要看 [9.4 节](#94-检出是不是因为真的认出了攻击)。
+0.5% FPR budget, 3-seed average, in %. **Individual sources can be swayed by one or two fields** — see [Section 9.4](#94-did-the-model-actually-recognize-the-attack) when reading `crs_regression`.
 
-| 来源 | 请求数 | Student `t2` | CNN `j2` | `k2` |
+| Source | Requests | Student `t2` | CNN `j2` | `k2` |
 |---|---:|---:|---:|---:|
 | `github_security_tests` | 3,207 | 82.6 | 85.3 | 88.3 |
 | `wafi_rare_families` | 1,698 | 93.6 | 92.8 | 95.6 |
@@ -556,35 +558,35 @@ uv run --no-sync --with matplotlib python experiments/transformer/figures.py
 | `sandbox_escape_snippets` | 118 | 87.0 | 92.4 | 93.8 |
 | `wafi_evasion_synth` | 113 | 65.2 | 69.0 | 62.8 |
 
-`wafi_evasion_synth` 是 `k2` 唯一明显变差的来源，只有 113 条，是人工合成的变形写法。
+`wafi_evasion_synth` is the only source where `k2` clearly dropped; it has just 113 requests consisting of synthetic evasion mutations.
 
 ---
 
-## 附录 D：脚本和结果文件
+## Appendix D: Scripts and result files
 
-都在 `experiments/transformer/`：
+All live under `experiments/transformer/`:
 
-| 文件 | 做什么 |
+| File | Purpose |
 |---|---|
-| `transformer.py` | 模型和训练配方 |
-| `pretrain.py` | 用正常流量预训练 |
-| `run.py`、`champion.json` | 训练、比较、换擂主；当前擂主的完整配方 |
-| `hide.py` | 抗填充测试，三条路径共用 |
-| `close.py` | 确认集、外部套件、更严的检出算法 |
-| `cpu.py` | 单线程 CPU 耗时 |
-| `report.py`、`figures.py` | 汇总正式结果，画本文的图 |
-| `every_run.py`、`every_run_tables.py` | 汇总每次测试的全部数字，生成 [`data/`](data/README.md) 下的表 |
-| `overview_figures.py` | 画跨模型的图：[11](11-distillation-and-teacher.md)、[12](12-training-playbook.md)、[13](13-how-we-got-here.md)、[14](14-data-journey.md) 篇和本文第 8.1 节。**只读仓库里的报告，谁都能重画** |
+| `transformer.py` | Model architecture and training recipe |
+| `pretrain.py` | Pretraining on benign traffic |
+| `run.py`, `champion.json` | Training, comparison, promotion; full recipe of the current champion |
+| `hide.py` | Padding resilience test, shared across all three paths |
+| `close.py` | Confirmation half, external suites, strict credit scoring |
+| `cpu.py` | Single-thread CPU latency benchmark |
+| `report.py`, `figures.py` | Compile official results and generate the figures in this doc |
+| `every_run.py`, `every_run_tables.py` | Aggregate all metrics from every run to build the tables under [`data/`](data/README.md) |
+| `overview_figures.py` | Generate cross-model figures for Docs [11](11-distillation-and-teacher.md), [12](12-training-playbook.md), [13](13-how-we-got-here.md), [14](14-data-journey.md), and Section 8.1 here. **Reads only committed reports, so anyone can redraw them** |
 
-生成嵌入版和填充版样本的是 `experiments/cnn/splice.py`。
+Spliced and padded samples are generated by `experiments/cnn/splice.py`.
 
-重画跨模型的图，在仓库根目录：
+To redraw the cross-model figures from the repository root:
 
 ```bash
 uv run --no-sync --with matplotlib python experiments/transformer/overview_figures.py
 ```
 
-正式结果：
+Official result files:
 
-- `reports/waf_attack_transformer_path_v1.json`：全部做法、确认集、逐项去掉、加层加头、抗填充、更严数据规则、更严算法、外部套件、CPU。
-- `reports/waf_attack_transformer_figures_v1.json`：画图用的数据，含每个种子的成绩。
+- `reports/waf_attack_transformer_path_v1.json`: all trials, confirmation half, ablations, deeper/wider variants, padding tests, strict data hygiene, strict credit scoring, external suites, CPU.
+- `reports/waf_attack_transformer_figures_v1.json`: plotting data, including per-seed scores.

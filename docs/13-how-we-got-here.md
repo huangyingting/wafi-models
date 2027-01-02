@@ -1,234 +1,236 @@
-# 13. 模型训练全程：从四种模型比不清楚，到选定 Transformer
+# 13. The Model Training Journey: From an Inconclusive Four-Way Comparison to Choosing Transformer
 
-> [文档首页](README.md) · [结论和指南](12-training-playbook.md) · [模型训练全程](13-how-we-got-here.md) · [数据处理全程](14-data-journey.md) · [用词和评分](00-terms-and-scoring.md)
+**English** · [中文](zh/13-how-we-got-here.md)
 
-本文按时间讲**结论是怎么来的**：每一步看到了什么、怎么想的、做了什么、下一步为什么那样走。只要结论，看 [12 篇](12-training-playbook.md)。
+> [Docs home](README.md) · [Playbook & conclusions](12-training-playbook.md) · [Model journey](13-how-we-got-here.md) · [Data journey](14-data-journey.md) · [Terms & scoring](00-terms-and-scoring.md)
 
-2026-12-31 晚上先做了四种模型的对比和 Shell 小规模探索；2027-01-01 定下规矩后，到 01-02 早上正式比较了 **160 个做法、268 次训练**，另外还训练了两档 DeBERTa。
+This document tells the chronological story of **how our conclusions were reached**: what we saw at each step, how we reasoned about it, what we changed, and why that dictated the next move. If you want only the final takeaways, read [Doc 12](12-training-playbook.md).
 
-- 数据这条线单独写在 [14 篇](14-data-journey.md)：训练数据怎么一版版改出来，为什么。
-- 单个做法的思路和对比表，在逐轮记录里：[Student](rounds/student.md)、[CNN](rounds/cnn.md)、[Transformer](rounds/transformer.md)、[蒸馏和老师](rounds/distillation.md)。
-- 每次测试的全部数字（逐个种子、两档误报、13 类检出、填充、CPU、训练损失），在 [`data/`](data/README.md)。
-- 更早的 `v1`–`v6` 见 [04 篇](04-iterations-and-lessons.md)和 [06 篇](06-troubleshooting-casebook.md)。
-- 本文的图都由 `experiments/transformer/overview_figures.py` 画出，只读仓库里的报告，命令见 [10 篇附录 D](10-transformer-path.md#附录-d脚本和结果文件)。
+On the night of 2026-12-31 we ran an initial four-family comparison and fast Shell-only pilots; after locking formal rules on 2027-01-01, by the morning of 2027-01-02 we had formally compared **160 recipes across 268 training runs**, plus two sizes of DeBERTa.
+
+- The data thread lives in [Doc 14](14-data-journey.md): how the dataset evolved version by version and why.
+- Round-by-round reasoning and comparison tables live in the round logs: [Student](rounds/student.md), [CNN](rounds/cnn.md), [Transformer](rounds/transformer.md), and [Distillation & teachers](rounds/distillation.md).
+- Complete test numbers (every seed, both FPR tiers, 13-class recall, padding, CPU, training loss) live under [`data/`](data/README.md).
+- Earlier `v1`–`v6` history lives in [Doc 04](04-iterations-and-lessons.md) and [Doc 06](06-troubleshooting-casebook.md).
+- Every chart below is rendered by `experiments/transformer/overview_figures.py` strictly from committed JSON reports; see [Doc 10 Appendix D](10-transformer-path.md#appendix-d-scripts-and-result-files) for commands.
 
 ```mermaid
 flowchart TD
-    A["四种模型一起比，512 字节窗口<br/>输入、结构、误报都混在一起，看不清"] --> B["缩小到只有 Shell，快速试<br/>知道了什么值得试"]
-    B --> C["定规矩：13 类平均、同一份考卷、<br/>先定规则再看结果"]
-    C --> D["Student：76.07 → 91.71<br/>只改正常样本的喂法"]
-    D --> E["CNN：78.64 → 93.78<br/>照搬喂法，再加折叠和错开"]
-    E --> F["Transformer：68.36 → 94.07<br/>训练更久，先卷积再注意力"]
-    F --> G["长攻击漏检怎么都降不下来<br/>发现考题测错了重点"]
-    G --> H["另出填充考题：最差只认出 9.6%<br/>加填充样本和难例 → 95.0%，k2 当选"]
-    H --> I["把填充样本拿回去教<br/>Student 92.00，CNN 93.81"]
-    I --> J["蒸馏：老师有用，内容有害，停止"]
-    J --> K["做好老师：换喂法大涨，加大没证明"]
-    I --> L["四条路径做完，用确认集再比一次：k2 胜出"]
-    L --> M["加层加头：更好，但超出 CPU 和误报上限"]
+    A["4 models compared together, 512B window<br/>inputs, architectures, and FPRs confounded"] --> B["Shrink to Shell only for rapid iteration<br/>learned what was worth testing"]
+    B --> C["Lock formal rules: 13-class macro recall,<br/>shared exam, pre-committed criteria"]
+    C --> D["Student: 76.07 -> 91.71<br/>changed benign feeding only"]
+    D --> E["CNN: 78.64 -> 93.78<br/>copied feeding + shape folding & shifted grid"]
+    E --> F["Transformer: 68.36 -> 94.07<br/>longer training + conv before attention"]
+    F --> G["Long-attack miss rate refused to budge<br/>discovered the exam tested the wrong thing"]
+    G --> H["New padding exam: worst case only 9.6%<br/>padded samples + hard mining -> 95.0%, k2 wins"]
+    H --> I["Bring padding data back to the others<br/>Student 92.00, CNN 93.81"]
+    I --> J["Distillation: teacher helped, inputs hurt -> stopped"]
+    J --> K["Improve teacher: better feeding surged; scaling unproven"]
+    I --> L["All four paths done; untouched confirmation exam: k2 wins"]
+    L --> M["More layers & heads: higher score, exceeded CPU & FPR caps"]
 ```
 
-图里的数字是封顶分，3 个种子平均。
+Numbers in the diagram are 3-seed mean capped scores.
 
-**把三条路径的 154 个做法全部画出来：**
+**All 154 recipes across the three small-model paths plotted together:**
 
-![Student、CNN、Transformer 三条路径的每个做法和当时的擂主](assets/overview/01-climb.png)
+![Every recipe and reigning champion trajectory across the Student, CNN, and Transformer paths](assets/overview/01-climb.svg)
 
-**怎么看：** 每个圆点是一个做法，台阶线是当时的擂主，线每跳一次就是换了一次擂主。最后一跳几乎是平的，因为那次换擂主是为了抗填充，不是为了总分。
+**How to read it:** Each dot is one recipe; the step line tracks the reigning champion, jumping whenever a challenger unseats it. The final step looks nearly flat because that promotion was driven by padding resistance rather than overall capped score.
 
-- **最大的一跳都在最前面**，就是换正常样本的喂法。
-- 除了 3 个起点，只有 6 个做法低于 90 分，其他都挤在 90 到 95 分之间（看整条请求的按换背景以后算），所以我们判断**这批数据上已经接近到顶**。
-- **不少灰点比线还高，却没有换掉擂主。** 原因有几种：只有 1 个种子（空心），区间含 0，误报或 CPU 超了上限，或者抗填充不行。
-- **红叉是看到了整条请求的做法。** 分数很高，换掉请求背景再考就掉下来，竖线的长度就是靠认背景多得的分。
+- **The biggest leap sits right at the start on every path** — fixing benign feeding.
+- Outside the 3 starting baselines, only 6 recipes fall below 90 while almost everything else clusters between 90 and 95 (scoring whole-request models after background swapping), suggesting **we are close to the ceiling on this dataset**.
+- **Many gray dots sit above the champion line yet did not win.** Reasons vary: single-seed only (hollow), confidence interval crossing zero, FPR or CPU over budget, or weak padding resistance.
+- **Red crosses mark recipes allowed to inspect the full request.** They scored very high, then dropped sharply when request backgrounds were swapped — the vertical line shows how many points came solely from memorizing request context.
 
-## 1. 起点：四种模型一起比，却比不清楚
+## 1. Starting point: comparing four models without a clear answer
 
-**做了什么。** 全部攻击类别、512 字节窗口，Student 试四种输入，CNN、Transformer、DeBERTa 各一种。
+**What we ran.** All attack classes, 512-byte window: four input variants for Student, and one each for CNN, Transformer, and DeBERTa.
 
-**看到的。** 按各自的阈值，CNN 好像比 Student 好得多：没见过的来源认出 84.0%，Student 只有 72.1%。可是它的误报也多一倍，0.815% 对 0.405%。**把误报都对齐到 0.5% 再比，CNN 的优势就没了：**
+**What we saw.** At each model's own calibrated cutoff, CNN looked far ahead of Student: 84.0% recall on unseen sources versus Student's 72.1%. Yet CNN's false-positive rate was also twice as high (0.815% vs. 0.405%). **Once we aligned every model to the exact same 0.5% FPR, CNN's lead vanished:**
 
-| 误报 0.5%，种子平均 | 总检出 | 没见过的来源 |
-|---|---:|---:|
-| Student，只看原值 | 95.8% | 71.9% |
+| Aligned to 0.5% FPR, seed mean | Overall recall | Unseen sources |
+| --- | ---: | ---: |
+| Student, raw value only | 95.8% | 71.9% |
 | CNN | 91.8% | 66.5% |
 | Transformer | 88.8% | 49.5% |
 | DeBERTa | 98.7% | 92.8% |
 
-![各用各的阈值时 CNN 领先 Student，误报都对齐到 0.5% 后优势消失](assets/overview/03-same-false-alarms.png)
+![At separate thresholds CNN leads Student; after aligning all models to 0.5% FPR the lead disappears](assets/overview/03-same-false-alarms.svg)
 
-**怎么看：** 左图里越靠右误报越多，CNN 是“多误报换来多检出”。右图把误报拉成一样，它就落到 Student 下面了。
+**How to read it:** Moving right on the left panel means more false alarms — CNN bought higher recall with twice the FPR. Aligning FPR on the right panel drops CNN below Student.
 
-和输入完全相同的 Student（`student_local`）比也是这样：按各自的阈值，CNN 高 7.25 个百分点，[5.43, 9.28]；对齐后反而低 1.8。
+Comparing CNN against Student with identical inputs (`student_local`) showed the exact same pattern: at separate cutoffs CNN led by +7.25 pp [5.43, 9.28]; after aligning FPR it trailed by −1.8 pp.
 
-**怎么想的。** 这轮比较本身有问题，于是停下来：
+**Why we paused.** The comparison itself was confounded:
 
-- CNN 和 Transformer 读的是打散再合并过的片段，不是原始顺序，它们的长处用不上。
-- 只有 Student 做了输入对照，其他模型没有。
-- 都只训练 3 轮，不代表每种模型都学够了。
-- CNN 有一个种子明显掉队（总检出 86.8%，另外两个约 94%）。不算它，CNN 和 Student 差不多，所以**单看平均也会误判**。
+- CNN and Transformer were fed shuffled, merged fragments rather than raw byte order, negating their structural strengths.
+- Only Student had controlled input ablations; the other architectures did not.
+- Every model trained for just 3 epochs, which did not guarantee equal convergence across architectures.
+- One CNN seed collapsed (86.8% overall recall vs. ~94% on the other two). Excluding it put CNN neck-and-neck with Student — showing **means alone can mislead**.
 
-**留下的规矩：误报不一样的两个检出率，不能直接比。**
+**Rule we kept: never compare recall numbers measured at different false-positive rates.**
 
-## 2. 缩小到 Shell：用几分钟试一个想法
+## 2. Zooming in on Shell: testing an idea in minutes
 
-**为什么只用 Shell。** 全部类别训练一轮太慢，方向又多。Shell 有足够的独立样本，也有明显的语法，能看出模型是学到了结构，还是只记住了关键词。每个做法 1 个种子，考卷 1,415 条攻击、13,251 条正常请求。
+**Why Shell only.** Full 13-class training was too slow to explore many ideas. Shell injection has enough independent samples and crisp syntax to tell whether a model learned real grammar or merely memorized keywords. Each trial used 1 seed, scored on 1,415 attacks and 13,251 benign requests.
 
-五组试验，一组的结果决定下一组。下面都是误报对齐到 0.5% 时的总检出：
+Five pilot rounds ran sequentially, each informing the next. All recall numbers below are overall recall aligned to 0.5% FPR:
 
-| 试什么 | 看到的 | 得出什么 |
-|---|---|---|
-| 1. 取最可疑的字段，还是看整条请求？ | CNN 68.83% → 84.66%；Transformer 40.94% → 68.62%；只看字段名和结构也有 15.88% | 汇总整条请求有用，但要防着模型只看结构 |
-| 2. 注意力能不能跨字段看？ | 只有一个窗口的请求：不跨字段 75.56%，跨字段 63.60%，再遮住 Host 掉到 55.48% | 跨字段时它在记背景。**以后按字段编码** |
-| 3. 10 种训练方式 | 只有“随机遮住字段名”站得住：总检出的区间是 +0.14 到 +1.66 个百分点，新来源是 +0.47 到 +3.58；换损失函数、加权、继续训练、微调都没有更好 | 防止看背景，比换损失函数有用 |
-| 4. 为什么更复杂的模型不如 Student？换了 23 种编码方式 | Student 的片段表缩到 256 格，掉 35.69 个点；让 Transformer 直接看到前 1–3 个字节，不加参数，+13.36 [2.61, 23.03] | **认攻击靠相邻字节的组合**，原始 Transformer 学不好 |
-| 5. Student 先筛，Transformer 复核 | 外部 Shell 攻击：0.5% 档 74.16% → 77.53%，0.1% 档反而 69.66% → 59.55%；级联漏掉的 25 条，Student 都没有送去复核 | **不让弱的模型当唯一入口** |
+| What we tested | What we saw | What we concluded |
+| --- | --- | --- |
+| 1. Max-field score vs. whole-request aggregation | CNN 68.83% → 84.66%; Transformer 40.94% → 68.62%; field names & structure alone reached 15.88% | Request-level aggregation helps, but invites structural shortcuts |
+| 2. Can attention span across fields? | Single-window requests: per-field 75.56%, cross-field 63.60%, masking `Host` dropped it to 55.48% | Cross-field attention memorized background context. **Encode per field from now on** |
+| 3. 10 training tricks | Only random field-name dropout held up: overall +0.14 to +1.66 pp, unseen sources +0.47 to +3.58 pp; changing loss, weighting, longer training, or fine-tuning did not help | Blocking context shortcuts beats tweaking loss functions |
+| 4. Why did richer models lose to Student? (23 encoding variants) | Shrinking Student's n-gram table to 256 buckets dropped 35.69 pp; exposing the preceding 1–3 bytes to Transformer with zero extra parameters gained +13.36 [2.61, 23.03] | **Attack detection relies on adjacent-byte combinations**, which vanilla Transformer learns poorly |
+| 5. Student triage + Transformer re-check | External Shell attacks: 0.5% tier 74.16% → 77.53%, but 0.1% tier fell 69.66% → 59.55%; all 25 cascade misses were never escalated by Student | **Do not put a weaker model as the sole gatekeeper** |
 
-![Shell 小规模试验：缩小片段表、补上相邻字节，以及注意力能不能跨字段](assets/overview/04-shell-lessons.png)
+![Shell pilot experiments: shrinking the n-gram table, adding local byte context, and cross-field vs. per-field attention](assets/overview/04-shell-lessons.svg)
 
-**怎么看：** 左图，拿走相邻字节的信息，Student 掉 36 个点；把它补给 Transformer，涨 11 到 13 个点；单纯加宽、多训练的区间都含 0，不能确定有用。右图，让注意力看得更广反而更差，遮住 Host 又掉一截，说明它靠的是请求背景。这两点决定了后来的 Transformer：用片段表当输入、第一层用卷积、按字段编码。
+**How to read it:** On the left, stripping adjacent-byte info costs Student 36 points, while giving it to Transformer gains 11–13 points; simply widening or training longer crosses zero and stays inconclusive. On the right, letting attention look across fields hurts performance, and masking `Host` drops it further — proving it leaned on request background. Those two findings shaped our later Transformer: n-gram table embeddings, a leading convolution layer, and per-field encoding.
 
-**后来哪些站住了、哪些没有：**
+**What held up later — and what did not:**
 
-- **站住了**：相邻字节的组合。后来的 Transformer 用片段表当输入、第一层用卷积，就是从这里来的。
-- **没站住**：整条请求汇总。到了正式考卷，涨的分一半到全部来自认出来源，见[第 4 节](#4-student问题不在模型)和[第 5 节](#5-cnn先照搬再找它自己的长处)。
-- **没站住**：给模型加语法辅助任务。在 CNN 和 Transformer 上都没能证明有用。
+- **Held up**: adjacent-byte combinations. Feeding hashed n-grams and starting Transformer with a convolutional layer came straight from this.
+- **Did not hold up**: whole-request aggregation. On the formal 13-class exam, half to all of its gains came from recognizing request provenance (see [Section 4](#4-student-the-bottleneck-was-not-the-model) and [Section 5](#5-cnn-copy-the-feeding-recipe-first-then-find-its-own-strengths)).
+- **Did not hold up**: auxiliary syntax labels. Unproven on both CNN and Transformer.
 
-所以**小规模试验适合找方向和淘汰做法，不适合下结论**。只有 1 个种子，各组的区间也常有十几个百分点宽。全部数字见[小规模探索的数据](data/shell.md)。
+Thus **small-scale pilots are great for finding directions and pruning dead ends, not for drawing final conclusions** — with 1 seed, intervals were often over 10 percentage points wide. Full numbers live in [Data: Early Pilots](data/shell.md).
 
-## 3. 先定规矩，再一条一条路走
+## 3. Locking the rules before walking each path
 
-**为什么停下来定规矩。** Shell 一类好，不代表 13 类都好；试得越多，越容易挑到碰巧好的。同时目标也定清楚了：**比单独能认出多少攻击**，不比给现有 WAF 补多少漏。
+**Why we stopped to lock rules.** Doing well on Shell does not guarantee doing well across 13 classes, and testing dozens of variants invites cherry-picking noise. We also clarified the primary goal: **standalone attack detection**, not merely catching leftovers missed by an existing WAF.
 
-**定了什么**（2027-01-01，正式训练开始之前）：
+**What we locked** (2027-01-01, before formal training began):
 
-- **13 类各算各的，再平均**，大类不能盖住小类。看两档误报，还看没见过的来源。
-- **擂主制**：每个新做法只和当前最好的比，赢了才换。要 3 个种子、提升至少 0.3、区间不含 0，长字段漏检、误报、CPU 都不能超限。
-- **验证集分两半**，一半（选拔集）挑做法，另一半（确认集）只在每条路径收尾时看一次，不参与挑选。
-- **停止条件**：计划内的都试过，而且连续 5 个没换掉擂主。
+- **13-class macro recall**, so large classes cannot drown out rare ones — evaluated at two FPR tiers and on unseen sources.
+- **Champion system**: every challenger faces only the current champion. Promotion requires 3 seeds, ≥0.3 gain, a 95% CI excluding 0, and staying within caps on long-attack miss rate, FPR, and CPU latency.
+- **Split the validation pool in half**: the **selection half** guides search; the **confirmation half** is opened only once at the end of each path and never used to pick recipes.
+- **Stopping rule**: stop once all planned ideas are tested and 5 consecutive recipes fail to unseat the champion.
 
-**规则后来改过六次。** 改规则会影响谁赢，所以每次都记下当时看过什么：
+**We amended the rules six times.** Because rule changes can alter who wins, we recorded what we had already seen before every change:
 
-| 看过什么之后改的 | 改了什么 | 为什么 |
-|---|---|---|
-| 起点的成绩 | 加封顶分：同一个值最多算 10 次误报；常见的正常值可以进训练 | 282 条误报里 269 条是同一个词 |
-| `a3` 的成绩 | 长字段误报只算长字段自己引起的 | 原来算进去的大多是旁边的短值 |
-| 整条请求 `r1`–`r4` | 用到请求背景的，必须换背景再考；新做法和擂主的 3 种子平均比 | 涨的分有一半来自认背景；同一个做法重跑会差约 1 分 |
-| CNN 收尾 | 长字段误报上限至少 0.03%；选定后要逐项去掉再测 | 0.67 条误报的 1.25 倍没有意义；单种子的判断会错 |
-| `k2` 等 3 个做法的种子 1 | 加填充考题；长字段误报上限放到 0.1%；抗填充大涨时，总分只要求不降 | 原来的长字段考题测不出“藏进长内容” |
-| 第 9 轮的前几个 | 和 WAF 合用的成绩，不再是必报项 | 目标是单独检出 |
+| What we had seen before amending | What changed | Why |
+| --- | --- | --- |
+| Starting baseline scores | Added capped score (cap 10 false alarms per unique value); allowed common benign values into training | 269 of 282 false positives were the single word `base64` |
+| `a3`'s results | Count long-field FPR only when the long field itself fired | Most earlier alarms were triggered by short sibling fields |
+| Whole-request trials `r1`–`r4` | Any recipe using request context must pass background-swapped evaluation; compare challengers against the champion's 3-seed mean | Half of the apparent gain came from memorizing request background; rerunning the same recipe varied by ~1 point |
+| CNN wrap-up | Floor the long-field FPR cap at ≥0.03%; run leave-one-out ablation after promoting a champion | 1.25× of 0.67 false alarms is meaningless; single-seed decisions were unreliable |
+| Seed 1 of `k2` and 2 siblings | Added dedicated padding exam; raised long-field FPR cap to 0.1%; allow non-regressing overall score when padding jumps dramatically | Existing long-attack test did not measure hiding short payloads in long text |
+| Early round-9 runs | Dropped combined-with-WAF recall as a mandatory gate | Goal is standalone detection |
 
-**第 2 次和第 5 次直接影响了谁当选**，`a3` 和 `k2` 按旧规则都过不了。所以收尾时都用没参与挑选的确认集再验一次，不能只信选拔时的分数。
+**Amendments #2 and #5 directly determined who won**: neither `a3` nor `k2` would have cleared the earlier rules. That is why every path ends with a verification pass on the untouched confirmation half rather than trusting selection scores alone.
 
-## 4. Student：问题不在模型
+## 4. Student: the bottleneck was not the model
 
-**为什么先做它。** 结构最简单，CPU 也最省。模型简单，出了问题更容易看出是不是数据造成的。
+**Why start here.** Simplest architecture and lowest CPU cost. When a simple model fails, it is far easier to see whether the data is at fault.
 
-**看到的。** 以前报的总检出是 95.8%。换成全部正常流量、13 类平均，只有 71.6%。逐条看误报，几乎都是同一个词 `base64`：训练时每条正常请求只抽一个字段，这些常见的词根本没学过。
+**What we saw.** Previously reported overall recall was 95.8%. Evaluated on full benign traffic with 13-class macro recall, it collapsed to 71.6%. Inspecting individual false positives showed almost every single one was the plain word `base64`: sampling just one field per benign request meant training had never seen common everyday tokens.
 
-**怎么改。** 模型不动，只改正常样本：全部字段都用、加难例、按请求数的平方根抽。**封顶分 76.07 → 91.71**，+15.64 [11.83, 19.07]。
+**What we changed.** Left the architecture untouched and changed only benign feeding: use every field, add hard benign mining, and sample proportional to the square root of request count. **Capped score jumped from 76.07 → 91.71**, +15.64 [11.83, 19.07].
 
-**接着想：是不是模型太小？** 加宽、加大片段表、训练更久、加权抽样，都没有可靠的提升。整条请求一起看涨了 3.55 分，换背景再考只剩 1.73。**结论：这个结构基本到顶了，正常样本的喂法是主要矛盾。** 过程见 [Student 逐轮记录](rounds/student.md)。
+**Next question: was the model too small?** Widening the network, enlarging the n-gram table, training longer, and weighted sampling yielded no reliable gain. Whole-request aggregation gained +3.55 points, shrinking to +1.73 once backgrounds were swapped. **Conclusion: this architecture is near its ceiling; benign feeding was the real bottleneck.** Details in [Student round log](rounds/student.md).
 
-## 5. CNN：先照搬，再找它自己的长处
+## 5. CNN: copy the feeding recipe first, then find its own strengths
 
-**怎么想的。** 网络先不动，只换 Student 的喂法，看喂法是不是对谁都有用。**78.64 → 92.95**，一步就超过 Student。
+**How we approached it.** First keep the CNN architecture untouched and drop in Student's benign feeding recipe to test whether the recipe transfers. **78.64 → 92.95** — surpassing Student in a single step.
 
-**然后找 CNN 特有的问题。** 它按固定的格子切，同一段攻击落在不同位置，看起来就不一样；长数字和随机串每次也都不同。所以折叠长数字、训练时格子随机错开，**93.78**。单独用一样都不行，两样一起才有用。
+**Then target CNN-specific weaknesses.** Because CNN slices inputs onto a fixed patch grid, the exact same payload shifted by a few bytes looks different; long numbers and random tokens also vary every time. Adding shape folding for long numbers plus a randomly shifted patch grid during training lifted it to **93.78**. Neither worked alone — they only clicked together.
 
-**两个教训：**
+**Two lessons:**
 
-- 整条请求一起看，封顶分到了 96.22，当时最高。换背景再考是 94.26，和同样换背景的擂主只差 −0.003，**涨的分全是认背景**。
-- 当选以后再逐项去掉，推翻了两个只看种子 1 得出的判断。
+- Whole-request aggregation hit 96.22 — the highest score seen up to that point. Swapping request backgrounds dropped it to 94.26, just −0.003 from the background-swapped champion: **the entire gain came from recognizing request context**.
+- Running leave-one-out ablation after promotion overturned two earlier choices made on seed 1 alone.
 
-过程见 [CNN 逐轮记录](rounds/cnn.md)。
+Details in [CNN round log](rounds/cnn.md).
 
-## 6. Transformer：最大的收获来自停下来查考题
+## 6. Transformer: the biggest win came from stopping to inspect the exam
 
-**怎么想的。** 喂法和折叠直接照搬，**68.36 → 92.19**，但还比 CNN 低。它没有“相邻的字节更相关”这种先天假设，可能要看得更久。训练 6 轮，93.36；局部交给卷积、远处交给注意力，94.07。
+**How we approached it.** Copying benign feeding and shape folding lifted Transformer from **68.36 → 92.19**, still trailing CNN. Lacking CNN's built-in bias that adjacent bytes belong together, Transformer might simply need more training. Training for 6 epochs reached 93.36; handing local structure to a leading convolution and long-range patterns to attention reached 94.07.
 
-**卡住的地方。** 长攻击漏检怎么都降不下来。注意力本来就该看得更远，为什么没用？于是停下来，不训练，逐条看漏掉的攻击：
+**Where we got stuck.** Long-attack miss rate refused to come down. Attention is supposed to see across distance — why was it not helping? We stopped training and read the missed attacks one by one:
 
-1. 大头是没见过的写法，同一个项目的沙箱逃逸代码占 58%。超过 512 字节以后，漏检率和长度基本无关。
-2. **所以原来的“长字段漏检”测不出攻击者真正会做的事**：把短攻击藏进一大段普通内容。
-3. 另出一份考题专门测这个。当时的擂主最差只认出 9.6%，CNN 只有 6.3%。
+1. The bulk were unseen payload families — JavaScript sandbox escapes from a single project accounted for 58% of all misses. Beyond 512 bytes, miss rate barely correlated with length at all.
+2. **Our "long-attack" metric was therefore not measuring what attackers actually do**: hiding a short payload inside a large block of benign content.
+3. We built a dedicated padding exam specifically for that threat. The reigning champion caught only 9.6% on the worst padding type; CNN caught just 6.3%.
 
-**怎么改。** 训练时把攻击和正常值都塞进长的普通内容，再把难例加到 40%。**最差的填充 9.6% → 95.0%，封顶分 94.23，`k2` 当选。** 训练只用了一种填充，没练过的几种也认得出，说明学会的是“在长内容里找攻击”，不是记住填充的样子。
+**What we changed.** Embedded both attacks and benign values inside long benign text during training, and raised hard benign mining to 40%. **Worst-case padding recall soared from 9.6% → 95.0%, capped score reached 94.23, and `k2` took the crown.** Training used only one padding style, yet models generalized to unseen padding styles too — proving they learned "find an attack inside long text" rather than memorizing one filler template.
 
-过程见 [Transformer 逐轮记录](rounds/transformer.md)。
+Details in [Transformer round log](rounds/transformer.md).
 
-## 7. 把填充样本拿回去教另外两个
+## 7. Bringing padding data back to the other two paths
 
-**怎么想的。** 抗填充到底是注意力的功劳，还是数据的功劳？**同样的数据给 CNN 和 Student，就能分清。**
+**The question.** Was padding resistance due to attention, or purely due to the data? **Giving the exact same data to CNN and Student settles it cleanly.**
 
-| 最差填充的检出，误报 0.5% | 之前 | 加填充样本后 | 封顶分 |
-|---|---:|---:|---:|
+| Worst-case padding recall (0.5% FPR) | Before | With padding data | Capped score |
+| --- | ---: | ---: | ---: |
 | Student | 1.6% | 76.5% | 91.71 → 92.00 |
 | CNN | 6.3% | 91.4% | 93.78 → 93.81 |
 | Transformer | 9.6% | 95.0% | 94.07 → 94.23 |
 
-**是数据的功劳。** 总分几乎没变，抗填充却从几乎全漏变成基本能认出，所以三个擂主都换成了加填充样本的版本。CNN 直接用 `k2` 的数据就够好；Student 用 `k2` 的数据反而不如自己的那份（最差填充 68.0% 对 76.5%，前者只跑了 1 个种子）。它看不到先后顺序，填充样本的量要单独调。
+**It was the data.** Overall capped scores barely moved, yet padding detection went from nearly blind to highly effective — so all three champions were updated to their padding-trained versions. CNN adopted `k2`'s data straight out of the box; Student performed worse on `k2`'s data than on its own tuned padding mix (68.0% vs. 76.5% worst padding, though the former ran 1 seed). Because Student ignores token order, its padding ratio needs separate tuning.
 
-![加填充样本前后，三种模型的最差填充检出和封顶分](assets/overview/05-padding-is-data.png)
+![Worst-case padding recall and capped score before vs. after adding padded training samples across all three models](assets/overview/05-padding-is-data.svg)
 
-**怎么看：** 左图灰柱都不到 10%，三种结构都一样，说明不是哪种网络的毛病；换了数据，三根都立起来了。右图前后几乎一样高，所以**只看总成绩，根本发现不了这个漏洞**。
+**How to read it:** On the left, every gray bar sits below 10% across all three architectures — proving the flaw was never architectural; changing the data raises all three. On the right, before and after bars are nearly identical, showing **overall score alone would never have revealed this vulnerability**.
 
-## 8. 蒸馏：想让 Student 更聪明
+## 8. Distillation: trying to make Student smarter
 
-**怎么想的。** Student 最快，但差 2 分左右。让更强的模型教它，也许能补上。
+**The motivation.** Student runs 3× faster, yet lags by ~2 points. Perhaps a stronger teacher could close the gap.
 
-**看到的。** 有标签的数据上，老师只是重复标签；拼接出来的新内容上，老师确实比死规则强 3.95 分，**但那些内容本身就让分数掉 3.39**，一来一回打平。没有“同样内容、不用老师”这个对照，就会误判成老师没用。按规则停止。见[蒸馏逐轮记录](rounds/distillation.md)。
+**What we saw.** On labeled data, the teacher simply echoed ground-truth labels; on newly spliced inputs, teacher supervision beat hard rules by +3.95 points, **but the spliced inputs themselves cost −3.39 points**, leaving a net tie. Without the no-teacher control on identical inputs, we would have falsely blamed the teacher. Stopped under the pre-committed rule. See [Distillation round log](rounds/distillation.md).
 
-## 9. 老师：先换喂法，再换大小
+## 9. The teacher: fix feeding first, scale size second
 
-**怎么想的。** 旧 DeBERTa 用现在的考卷重算，还不如 Student。小模型靠换喂法大涨，大模型也先试这个。**选拔集检出 82.8% / 89.9% → 97.0% / 99.2%**（误报 0.1% / 0.5%）。
+**The motivation.** Re-scored on the current exam, old DeBERTa trailed Student. Since better benign feeding drove massive jumps on small models, we tried it on the large model first: **selection-half recall jumped from 82.8% / 89.9% → 97.0% / 99.2%** (0.1% / 0.5% FPR).
 
-再只换大小：`base` 是 2.6 倍的参数，平均只高 0.73 [−0.82, 2.13]，**不能算更好**，定 `xsmall`。和 `k2` 合用却能确定地高 2.10，因为两个模型错的题不一样。
+Then we changed only model size: `base` (2.6× parameters) gained just +0.73 [−0.82, 2.13] on average — **not proven better**, so we stayed with `xsmall`. Pairing `xsmall` with `k2`, by contrast, delivered a decisive +2.10 gain because the two models fail on different examples.
 
-## 10. 最后比较：用没参与挑选的考卷
+## 10. Final comparison on the untouched confirmation exam
 
-**为什么还要再考一次。** 在选拔集上比了 160 个做法，挑出来的难免沾运气，规则中途也改过。
+**Why test one last time.** After evaluating 160 recipes on the selection half — and amending rules mid-flight — the winners inevitably carry some selection optimism.
 
-**做法。** Student 和 `k2` 在各自路径收尾时已经看过确认集，只剩加了填充样本的 CNN `u1` 没看。**先写下规则再看**：默认选 `k2`，除非 `u1` 在确认集上更好，而且区间不含 0。
+**Procedure.** Student and `k2` had already opened the confirmation half at the end of their respective paths, leaving only padding-trained CNN `u1` unopened. **We locked the decision rule before looking**: select `k2` by default unless `u1` beats it on the confirmation half with a 95% CI excluding 0.
 
-**结果。** `k2` 91.84，CNN 86.79，Student 87.31。`k2` 比 CNN 高 5.1 分，[0.4, 11.1]。选拔时 CNN 比 Student 高近 2 分，到确认集就分不出高下了（−0.5 [−4.1, 3.1]），**说明选拔时的小差距不一定靠得住**。`k2` 两次都排第一，但它比 CNN 的区间下限只有 0.4，优势主要在误报 0.1% 这一档。
+**Results.** `k2` 91.84, CNN 86.79, Student 87.31. `k2` beat CNN by +5.1 points [0.4, 11.1]. On the selection half CNN had led Student by nearly 2 points, yet on confirmation they were statistically indistinguishable (−0.5 [−4.1, 3.1]) — **proving small selection-half margins cannot be trusted blindly**. `k2` ranked first on both halves, though its lower confidence bound over CNN is just 0.4, with the edge coming mainly at the strict 0.1% FPR tier.
 
-![三个模型两两相比，在选拔集和确认集上的差距](assets/overview/06-selection-and-confirmation.png)
+![Pairwise capped-score differences between the three finalists on the selection half vs. the untouched confirmation half](assets/overview/06-selection-and-confirmation.svg)
 
-**怎么看：** 灰色是挑模型时的差距，蓝色是没参与挑选的考卷。Transformer 的两条蓝线都在 0 的右边，结论站得住；“CNN 比 Student”的灰线明明在右边，蓝线却跨过了 0。蓝线都更宽，因为确认集上的差距更不稳定。
+**How to read it:** Gray intervals show differences during selection; blue intervals show the untouched confirmation exam. Both blue intervals for Transformer stay strictly right of zero, confirming its lead; CNN minus Student sat clearly right of zero in gray yet crosses zero in blue. Blue intervals are wider because generalization differences carry higher variance.
 
-## 11. 收尾：加注意力层、加头
+## 11. Closing test: adding attention layers and heads
 
-**为什么又试了一次。** 之前的 Transformer 一直是两层、4 个头，没有证明更大没用。先写好 4 组做法和规则，跑完就停。
+**Why run one more test.** Our Transformer had stayed fixed at 2 layers and 4 heads — we had not proved that deeper or wider variants fail to help. We wrote down 4 candidates and stopping rules beforehand, ran them, and stopped.
 
-**结果。** 3 层注意力、8 个头最好，+0.63，但 CPU 是起点的 1.86 倍（P50）、2.12 倍（P95），超过 1.5 倍的上限，长字段误报也超了。两个普通的 `k2` 取平均，也能涨 0.80。**所以更像是“多算一点就好一点”，不是层数多了学到新东西。** 擂主不换，训练结束。见 [10 篇第 8.1 节](10-transformer-path.md#81-加注意力层加头最大的一组更好但太慢)。
+**Results.** 3 attention layers with 8 heads scored highest (+0.63), yet CPU latency hit 1.86× baseline (P50) and 2.12× (P95) — breaching the 1.5× ceiling — and long-field FPR breached its cap too. Simply averaging two ordinary `k2` checkpoints already adds +0.80. **That points to "more compute buys a tiny bump" rather than depth unlocking new representations.** Champion unchanged; training concluded. See [Doc 10 §8.1](10-transformer-path.md#81-more-attention-layers-and-heads-the-largest-variant-wins-slightly-too-slowly).
 
-## 12. 四种模型放在一起看
+## 12. All four model families side by side
 
-| | Student | CNN | Transformer | DeBERTa xsmall |
-|---|---|---|---|---|
-| 怎么看内容 | 数 2–5 字节的片段，不管先后 | 片段按先后排好，看附近几格 | 一层卷积看附近，一层注意力看整个窗口 | 切成词元，12 层注意力 |
-| 参数 | 约 422 万 | 约 234 万 | 约 227 万 | 约 7,084 万 |
-| 从哪来 | 从零训练 | 从零训练 | 从零训练，先用正常流量预训练 | 微软预训练，我们微调 |
-| 试了多少 | 38 个做法、56 次训练 | 64 个、102 次 | 52 个、104 次 | 2 种大小，各 1 个种子；另有 6 次蒸馏 |
-| 封顶分，起点 → 最终 | 76.07 → 92.00 | 78.64 → 93.81 | 68.36 → 94.23 | 考法不同，不能比 |
-| 提升最大的一步 | 正常样本的喂法，+15.6 | 同左，+14.3 | 同左，+22.8 | 喂法，选拔集 +14 和 +9 个百分点 |
-| 它特有的有效做法 | 填充样本要单独调 | 折叠 + 格子错开 | 训练 6 轮、先卷积、难例 40% | 和 `k2` 合用 |
-| 试了没用的 | 加宽、加权抽样、训练更久 | 直接读字节、训练更久、语法标签 | 直接读字节、加大窗口、只加层或只加头 | 加大到 base |
-| CPU P50 / P95（毫秒） | **0.86 / 3.45** | 2.77 / 12.12 | 2.87 / 11.89 | 约 235 / 1,302，旧版，另一次测的 |
-| 用在哪 | CPU 很紧时 | 备选 | **首选** | 只离线当老师 |
+| Dimension | Student | CNN | Transformer | DeBERTa xsmall |
+| --- | --- | --- | --- | --- |
+| How it reads input | Counts 2–5 byte n-grams, order-agnostic | Ordered n-gram sequence, local patches | 1 conv layer for local context, 1 attention layer across window | Subword tokens, 12 attention layers |
+| Parameters | ~4.22M | ~2.34M | ~2.27M | ~70.84M |
+| Initialization | From scratch | From scratch | From scratch, pretrained first on benign traffic | Microsoft-pretrained, fine-tuned by us |
+| Search effort | 38 recipes, 56 runs | 64 recipes, 102 runs | 52 recipes, 104 runs | 2 sizes × 1 seed each; plus 6 distillation runs |
+| Capped score: baseline → final | 76.07 → 92.00 | 78.64 → 93.81 | 68.36 → 94.23 | Different eval protocol; not directly comparable |
+| Biggest single jump | Benign feeding (+15.6) | Same (+14.3) | Same (+22.8) | Benign feeding (+14 & +9 pp on selection) |
+| Model-specific wins | Separate padding-ratio tuning | Shape folding + shifted patch grid | 6 epochs, leading conv, 40% hard mining | Ensembling with `k2` |
+| Tried and unhelpful | Widening, weighted sampling, longer training | Raw bytes, longer training, syntax labels | Raw bytes, larger window, adding only layers or only heads | Scaling up to `base` |
+| CPU P50 / P95 (ms) | **0.86 / 3.45** | 2.77 / 12.12 | 2.87 / 11.89 | ~235 / 1,302 (older run, separate harness) |
+| Role | When CPU budget is tight | Backup | **Primary choice** | Offline teacher only |
 
-**哪类攻击最难：**
+**Which attack classes remain hardest:**
 
-![三个最终模型在没见过的来源上，13 类攻击各认出多少](assets/overview/08-classes.png)
+![Per-class recall of the three final models across all 13 attack classes on unseen sources](assets/overview/08-classes.svg)
 
-**怎么看：** 从左到右由难到易，颜色越浅漏得越多。**反序列化和 NoSQL 在三个模型上都排在最后两名**，但原因可能不一样。同一组来源上，反序列化连 DeBERTa 老师也只认出 73.3%（`k2` 71.3%），更像是数据的问题；NoSQL 老师能认出 91.1%（`k2` 78.4%），说明小模型还有提高的空间，见 [11 篇 5.3](11-distillation-and-teacher.md#53-它弱在哪)。Transformer 在 12 类上最好，只有 XPath 和 Student 打平。
+**How to read it:** Ordered left to right from hardest to easiest; lighter shading means more misses. **Deserialization and NoSQL rank bottom two across all three models**, likely for different reasons. On the same unseen-source group, even the DeBERTa teacher catches only 73.3% of deserialization (`k2` 71.3%), pointing toward a data limitation; on NoSQL the teacher reaches 91.1% (`k2` 78.4%), meaning small models still have headroom (see [Doc 11 §5.3](11-distillation-and-teacher.md#53-where-it-stays-weak)). Transformer leads on 12 of 13 classes and ties Student on XPath.
 
-## 13. 回头看，哪几步最值
+## 13. Looking back: which steps mattered most
 
-1. **逐条看误报**（[第 4 节](#4-student问题不在模型)）：发现是同一个词，找到了最大的一次提升。
-2. **换背景再考**（[第 4 节](#4-student问题不在模型)、[第 5 节](#5-cnn先照搬再找它自己的长处)）：拦下了一个看起来最高分、其实在认背景的模型。
-3. **停下训练查考题**（[第 6 节](#6-transformer最大的收获来自停下来查考题)）：发现考题没测到真正的绕过方法，才有了抗填充。
-4. **只差一处的对照**（[第 7 节](#7-把填充样本拿回去教另外两个)、[第 8 节](#8-蒸馏想让-student-更聪明)）：分清是数据的功劳还是模型的功劳，是老师没用还是内容有害。
-5. **留一份不参与挑选的考卷**（[第 10 节](#10-最后比较用没参与挑选的考卷)）：规则改过六次、做法试了 160 个，结论仍然有独立的依据。
+1. **Reading false positives one by one** ([Section 4](#4-student-the-bottleneck-was-not-the-model)): spotted a single repeated word and unlocked the largest jump of the entire project.
+2. **Background-swapped evaluation** ([Section 4](#4-student-the-bottleneck-was-not-the-model), [Section 5](#5-cnn-copy-the-feeding-recipe-first-then-find-its-own-strengths)): blocked what looked like our highest-scoring model once it proved to be memorizing request context.
+3. **Pausing training to audit the exam** ([Section 6](#6-transformer-the-biggest-win-came-from-stopping-to-inspect-the-exam)): revealed that our test missed a realistic evasion vector, leading directly to padding defense.
+4. **Single-variable controls** ([Section 7](#7-bringing-padding-data-back-to-the-other-two-paths), [Section 8](#8-distillation-trying-to-make-student-smarter)): separated data credit from model credit, and separated harmful inputs from teacher value.
+5. **Holding back an untouched confirmation exam** ([Section 10](#10-final-comparison-on-the-untouched-confirmation-exam)): kept our final decision grounded in independent evidence even after 160 recipes and six rule updates.
 
-**五件事里没有一件是换网络结构。** 共同点是：分数不对劲时先停下来，弄清楚它在量什么，再决定训练什么。
+**Not one of those five steps was changing a neural architecture.** What they share is discipline: whenever numbers look suspicious, stop, understand what the metric is actually measuring, and decide what to train next only after you know.

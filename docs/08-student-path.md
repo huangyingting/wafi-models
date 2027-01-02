@@ -1,578 +1,580 @@
-# 08. Student 路径复盘：模型没变，只改正常样本的喂法
+# 08. Student Path Retrospective: Same Model, Only Benign Feeding Changed
 
-> [文档首页](README.md) · [结论和指南](12-training-playbook.md) · [模型训练全程](13-how-we-got-here.md) · [数据处理全程](14-data-journey.md) · [用词和评分](00-terms-and-scoring.md)
+**English** · [中文](zh/08-student-path.md)
+
+> [Docs Home](README.md) · [Playbook & Conclusions](12-training-playbook.md) · [Full Model Journey](13-how-we-got-here.md) · [Full Data Journey](14-data-journey.md) · [Terms & Scoring](00-terms-and-scoring.md)
 >
-> 这条路径的[**逐轮记录**](rounds/student.md)（每一轮怎么想的、为什么这么改）· [**全部数字**](data/student.md)（逐个种子、两档误报、13 类检出、填充、CPU、训练损失）
+> For this path: [**Round-by-Round Log**](rounds/student.md) (what we hypothesized and changed each round) · [**Full Data Tables**](data/student.md) (per-seed numbers, both FPR budgets, 13-class recall, padding, CPU, training loss)
 
-**Student 最终的擂主是 `t2_pad3`，封顶分 92.00。它的网络和起点完全一样，提升全部来自训练数据**，CPU 耗时不变。分两步：
+**Student's final champion is `t2_pad3`, with a capped score (cap 10) of 92.00. Its network is identical to the baseline—every bit of the gain came from training data**, with zero change in CPU latency. That happened in two steps:
 
-1. **改正常样本的喂法**（`a3_freq`）：封顶分 76.07 → 91.71。这是最大的一步。
-2. **加填充样本**（`t2_pad3`）：总分持平，但攻击藏进长内容时，最差也能认出 76.5%，原来只有 1.6%。
+1. **Change benign feeding** (`a3_freq`): capped score 76.07 → 91.71. This was the biggest leap.
+2. **Add padded samples** (`t2_pad3`): overall score stayed flat, but when short attacks are hidden inside long content, worst-case recall jumped from 1.6% to 76.5%.
 
-加大网络、训练更久、整条请求一起看，都没有可靠的提升，说明**这个结构基本到顶了**。
+A larger network, longer training, and whole-request aggregation brought no reliable gains, which means **this architecture is essentially tapped out**.
 
-| 3 个种子平均，误报预算 0.5% | 起点 `s0` | `a3_freq` | **`t2_pad3`** |
+| 3-seed mean, 0.5% FPR budget | Baseline `s0` | `a3_freq` | **`t2_pad3`** |
 |---|---:|---:|---:|
-| 封顶分 | 76.07 | 91.71 | **92.00** |
-| 选拔集，13 类攻击平均检出 | 71.6% | 95.7% | **97.0%** |
-| 留出来源，13 类攻击平均检出 | 49.2% | 86.7% | **88.0%** |
-| 只看一次的确认集，13 类攻击平均检出 | 79.5% | 96.0% | **96.3%** |
-| 留出来源，长字段攻击漏检 | 71.6% | 50.2% | **49.9%** |
-| 短攻击藏进长内容，六种里最差的检出 | 没测 | 1.6% | **76.5%** |
-| 单线程 CPU，P50 / P95 | 0.47 / 2.35 ms | 相同 | 相同 |
+| Capped score (cap 10) | 76.07 | 91.71 | **92.00** |
+| Selection half, 13-class macro recall | 71.6% | 95.7% | **97.0%** |
+| Held-out sources, 13-class macro recall | 49.2% | 86.7% | **88.0%** |
+| Confirmation half (touched once), 13-class macro recall | 79.5% | 96.0% | **96.3%** |
+| Held-out sources, long-field attack miss rate | 71.6% | 50.2% | **49.9%** |
+| Short attack hidden in long content, worst recall of 6 styles | Not tested | 1.6% | **76.5%** |
+| Single-threaded CPU, P50 / P95 | 0.47 / 2.35 ms | Same | Same |
 
-**三种小模型里它最快，但认得最少**，最终选的是 Transformer `k2`，见 [12 篇第 1 节](12-training-playbook.md#1-最终结论)。只有 CPU 是硬限制时才用它，而且还不能直接拦截：没见过的长攻击漏掉一半，最严的 0.1% 预算换一批流量后会超。
+**Among the three small models, Student is the fastest but detects the least**; our final choice is Transformer `k2`, see [Doc 12, Section 1](12-training-playbook.md#1-final-conclusions). Use Student only when CPU is a hard constraint—and even then, not for direct blocking: it misses half of long attacks from unseen sources, and the strictest 0.1% FPR budget overflows when moved to new traffic.
 
-**怎么读：第 1–14 节是 `a3_freq` 定为擂主时写的，成绩都是它的；`t2_pad3` 在[第 15 节](#15-后续用填充数据重训擂主换成-t2_pad3)。** 总览见 [wafi-models#1](https://github.com/huangyingting/wafi-models/issues/1)，当时的记录见 [wafi-models#2](https://github.com/huangyingting/wafi-models/issues/2)。
-
----
-
-## 1. 背景
-
-我们要训练一个小模型，目标是**单独就能认出尽可能多的攻击**。能给 WaFi 现有的 CRS 规则、语义引擎补多少漏，留到四条路径都做完之后再考量。计划依次试四条路径：**Student → CNN → Transformer → 蒸馏**。每条路径用同一套“擂主制”：先定一个起点，每次只拿新做法和当前最好的比，赢了才换，直到没有提高空间。
-
-字段、误报预算、种子、选拔集、确认集、留出来源、长字段这些词的意思，见 [00 篇](00-terms-and-scoring.md)。
-
-做法的代号（`s0`、`a3`、`c1`……）和实验账本一致，第一次出现时会说明内容，完整列表在[附录 A](#附录-a所有做法)。
+**How to read this document: Sections 1–14 were written when `a3_freq` became champion and report its numbers; `t2_pad3` is covered in [Section 15](#15-follow-up-retraining-with-padding-data-new-champion-t2_pad3).** For the overall track see [wafi-models#1](https://github.com/huangyingting/wafi-models/issues/1); for the contemporaneous log see [wafi-models#2](https://github.com/huangyingting/wafi-models/issues/2).
 
 ---
 
-## 2. 数据怎么整理，为什么这样做
+## 1. Background
 
-数据来自数据集快照 `20261231_v3.4`。整理过程如下：
+We set out to train a small model whose goal is to **detect as many attacks as possible on its own**. How much incremental catch it adds on top of WaFi's existing CRS rules and semantic engine is deferred until all four paths finish. The plan tries four paths in sequence: **Student → CNN → Transformer → Distillation**. Every path uses the same champion-challenger protocol: establish a baseline, compare each new trial strictly against the current champion, promote only when it wins, and stop once headroom is gone.
+
+Definitions of fields, FPR budgets, seeds, selection half, confirmation half, held-out sources, and long fields live in [Doc 00](00-terms-and-scoring.md).
+
+Trial codes (`s0`, `a3`, `c1`, ...) match the experiment ledger. Each is explained on first mention, and the full list is in [Appendix A](#appendix-a-all-trials).
+
+---
+
+## 2. How the data was prepared and why
+
+All data comes from dataset snapshot `20261231_v3.4`. The preparation pipeline works as follows:
 
 ```mermaid
 flowchart TD
-    A["整条 HTTP 请求<br/>训练池 961,818 条 · 验证池 147,571 条"] --> B["用 WaFi 自己的解析器拆成字段<br/>训练池 2,636 万个字段，193 万个不同的值"]
-    B --> C["清洗<br/>去掉匿名化标记、和外部套件重复的请求、人工确认的错标"]
-    C --> D{"属于哪个池？"}
-    D -->|训练池| E["训练集<br/>攻击值 53,034 个<br/>正常值 1,852,251 个"]
-    D -->|训练池里的 18 个小来源| F["留出来源考卷<br/>14,649 条攻击请求，分 3 组轮换"]
-    D -->|验证池，按站点一分为二| G["选拔集<br/>攻击 9,808 · 正常 60,992"]
-    D -->|验证池，按站点一分为二| H["确认集<br/>攻击 11,258 · 正常 65,505"]
-    G -.->|考卷里的攻击值，一律不进训练| E
-    H -.->|考卷里的攻击值，一律不进训练| E
+    A["Full HTTP requests<br/>Training pool: 961,818 · Validation pool: 147,571"] --> B["Split into fields using WaFi's own parser<br/>Training pool: 26.36M fields, 1.93M distinct values"]
+    B --> C["Clean<br/>Drop anonymization placeholders, external-suite duplicates, verified mislabels"]
+    C --> D{"Which pool?"}
+    D -->|"Training pool"| E["Training set<br/>53,034 attack values<br/>1,852,251 benign values"]
+    D -->|"18 smaller training-pool sources"| F["Held-out sources eval<br/>14,649 attack requests across 3 rotated folds"]
+    D -->|"Validation pool, split 50/50 by site"| G["Selection half<br/>9,808 attacks · 60,992 benign"]
+    D -->|"Validation pool, split 50/50 by site"| H["Confirmation half<br/>11,258 attacks · 65,505 benign"]
+    G -.->|"Attack values in eval sets never enter training"| E
+    H -.->|"Attack values in eval sets never enter training"| E
 ```
 
-### 2.1 为什么用 WaFi 自己的解析器拆字段
+### 2.1 Why we split fields with WaFi's own parser
 
-模型上线后看到的是 WaFi 解析出来的字段。训练时如果用另一套 Python 代码拆，拆法不同，模型学的就是线上见不到的东西。所以 `export_pool.py` 直接调用 WaFi 的 `classifier_fields --structured`，并且**把每条请求的全部字段都留下来**，而不是只留“看起来可疑”的那个。
+In production, the model sees fields extracted by WaFi. If training used a separate Python parser with different splitting rules, the model would learn inputs it never sees online. Therefore `export_pool.py` calls WaFi's `classifier_fields --structured` directly and **keeps every field of every request**, not just the ones that look suspicious.
 
-解码后少于 4 个字符的值不要：这么短的内容信息太少，标签也不可靠，交给规则处理。
+Values shorter than 4 characters after decoding are dropped: there is too little signal and labels are unreliable, so those are left to rules.
 
-### 2.2 每条规则和它的原因
+### 2.2 Every rule and its rationale
 
-| 规则 | 为什么 | 影响 |
+| Rule | Why | Impact |
 |---|---|---|
-| 按“小写 + 合并空白”去重 | 只差大小写或空格的同一个值，不该算成两个样本 | 正常请求里有 187 万个不同的值，这一步合并掉约 4,000 个 |
-| 攻击值在考卷里出现过，就不进训练 | 否则考的是记忆，不是识别 | |
-| 正常值在考卷里出现过，默认也不训练；**但至少 3 个训练站点发过的除外** | `base64`、`localhost` 这类词到处都有，不是泄题。全部剔除会让模型学不到常见词（见第 5 节） | 放回 20,521 个值 |
-| 和攻击值相同的正常值剔除 | 同一个值不能既是攻击又是正常 | 连同考卷里出现过的、和外部套件重复的、人工确认错标的，共剔除 17,719 个值 |
-| 攻击请求里没标注的字段不用 | 没有证据说明它有害，也没有证据说明它无害 | |
-| 正常请求的每个字段都当正常样本 | 整条请求是正常的，里面每个字段也都是正常的 | 后面的提升都建立在这一条上 |
-| 只用通过标签检查的攻击 | 其余攻击请求的标签不可靠 | 正常请求则全部导出 |
-| 和外部套件重复的请求剔除 | 外部套件只用来评测，不能混进训练 | 比对 BlazeHTTP、HttpParams、CSIC 和 CVE PoC 的指纹 |
+| Deduplicate by "lowercase + collapsed whitespace" | The same value differing only in casing or spaces should not count as two examples | Out of 1.87M distinct benign values, this merges roughly 4,000 |
+| Attack values appearing in any eval set are excluded from training | Otherwise the exam measures memorization rather than recognition | |
+| Benign values appearing in an eval set are excluded by default—**except those sent by at least 3 training sites** | Common words like `base64` and `localhost` appear everywhere and are not data leakage; removing them all blinds the model to ordinary vocabulary (see Section 5) | Restores 20,521 values |
+| Drop benign values identical to any attack value | The same string cannot be labeled both attack and benign | Together with eval overlaps, external-suite duplicates, and manually confirmed mislabels, removes 17,719 values |
+| Unused unannotated fields inside attack requests are dropped | We have evidence neither that they are malicious nor that they are benign | |
+| Every field of a benign request is treated as a benign sample | If the whole request is benign, every field inside it is benign | All subsequent gains build on this |
+| Use only attacks that pass label verification | Labels on remaining attack requests are unreliable | All benign requests are exported |
+| Drop requests duplicated in external suites | External suites are for final evaluation only and must not leak into training | Fingerprinted against BlazeHTTP, HttpParams, CSIC, and CVE PoCs |
 
-每个攻击值带一个 13 位的标记，说明它属于哪几类攻击（一个值可以同时属于多类）。正常值没有类别。
+Each attack value carries a 13-bit multi-label tag indicating which attack classes it belongs to (a single value can belong to multiple classes). Benign values have no class tag.
 
-### 2.3 训练集长什么样
+### 2.3 What the training set looks like
 
-- **攻击 53,034 个值，来自 20 个来源，很不均衡。** SQL 有 19,565 个，XPath 只有 721 个。`wamm` 和 `openappsec_malicious` 两个来源占了 71%。
-- **正常 1,852,251 个值，一共出现约 2,525 万次，重复次数差别极大。** 67% 的值只出现过一次；最常见的 1,000 个值却占了全部出现次数的 32%。
-- **长攻击很少。** 超过 512 字节的攻击只有 388 个，占 0.7%；正常值里这个比例是 6.7%。
+- **53,034 attack values from 20 sources, heavily imbalanced.** SQL has 19,565 values while XPath has only 721. Two sources—`wamm` and `openappsec_malicious`—account for 71%.
+- **1,852,251 benign values occurring ~25.25M times total, with extreme frequency skew.** 67% of values appear only once, whereas the top 1,000 most frequent values account for 32% of all occurrences.
+- **Long attacks are rare.** Only 388 attack values exceed 512 bytes (0.7%), compared with 6.7% of benign values.
 
-后两点分别对应这条路径最大的收获（第 6 节）和最大的遗留问题（第 9 节）。
+The latter two observations correspond directly to this path's biggest win (Section 6) and its biggest remaining gap (Section 9).
 
-### 2.4 四种考试
+### 2.4 Four evaluation suites
 
-1. **选拔集和确认集。** 验证池按站点分成两半，同一个站点只会落在其中一边。平时只看选拔集。
-2. **留出来源。** 训练池里有 18 个小来源，分成 3 组，每组里各类攻击的份额尽量接近。训练 3 个模型，每个模型拿掉一组，再用拿掉的那组考它。和其他组的来源同属一个站点或模板的请求不考，避免沾光。`wamm` 和 `openappsec_malicious` 太大，拿掉后训练集就不完整了，所以不参与轮换。
-3. **未见来源。** `internet_noise`、`indonesia_web_logs`、`http_tarpit` 三个来源只在验证池里有，训练集里完全没有。选拔集里共 474 条，用来辅助判断。
-4. **外部套件。** BlazeHTTP、HttpParams、CSIC。只在最后评测，从不用来挑做法。
+1. **Selection half and confirmation half.** The validation pool is split in two by site so any given site lands on only one side. Day-to-day development only looks at the selection half.
+2. **Held-out sources.** The 18 smaller sources in the training pool are grouped into 3 folds with roughly balanced class shares. We train 3 models, each holding out one fold and evaluating on the held-out fold. Requests sharing a site or template with sources in other folds are excluded from scoring to prevent leakage. `wamm` and `openappsec_malicious` are too large to leave out without breaking the training distribution, so they are excluded from rotation.
+3. **Unseen sources.** `internet_noise`, `indonesia_web_logs`, and `http_tarpit` exist only in the validation pool and never appear in training. There are 474 such requests in the selection half, used as a supporting check.
+4. **External suites.** BlazeHTTP, HttpParams, and CSIC. Evaluated only at the end, never used to select trials.
 
-所以**每个做法、每个种子都要训练 4 个模型**：1 个用全部数据，3 个各缺一组来源。
+Consequently, **every trial and every seed trains 4 models**: 1 on all training data plus 3 leave-one-fold-out models.
 
 ---
 
-## 3. 模型
+## 3. Model
 
-Student 是一个很小的模型，约 422 万个参数，对每个字段单独打分：
+Student is a compact model of about 4.22M parameters that scores each field independently:
 
 ```mermaid
 flowchart LR
-    A["一个字段<br/>转小写"] --> B["切成 512 字节的窗口<br/>相邻窗口重叠 256"]
-    B --> C["每个窗口取出所有<br/>2–5 字节的片段"]
-    C --> D["每个片段哈希到<br/>65,536 个桶之一<br/>每个桶是 64 个数"]
-    D --> E["求和 ÷ √片段数<br/>和逐位最大值，拼在一起"]
-    E --> F["小网络<br/>隐藏层 96"]
-    F --> G["1 个攻击分数<br/>+ 13 个类别分数"]
-    G --> H["字段分数 = 最高的窗口<br/>请求分数 = 最高的字段"]
+    A["Single field<br/>Lowercased"] --> B["Slice into 512-byte windows<br/>256-byte overlap"]
+    B --> C["Extract all 2–5 byte<br/>n-grams per window"]
+    C --> D["Hash each n-gram into<br/>65,536 buckets<br/>64 floats per bucket"]
+    D --> E["Sum ÷ √n-gram count<br/>concatenated with element-wise max"]
+    E --> F["Small MLP<br/>Hidden size 96"]
+    F --> G["1 attack score<br/>+ 13 class scores"]
+    G --> H["Field score = max window<br/>Request score = max field"]
 ```
 
-- **优点是快。** 它只查表、相加，再过一个小网络。
-- **缺点是不看顺序。** 它知道窗口里有哪些短片段，但不知道片段之间的先后和距离。
-- 类别分数只在训练时帮忙，不参与报警。
+- **Strength: speed.** It just does table lookups, additions, and a tiny MLP.
+- **Weakness: no order awareness.** It knows which short n-grams appear in a window, not their order or spacing.
+- Class scores assist training only and are not used for alerting.
 
-起点 `s0_start` 沿用此前最好的 Student 配方：每条正常请求抽一个字段当正常样本，训练 3 轮。为了保证新写的框架没有改变模型，先用旧权重在新代码里重新打分，和旧结果相差不到 0.001，然后才开始实验。
+Baseline `s0_start` carries over the previous best Student recipe: sample 1 field per benign request and train for 3 epochs. To confirm the new harness did not alter model behavior, we first re-scored the legacy weights in the new code—matching legacy scores within 0.001—before running any experiments.
 
 ---
 
-## 4. 怎么评估
+## 4. How we evaluated
 
-规则四条路径共用，完整说明和原因见 [00 篇第 3、4 节](00-terms-and-scoring.md#3-成绩怎么算)。要点：
+All four paths share the same rules; full details and rationale are in [Doc 00, Sections 3 and 4](00-terms-and-scoring.md#3-how-scores-are-computed). Key points:
 
-- **综合分**：选拔集和留出来源，各在误报预算 0.1% 和 0.5% 下算“13 类平均检出率”，4 个数取平均。
-- **封顶分**：同一个值最多计 10 次误报。换擂主看它。
-- **换擂主**：跑满 3 个种子，封顶分至少高 0.3，并且 95% 置信区间不含 0；长字段漏检、误报和 CPU 都不能超限。
+- **Overall score**: average of 4 numbers—13-class macro recall on the selection half and on held-out sources, each at 0.1% and 0.5% FPR budgets.
+- **Capped score (cap 10)**: any single distinct benign value counts for at most 10 false positives. Promotion uses this metric.
+- **Promotion bar**: full 3 seeds, capped score at least +0.3 higher with a 95% confidence interval excluding 0, and long-field miss rate, long-field FPR, and CPU all within limits.
 
-### 规则改过三次
+### Three rule changes along the way
 
-评估规则在过程中改过。改规则会影响谁能赢，所以把时间点写清楚：
+Evaluation rules changed mid-flight. Because rule changes can decide who wins, we record exact timestamps:
 
-| 时间 | 改了什么 | 原因 |
+| When | What changed | Why |
 |---|---|---|
-| 看过起点成绩之后，跑新做法之前 | 加入封顶分；常见正常值允许训练 | 起点的误报几乎全来自一个词 |
-| **看过 a3 成绩之后** | 长字段误报只计长字段**自己**触发的 | 原来统计的是“含长字段的请求”。逐条查发现，报警的几乎都是旁边的短值，例如一个 23 字节的配置路径占了 136 条。按原规则 a3 不能过关 |
-| 看过整请求模型之后 | 整请求模型要换掉请求背景再算；一律和擂主 3 个种子的平均比 | 它会靠认来源得分（第 8 节）；擂主的种子 1 偏弱，只和它比会高估新做法 |
+| After reviewing baseline scores, before running new trials | Added capped score; allowed common benign values in training | Baseline false positives came almost entirely from one word |
+| **After reviewing `a3` scores** | Long-field FPR counts only alarms triggered by the long field **itself** | Previously it counted any "request containing a long field." Inspecting requests one by one showed nearly all alarms were triggered by short sibling fields—e.g., a 23-byte config path caused 136 alarms. Under the old rule `a3` would have been blocked |
+| After reviewing whole-request models | Whole-request models must be scored with transplanted backgrounds; all comparisons are against the champion's 3-seed mean | Whole-request models scored by recognizing the source (Section 8); the champion's seed 1 was weak, so comparing only against seed 1 overstated challengers |
 
-第二次修改直接影响了 a3 能否当擂主，是最需要警惕的一次。因此最后额外做了两项检查：从没看过的确认集，以及更严的数据规则（第 10 节）。a3 在两项里都明显胜出。
-
----
-
-## 5. 起点到底差在哪
-
-**起点在全部正常流量上的成绩，远低于以前报的 95.8%。** 以前的考卷只抽了一部分正常请求。换成全部 60,992 条后，误报 0.5% 时总检出是 92.5%，按 13 类平均只有 71.6%。
-
-接着把误报最高的正常请求逐条列出来，看是哪个字段触发的。结果很清楚：
-
-> 起点的种子 1 在 0.5% 预算下误报 282 条，其中 **269 条来自同一个词：`base64`**。另外两个种子也一样。
-
-![起点的误报集中在一个值上](assets/student-path/02-repeated-values.png)
-
-横轴是按分数从高到低排的不同正常值，纵轴是累计误报的请求数。一次跳得很高，就表示那个值被很多请求重复发送。
-
-`base64` 排在很前面，造成了两个后果：
-
-- **0.1% 预算花不出去。** 预算是 60 条，但把阈值降到 `base64` 以下会一次多出 269 条误报，所以阈值只能停在它上面，三个种子实际只用了 10、22、4 条预算。很多攻击的分数比 `base64` 低，于是被漏掉。
-- **0.5% 预算几乎全花在它身上。** 一共 304 条，它占了 269 条。
-
-为什么模型会给 `base64` 打高分？因为**起点的训练样本里没有它，没人告诉模型这个词是正常的**。它在训练池里其实有 3,195 条正常请求发过，没进训练有两个原因：
-
-- 旧规则把考卷里出现过的正常值全部剔除；
-- 起点每条正常请求只抽一个字段，请求里的大多数值都轮不到。
-
-攻击内容里却经常有 `base64_decode`、`| base64 -d` 这样的写法，模型自然会觉得它可疑。
-
-第一个原因通过数据规则修正（第 2.2 节），起点的综合分从 52.97 升到 57.59。第二个原因决定了接下来的方向：**先改正常样本，而不是先换模型。**
+The second change directly affected whether `a3` could become champion and deserves the most scrutiny. To guard against selection bias, we added two extra checks at the end: the untouched confirmation half and a stricter data split (Section 10). `a3` won decisively on both.
 
 ---
 
-## 6. 有效的三步：只改正常样本
+## 5. Where the baseline actually fell short
 
-![三步改动的成绩](assets/student-path/01-ladder.png)
+**On all benign traffic, the baseline scored far below the previously reported 95.8%.** Earlier evals used only a subsample of benign requests. Switching to all 60,992 benign requests gave 92.5% overall recall at 0.5% FPR—and only 71.6% 13-class macro recall.
 
-| 步骤 | 改了什么 | 为什么这样做 | 综合分（种子 1） | 封顶分 |
+We then listed the highest-scoring benign requests one by one to see which field fired. The picture was unmistakable:
+
+> On seed 1 under the 0.5% budget, the baseline produced 282 false positives—**269 of them from a single word: `base64`**. The other two seeds behaved the same way.
+
+![Baseline false positives are concentrated in a single repeated value](assets/student-path/02-repeated-values.svg)
+
+The x-axis orders distinct benign values from highest score to lowest; the y-axis shows cumulative false-positive requests. A tall vertical jump means that single value is repeated across many requests.
+
+Having `base64` ranked near the top caused two problems:
+
+- **The 0.1% budget couldn't be spent.** The budget allows 60 requests, but lowering the threshold below `base64` adds 269 alarms in one jump, forcing the threshold to stay above it. The three seeds ended up spending only 10, 22, and 4 of their 60 allowed alarms, missing every attack that scored below `base64`.
+- **The 0.5% budget was almost entirely consumed by `base64`.** Out of 304 allowed false alarms, it took 269.
+
+Why did the model give `base64` such a high score? Because **it was absent from the baseline's training set—nothing ever taught the model that the word is benign**. It actually appeared in 3,195 benign requests in the training pool, yet missed training for two reasons:
+
+- The old rule stripped every benign value that also appeared in eval sets;
+- The baseline sampled only 1 field per benign request, leaving most values in a request unseen.
+
+Meanwhile, attacks frequently contain strings like `base64_decode` and `| base64 -d`, so the model naturally treated `base64` as suspicious.
+
+Fixing the first cause via the data rule (Section 2.2) raised the baseline's overall score from 52.97 to 57.59. The second cause dictated our next move: **fix benign sampling before touching the model.**
+
+---
+
+## 6. The three steps that worked: benign data only
+
+![Score progression across the three benign-data steps](assets/student-path/01-ladder.svg)
+
+| Step | What changed | Why | Overall score (seed 1) | Capped score |
 |---|---|---|---:|---:|
-| `s0` | 每条正常请求抽 1 个字段，共 168,485 个值 | 起点 | 57.0 | 76.6 |
-| `a1` | 正常请求的**全部字段**都用，共 185 万个值，每轮抽 60 万个 | 让模型见过真实流量里的各种正常值 | 75.0 | 86.5 |
-| `a2` | 从第 2 轮起，20% 的正常样本换成当前最容易误报的值 | 把训练用在模型最容易错的地方 | 79.7 | 90.5 |
-| **`a3`** | 抽样机会和“多少条请求发过它”的**平方根**成正比 | 误报是按请求算的，常见的值错一次代价大 | **88.3** | **91.0** |
+| `s0` | Sample 1 field per benign request (168,485 values) | Baseline | 57.0 | 76.6 |
+| `a1` | Use **all fields** of benign requests (1.85M values; sample 600K per epoch) | Expose the model to the full variety of real benign values | 75.0 | 86.5 |
+| `a2` | From epoch 2 onward, replace 20% of benign samples with the current highest-scoring benign values (hard benign mining) | Focus training capacity where the model makes false alarms | 79.7 | 90.5 |
+| **`a3`** | Sample benign values proportional to the **square root** of how many requests sent them | FPR is measured per request, so misclassifying a frequent value is expensive | **88.3** | **91.0** |
 
-**前两步提高识别能力，第三步主要处理重复的词。** 第三步的封顶分只提高了 0.5，综合分却提高了 8.6。用 2 个种子复核也是这样：综合分 +10.0，封顶分只有 +1.0（置信区间 [0.2, 2.4]）。做完 `a2` 后，`base64` 仍排在误报的第 3 位；到 `a3`，种子 1 里退到第 24 位，种子 2 里退到第 84 位。
+**The first two steps improved recognition; the third mainly tamed repeated values.** Step 3 raised capped score by only 0.5 while lifting overall score by 8.6. A 2-seed check confirmed the same pattern: overall score +10.0 vs. capped score +1.0 (95% CI [0.2, 2.4]). After `a2`, `base64` was still #3 among false positives; after `a3`, it dropped to #24 on seed 1 and #84 on seed 2.
 
-**为什么用平方根，不按真实次数抽？** 按真实次数抽，最常见的 1,000 个值会占掉 32% 的机会，大量少见的值就学不到了。取平方根后它们只占 2.2%，常见词仍然比别的值多，但不会挤掉其他样本。完全按真实次数抽的 `a7` 也试过，没有更好（88.3 / 90.8）。
+**Why square-root frequency instead of raw frequency?** Sampling proportional to raw counts hands 32% of the budget to the top 1,000 values, starving rare benign values. Taking the square root trims their share to 2.2%—frequent values still get extra attention without crowding out the tail. Full raw-frequency sampling (`a7`) was also tested and did no better (88.3 / 90.8).
 
-同一批还试了另外几个做法，都没有采用：
+Other ideas tested in the same batch were not adopted:
 
-- `a5`：难例比例从 20% 提到 40%。分数不变，长字段漏检反而更多（19.0% 对 12.1%）。
-- `a4`、`a6`：给攻击和正常样本都加改写版本，例如变大小写、换空白、嵌进长文本。`a6` 的封顶分只多 0.1，长字段引起的误报却从 0.026% 升到 0.134%。
-- `a8`：保留大小写。没有帮助。
+- `a5`: raising hard benign share from 20% to 40%. Score unchanged, while long-field miss rate worsened (19.0% vs. 12.1%).
+- `a4`, `a6`: adding rewritten variants (case changes, whitespace swaps, embedding into long text) to both attacks and benigns. `a6` gained only +0.1 capped score while long-field FPR jumped from 0.026% to 0.134%.
+- `a8`: preserving character case. No help.
 
-改写时攻击和正常样本用同样的手法，否则模型会学成“被改写过的就是攻击”。大小写改写只用于 SQL、表达式和 XSS，因为 `cAt /ETC/passwd` 在 Linux 上根本不能执行，不该标成攻击。
+Whenever rewrites are applied, attacks and benigns must receive the exact same transforms; otherwise the model learns "rewritten = attack." Case randomization was restricted to SQL, Expression, and XSS, because `cAt /ETC/passwd` cannot execute on Linux and should not be labeled an attack.
 
-### a3 的 3 个种子平均
+### Three-seed average for `a3`
 
-综合分 **57.59 → 89.68**。封顶分 76.07 → 91.71，提高 15.6，置信区间 [11.8, 19.1]。
+Overall score jumped **57.59 → 89.68**. Capped score jumped 76.07 → 91.71 (+15.6, 95% CI [11.8, 19.1]).
 
-![不同误报预算下的检出率](assets/student-path/04-detection-curve.png)
+![Detection recall across false-positive-rate budgets](assets/student-path/04-detection-curve.svg)
 
-阴影是 3 个种子的范围。起点的曲线在 0.5% 之前几乎是平的，就是被 `base64` 卡住了。a3 在所有预算下都更高。
+Shading shows the 3-seed range. The baseline curve stays nearly flat below 0.5% FPR because `base64` blocks the threshold; `a3` dominates at every budget.
 
-![各类攻击的检出率](assets/student-path/05-classes.png)
+![Per-class recall for baseline vs a3](assets/student-path/05-classes.svg)
 
-进步最大的是原来很弱的类别。留出来源上仍然最弱的是**反序列化（69%）和 NoSQL（79%）**。
-
----
-
-## 7. 后来的做法，为什么都没赢
-
-擂主换成 a3 后，又试了 19 个逐字段的做法，分成四个方向。这里只讲结论；每一轮的对比表和判断过程见[逐轮记录第 4 节起](rounds/student.md#4-b-轮四个单项每次只改一处)。
-
-![所有做法的成绩](assets/student-path/06-all-trials.png)
-
-左图是综合分，右图是用来换擂主的封顶分；浅蓝色是 a3 三个种子的范围。
-
-**数据和输入**
-
-- 稀有类别多抽（`b2`）、加入解码后的内容（`b4`）、两者合并（`c1`）。`c1` 的种子 1 比擂主高 1.3，看起来赢了；跑满 3 个种子后只剩 0.3，置信区间 [−0.5, 1.0]，实际是打平。
-- 把数字和随机串折叠成统一的符号（`b3`、`c3`、`d1`、`d2`）。**这是唯一跑满 3 个种子后仍有可靠提升的方向**：`d1` 提高 1.2，置信区间 [0.2, 2.4]。但它的 CPU P95 是起点的 2.5 倍，0.1% 档的长字段误报也略超上限，所以没有采用。
-
-**训练方式**
-
-- 训练 6 轮（`b1`）、权重平均（`e2`）、少丢片段（`e3`）、学习率减半（`h2`）、换成普通的交叉熵损失（`h3`），都没有可靠的提升。
-
-**模型容量**
-
-- 桶数 4 倍（`f1`）、片段加长到 6 字节（`f2`）、网络加宽（`f3`），都没有超出波动范围。**这说明瓶颈多半不是模型太小。**
-
-**窗口**
-
-- 窗口缩小到 256 字节（`h1`），封顶分比擂主平均低 1.9。
-- 窗口少重叠一些，从 256 改为 64（`h4`）：成绩不变，P95 略快（0.95 倍）。有用，但不算提升。
-
-`e1` 是 `c1` 加上少重叠，用来把 CPU 压回上限以内（1.46 倍）。它和 a3 打平，后面几个做法（`e2`、`e3`、`f1`–`f3`、`g1`）都在它上面改。
+The biggest gains came on previously weak classes. On held-out sources, the weakest classes remain **Deserialization (69%) and NoSQL (79%)**.
 
 ---
 
-## 8. 整请求汇总：分数涨了，但一半靠认来源
+## 7. Why none of the follow-up trials won
 
-逐字段打分看不到字段之间的关系。所以试了第二阶段：Student 不变，再加一个小网络，把一条请求所有字段的结果、字段名和位置放在一起判断。
+After promoting `a3`, we tested 19 more per-field trials across four directions. Only conclusions are summarized here; round-by-round comparison tables and decisions live in [Round-by-Round Log, Section 4 onward](rounds/student.md#4-round-b-four-single-change-trials).
 
-先在 a3 的一次重跑（`a3_again`，种子 1）上试。第一个版本 `r1` 直接计分是 93.14，比这个底座高 5.6，看起来是大进步。但有一个疑点：**它是看懂了攻击，还是认出了这条请求来自哪个来源？** 同一来源的请求常有相同的字段名和请求头。
+![Overall and capped scores across all Student trials](assets/student-path/06-all-trials.svg)
 
-于是做了两个对照：
+Left: overall score; right: capped score used for promotion. Light blue shading marks `a3`'s 3-seed range.
 
-1. **只去掉攻击字段**，请求其余部分不变。如果仍然报警，就是在认背景。
-2. **把攻击字段搬到一条真实的正常请求里**。如果不报警了，说明之前靠的是背景。
+**Data and inputs**
 
-![换掉请求背景后的检出率](assets/student-path/08-request-background.png)
+- Upsampling rare classes (`b2`), adding decoded views (`b4`), and combining both (`c1`). On seed 1, `c1` beat the champion by +1.3 and looked like a winner; across 3 seeds the gain shrank to +0.3 with CI [−0.5, 1.0]—a tie.
+- Shape folding of digits and random strings (`b3`, `c3`, `d1`, `d2`). **This was the only direction with a reliable 3-seed gain**: `d1` improved capped score by +1.2 (CI [0.2, 2.4]). However, its CPU P95 was 2.5× baseline and its 0.1%-budget long-field FPR slightly exceeded the cap, so it was rejected.
 
-| 留出来源检出率，误报预算 0.1%，种子 1 | 原请求 | 去掉攻击字段 | 换到正常请求里 |
+**Training recipe**
+
+- 6 epochs (`b1`), EMA weight averaging (`e2`), lower n-gram dropout (`e3`), halved learning rate (`h2`), and plain cross-entropy loss (`h3`) produced no reliable gain.
+
+**Model capacity**
+
+- 4× hash buckets (`f1`), n-grams up to 6 bytes (`f2`), and a wider MLP (`f3`) all stayed within noise. **This indicates the bottleneck is probably not model size.**
+
+**Windows**
+
+- Shrinking window size to 256 bytes (`h1`) dropped capped score by 1.9 below the champion mean.
+- Reducing window overlap from 256 to 64 bytes (`h4`): same score, slightly faster P95 (0.95×). Useful, though not a promotion-worthy gain.
+
+`e1` combined `c1` with 64-byte overlap to bring CPU back under the limit (1.46×). It tied `a3` and served as the base for several later trials (`e2`, `e3`, `f1`–`f3`, `g1`).
+
+---
+
+## 8. Whole-request aggregation: higher score, half from recognizing the source
+
+Per-field scoring cannot see relationships across fields. We therefore tried a second stage: keep Student frozen and add a small head that combines all field scores, field names, and positions from a request.
+
+We first tested this on a rerun of `a3` (`a3_again`, seed 1). The first version, `r1`, scored 93.14 directly—+5.6 above its base—which looked like a breakthrough. One suspicion remained: **was it understanding the attack, or recognizing which dataset source the request came from?** Requests from the same source often share field names and headers.
+
+We ran two controls:
+
+1. **Strip only the attack field** while keeping the rest of the request intact. If it still fires, it is matching the background.
+2. **Transplant the attack field into a real benign request.** If it stops firing, it was relying on the background.
+
+![Detection recall after transplanting requests onto benign backgrounds](assets/student-path/08-request-background.svg)
+
+| Held-out sources recall, 0.1% FPR budget, seed 1 | Original request | Attack field stripped | Transplanted into benign request |
 |---|---:|---:|---:|
-| 逐字段 Student（底座） | 79.6% | 2.4% | 79.0% |
-| `r1` 整请求汇总 | 88.5% | 3.8% | **83.4%** |
+| Per-field Student (base) | 79.6% | 2.4% | 79.0% |
+| `r1` whole-request aggregation | 88.5% | 3.8% | **83.4%** |
 
-去掉攻击字段后很少报警，说明模型不是只看背景。但换掉背景后，提升从 8.9 个百分点降到 4.4，**约一半的提升来自背景**。攻击者不会用我们数据集里的背景，所以整请求模型一律按“换背景”之后的成绩算。
+Stripping the attack field rarely triggered alarms, so the model wasn't looking solely at the background. Still, transplanting the background cut the gain from 8.9 percentage points to 4.4—**roughly half the gain came from request background**. Real attackers will not carry our dataset's headers, so all whole-request models are scored exclusively with transplanted backgrounds.
 
-之后又试了训练时把一半攻击搬到别的正常请求里（`r2`）、不看字段名（`r3`）、九成换背景（`r4`）。它们比 `r1` 更少依赖背景，但真实提升差不多。
+We next tried transplanting half of training attacks into benign requests (`r2`), dropping field names (`r3`), and transplanting 90% (`r4`). They relied less on background than `r1`, but true gains stayed similar.
 
-最后把 `r2` 的做法放到 `e1` 上，跑 3 个种子（`g1`）：综合分 90.36，封顶分比 a3 高 0.5，置信区间 [−0.4, 1.4]，提升不确定；长字段误报却是 a3 的约 4.5 倍。没有采用。
-
----
-
-## 9. 最大的短板：长字段
-
-![漏检率随长度上升，训练集里长攻击很少](assets/student-path/07-length.png)
-
-左图：在留出来源上，攻击超过 128 字节后漏检就开始上升，超过 512 字节时漏掉一半。
-
-右图是目前最像原因的线索：**长攻击的训练样本太少。** 超过 512 字节的攻击只有 388 个，主要是 Shell（139）、反序列化（132）和模板（70），NoSQL 只有 2 个，LDAP 一个都没有。
-
-这里要说清楚：**这只是线索，还没有用实验证明。** 也可能是长攻击本来就更难。要证明它，需要专门增加长攻击样本再训练。
-
-试过的办法和结果：
-
-![长字段漏检和 CPU 的关系](assets/student-path/11-long-miss-cpu.png)
-
-- **折叠随机串**（`d1`）最有效，留出来源的长字段漏检 50.2% → 43.9%，但 CPU 超标。
-- **加入解码后的内容**（`c1`、`e1`）在选拔集上把漏检从 9.2% 降到 4.0% 和 5.2%。但选拔集只有 58 条长攻击，相当于平均少漏 2–3 条；样本更多的留出来源（271 条）上，只降到 47.5% 和 49.4%，改善很小。
-- **只解码短内容来省 CPU**，这个想法直接放弃了：攻击者在内容里塞一些填充，就能超过长度限制，绕过检查。
+Finally we put `r2` on top of `e1` for 3 seeds (`g1`): overall score 90.36, capped score +0.5 over `a3` with CI [−0.4, 1.4] (inconclusive), and ~4.5× higher long-field FPR. Rejected.
 
 ---
 
-## 10. 最终评估
+## 9. Biggest remaining gap: long fields
 
-做法选定之后才做下面这些检查，它们都没有参与挑选。
+![Miss rate rises with payload length while long attacks are scarce in training](assets/student-path/07-length.svg)
 
-### 10.1 确认集
+Left: on held-out sources, miss rate starts climbing past 128 bytes and reaches 50% above 512 bytes.
 
-只看一次，3 个种子平均：
+Right: the most plausible lead—**long attacks are scarce in training**. Only 388 training attacks exceed 512 bytes, mostly Shell (139), Deserialization (132), and Template (70); NoSQL has 2, and LDAP has 0.
 
-| | 起点，误报 0.1% | a3，误报 0.1% | 起点，误报 0.5% | a3，误报 0.5% |
+To be clear: **this is a lead, not yet a proven cause.** Long attacks may also be intrinsically harder. Proving it requires retraining with added long-attack samples.
+
+What we tried and what happened:
+
+![Long-field miss rate versus CPU latency](assets/student-path/11-long-miss-cpu.svg)
+
+- **Shape folding** (`d1`) helped most, cutting held-out long-field miss rate from 50.2% to 43.9%, but blew the CPU budget.
+- **Decoded views** (`c1`, `e1`) cut selection-half long-field miss rate from 9.2% to 4.0% and 5.2%. But the selection half has only 58 long attacks (2–3 fewer misses on average); on the larger held-out set (271 attacks), miss rate moved only slightly, to 47.5% and 49.4%.
+- **Decoding only short fields to save CPU** was abandoned outright: an attacker can pad a payload past the cutoff and bypass decoding.
+
+---
+
+## 10. Final evaluation
+
+All checks below ran strictly after the champion was locked and played no part in selection.
+
+### 10.1 Confirmation half
+
+Touched once, 3-seed mean:
+
+| | Baseline, 0.1% FPR | `a3`, 0.1% FPR | Baseline, 0.5% FPR | `a3`, 0.5% FPR |
 |---|---:|---:|---:|---:|
-| 13 类平均检出 | 69.2% | **87.1%** | 79.5% | **96.0%** |
-| 留出来源，13 类平均检出 | 44.0% | **68.8%** | 57.8% | **85.4%** |
-| 总检出 | 89.2% | **95.4%** | 92.9% | **98.7%** |
-| 未见来源（496 条），总检出 | 49.5% | **69.2%** | 59.4% | **86.2%** |
-| 长字段漏检（155 条） | 44.7% | **32.9%** | 37.0% | **25.4%** |
+| 13-class macro recall | 69.2% | **87.1%** | 79.5% | **96.0%** |
+| Held-out sources, 13-class macro recall | 44.0% | **68.8%** | 57.8% | **85.4%** |
+| Overall recall | 89.2% | **95.4%** | 92.9% | **98.7%** |
+| Unseen sources (496 requests), overall recall | 49.5% | **69.2%** | 59.4% | **86.2%** |
+| Long-field miss rate (155 requests) | 44.7% | **32.9%** | 37.0% | **25.4%** |
 
-综合分 **62.62 → 84.32**；封顶分提高 12.3，置信区间 [8.9, 17.6]。**提升成立。**
+Overall score rose **62.62 → 84.32**; capped score improved by +12.3 (95% CI [8.9, 17.6]). **The improvement holds.**
 
-- a3 比它在选拔集上的 89.68 低 5.4 分，主要掉在 0.1% 档，0.5% 档基本稳定。
-- “留出来源”用的攻击和选拔时相同，只是阈值按确认集重定，所以这一行不算全新的证据。
-- **`e1` 在确认集上是 86.63，比 a3 高 2.3。** 它是跟着一起跑的参考，不是候选：在选拔集上它和 a3 打平（89.44 对 89.68），CPU 还多 46%。如果现在改选它，确认集就变成了挑选工具，不再能证明什么，所以没有改。但这说明“解码内容 + 稀有类别多抽”可能更能适应新站点，后面的路径值得再试。
+- `a3` scored 5.4 points lower than its 89.68 on the selection half, mostly at the 0.1% tier; the 0.5% tier held steady.
+- "Held-out sources" uses the same attacks as during selection, merely re-thresholded on confirmation benigns, so that row is not independent new evidence.
+- **`e1` scored 86.63 on the confirmation half, 2.3 points above `a3`.** It ran alongside as a reference, not a challenger: on the selection half it tied `a3` (89.44 vs. 89.68) at +46% CPU. Switching to it now would turn the confirmation half into a selection set and invalidate it, so we did not switch. Still, it suggests "decoded views + rare-class upsampling" may generalize better to new sites and is worth revisiting on later paths.
 
-### 10.2 阈值能不能照搬
+### 10.2 Do thresholds transfer?
 
-上线时阈值要提前定好。把选拔集上定的阈值直接用到确认集：
+In production, thresholds must be set ahead of time. Applying selection-half thresholds directly to the confirmation half:
 
-| 误报预算 | 实际误报 | 总检出 | 长字段漏检 |
+| FPR budget | Actual FPR | Overall recall | Long-field miss rate |
 |---|---:|---:|---:|
 | 0.1% | **0.30%** | 98.4% | 26.7% |
 | 0.5% | 0.39% | 98.6% | 25.8% |
 
-0.5% 档没有超预算；**0.1% 档的实际误报是预算的 3 倍**。这一档的预算只有几十条，几个重复的值就能改变结果，上线前必须用目标站点的流量重新定阈值。
+The 0.5% tier stayed under budget; **the 0.1% tier overflowed to 3× its budget**. At 0.1%, the allowance is only a few dozen requests, so a handful of repeated site-specific values can break it. Thresholds must be recalibrated on the target site's own traffic before rollout.
 
-### 10.3 提升是不是靠“见过常见词”
+### 10.3 Did the gains come from seeing common benign words?
 
-有一部分是。按更严的规则重新训练：考卷里出现过的正常值，不管多常见，一律不进训练。
+Partly. We retrained under a stricter rule: any benign value appearing in an eval set—no matter how common—is excluded from training.
 
-![四种考法下的综合分](assets/student-path/09-exams.png)
+![Overall scores across four evaluation protocols](assets/student-path/09-exams.svg)
 
-| 综合分 / 封顶分 | 起点 | a3 |
+| Overall / Capped score | Baseline | `a3` |
 |---|---:|---:|
-| 选拔集，现行规则 | 57.59 / 76.07 | **89.68 / 91.71** |
-| 选拔集，更严规则 | 52.97 / 75.76 | **72.19 / 88.69** |
-| 确认集，更严规则 | 58.33 / 72.82 | **76.19 / 83.88** |
+| Selection half, standard rule | 57.59 / 76.07 | **89.68 / 91.71** |
+| Selection half, strict rule | 52.97 / 75.76 | **72.19 / 88.69** |
+| Confirmation half, strict rule | 58.33 / 72.82 | **76.19 / 83.88** |
 
-a3 在两种规则下都明显更好。但遇到用词完全陌生的站点，成绩可能低于 89.68，**72.19 可以当作保守估计**。
+`a3` wins decisively under both rules. Still, on sites with completely unfamiliar vocabulary, real-world scores may fall below 89.68—treat **72.19 as a conservative floor**.
 
-### 10.4 外部套件
+### 10.4 External suites
 
-![外部套件成绩](assets/student-path/10-external.png)
+![External benchmark results](assets/student-path/10-external.svg)
 
-单用 a3 不如现有 WAF，**两者一起用能补漏**。下表用误报预算 0.1% 的阈值，每格是“检出率 / 误报率”：
+Standalone `a3` trails the existing WAF, while **combining them catches additional attacks**. Below are results at the 0.1% FPR threshold, formatted as "recall / FPR":
 
-| | 只用 WAF | 只用起点 | 只用 a3 | WAF + 起点 | WAF + a3 |
+| | WAF only | Baseline only | `a3` only | WAF + Baseline | WAF + `a3` |
 |---|---:|---:|---:|---:|---:|
 | BlazeHTTP | 91.0% / 5.02% | 57.2% / 0.27% | 78.1% / 0.68% | 94.0% / 5.21% | **94.9%** / 5.56% |
 | HttpParams | 97.2% / 0% | 60.9% / 0% | 86.5% / 0.04% | 98.3% / 0% | **98.8%** / 0.04% |
-| CSIC | 没有结果 | 9.3% / 0% | 16.0% / 0.03% | | |
+| CSIC | No WAF result | 9.3% / 0% | 16.0% / 0.03% | | |
 
-有两点要如实看待：
+Two candid caveats:
 
-- **合用时，a3 比起点只多补 0.9 和 0.5 个百分点。** a3 单用强很多，但多检出的攻击里，大部分 WAF 本来就能拦住。
-- **a3 在 BlazeHTTP 上的误报是 0.68%，远超 0.1% 的预算**，也高于起点的 0.27%。这和上面“阈值不能照搬”是同一个问题。
+- **When paired with the WAF, `a3` adds only +0.9 and +0.5 percentage points over the baseline.** Standalone `a3` is much stronger, but most of the extra attacks it catches were already blocked by the WAF.
+- **`a3`'s FPR on BlazeHTTP is 0.68%—far above the 0.1% budget** and higher than the baseline's 0.27%. This is the same threshold-transfer issue seen above.
 
-`e1` 在 BlazeHTTP 上更好（单用 86.7%）。但外部套件不能用来挑模型，否则它就不再是独立的考试，所以没有因此改选。这里的 WAF 结果来自 `20261230_v2.1` 那次回放，不是最新版本。
+`e1` scored higher on BlazeHTTP (86.7% standalone), but external suites cannot be used to choose models without ceasing to be independent, so we kept `a3`. WAF numbers here come from the `20261230_v2.1` replay, not the latest build.
 
 ### 10.5 CPU
 
-单线程，2,000 条正常请求，只算模型部分，不含请求解析：
+Single-threaded on 2,000 benign requests, model inference only (excluding request parsing):
 
-| 做法 | P50 | P95 | P95 是起点的几倍 |
+| Trial | P50 | P95 | P95 relative to baseline |
 |---|---:|---:|---:|
-| 起点、**a3** | 0.47 ms | 2.35 ms | 1.00 |
-| `h4` 窗口少重叠 | 0.46 ms | 2.22 ms | 0.95 |
-| `e1` 解码内容 + 少重叠 | 0.49 ms | 3.44 ms | 1.46 |
-| `c1` 解码内容 | | | 1.82 |
-| `d1` 解码内容 + 折叠随机串，省算力版 | | | 2.49 |
-| `c3` 解码内容 + 折叠随机串 | | | 3.72 |
+| Baseline, **`a3`** | 0.47 ms | 2.35 ms | 1.00× |
+| `h4` reduced window overlap | 0.46 ms | 2.22 ms | 0.95× |
+| `e1` decoded views + reduced overlap | 0.49 ms | 3.44 ms | 1.46× |
+| `c1` decoded views | | | 1.82× |
+| `d1` decoded views + shape folding (fast variant) | | | 2.49× |
+| `c3` decoded views + shape folding | | | 3.72× |
 
-空着的格子只正式记录了倍数。
+Blank cells had only their ratio formally recorded.
 
 ---
 
-## 11. 分析方法：每个问题怎么查的
+## 11. Diagnostic methodology: how each question was investigated
 
-| 想回答的问题 | 做法 | 发现 |
+| Question | Method | Finding |
 |---|---|---|
-| 误报从哪来？ | 把误报最高的正常请求逐条列出，找到触发报警的字段，按值合并计数 | 269 条来自 `base64` |
-| 分数是不是被少数值左右？ | 同一份结果，改变“同一个值最多计几次”重新算分 | 起点从 83.8 到 57.6，a3 稳定 |
-| 哪类、哪个来源弱？ | 按 13 类和 18 个来源分别算检出率 | 反序列化、NoSQL 和 `phpggc_objects` 最弱 |
-| 长字段请求的误报，是长字段造成的吗？ | 逐条查报警请求，看最高分的字段有多长 | 几乎都是旁边的短值 |
-| 提升是真的，还是随机波动？ | 同做法、同种子重跑；跑 3 个种子；按站点重抽算置信区间 | 重跑就会差 0.7 分，种子之间约 ±1 分 |
-| 整请求模型是在认攻击还是认来源？ | 去掉攻击字段；把攻击字段搬到正常请求里 | 约一半提升来自背景 |
-| 能不能不重训就省 CPU？ | 权重不变，只改打分时的窗口重叠和解码长度上限 | 少重叠不影响成绩；限制解码长度会被绕过 |
-| 长字段为什么弱？ | 按长度分档算漏检，再和训练样本的长度分布对照 | 长攻击的训练样本很少（线索，未证明） |
-| 提升靠的是记住常见词吗？ | 用更严的数据规则重新训练起点和 a3 | 有一部分是，但 a3 仍明显更好 |
+| Where do false positives come from? | List top-scoring benign requests, isolate the firing field, aggregate counts by distinct value | 269 alarms came from `base64` |
+| Are scores skewed by a few values? | Re-score the same predictions while varying the per-value false-positive cap | Baseline swung from 83.8 to 57.6; `a3` stayed steady |
+| Which classes and sources are weakest? | Compute recall broken down by all 13 classes and 18 held-out sources | Deserialization, NoSQL, and `phpggc_objects` were weakest |
+| Do long fields actually cause "long-request" FPs? | Inspect flagged requests one by one and check the length of the highest-scoring field | Almost all were short sibling fields |
+| Are gains real or random noise? | Rerun the same trial/seed; run 3 seeds; bootstrap CIs by site | Same-seed reruns vary by ~0.7 pts; across seeds by ±1 pt |
+| Is the whole-request model spotting attacks or sources? | Strip attack fields; transplant attack fields into benign requests | Roughly half of the gain came from request background |
+| Can we save CPU without retraining? | Keep weights fixed; adjust inference window overlap and max decoded length | Less overlap didn't hurt; capping decode length is bypassable |
+| Why are long fields weak? | Bucket miss rate by payload length and compare against training length distribution | Very few long attacks in training (clue, not yet proven) |
+| Do gains rely on memorizing common words? | Retrain baseline and `a3` under the strict no-overlap benign rule | Partly, yet `a3` still leads decisively |
 
-其中按长度分档的漏检、按来源的成绩、`base64` 的排名，以及 `a2` 和 `a3` 的 2 种子对比，是写这篇文档时用已有分数补算的，没有用来挑做法。
-
----
-
-## 12. 经验
-
-1. **先看误报是哪些值，再想换什么模型。** 起点的问题是没学过 `base64` 是正常的，只把模型换大解决不了。
-2. **训练样本的抽法，要和误报的算法一致。** 误报按请求算，抽样就要考虑一个值被多少条请求发过。
-3. **单个种子的结果不可信。** `c1` 的种子 1 高 1.3，3 个种子平均后只剩 0.3。
-4. **分数突然大涨，先怀疑捷径。** 整请求模型涨了 5.6，有相当一部分是在认来源。
-5. **考卷要能代表线上。** 同一个起点，抽样的正常请求给出 95.8%，全部正常请求是 92.5%，按类平均只有 71.6%。
-6. **改规则要写明时间点**，再用没看过的数据复核。
-7. **没有提升也是结果。** 加宽、加桶、多训练都没用，说明逐字段的 Student 基本到顶，可以放心换下一条路。
+Length-bucketed miss rates, per-source scores, `base64` ranks, and the 2-seed `a2` vs. `a3` comparison were computed retrospectively from archived scores while writing this report and were not used to select trials.
 
 ---
 
-## 13. 最终配方和重跑方法
+## 12. Lessons learned
 
-和起点不同的只有前五行：
+1. **Inspect which benign values trigger false positives before redesigning the model.** The baseline's flaw was never learning that `base64` is benign; a larger network wouldn't fix that.
+2. **Match training sampling to the false-positive metric.** FPR is counted per request, so sampling must reflect how many requests send each value.
+3. **Never trust a single seed.** `c1` gained +1.3 on seed 1, only to shrink to +0.3 across 3 seeds.
+4. **Suspect shortcuts whenever scores jump suddenly.** Whole-request aggregation jumped +5.6, largely by recognizing dataset sources.
+5. **Make eval sets representative of production.** The exact same baseline scored 95.8% on subsampled benigns, 92.5% on all benigns, and only 71.6% macro-averaged across 13 classes.
+6. **Timestamp every rule change** and verify the outcome on untouched data.
+7. **Null results are real results.** Wider layers, more buckets, and longer training all failed to move the needle—telling us per-field Student is near its ceiling and it's time to move on.
 
-| 项 | 起点 | `a3_freq` |
+---
+
+## 13. Final recipe and how to reproduce
+
+Only the first five rows differ from the baseline:
+
+| Item | Baseline | `a3_freq` |
 |---|---|---|
-| 正常样本 | 每条请求抽 1 个字段 | **全部字段** |
-| 每轮正常样本数 | 168,485 | **600,000** |
-| 抽样机会 | 每个值一次 | **和请求数的平方根成正比** |
-| 最易误报的值 | 不特别处理 | **第 2 轮起占 20%** |
-| 批大小 | 512 | **1,024** |
-| 攻击样本 | 每轮 53,034 个，各用一次 | 相同 |
-| 轮数、优化器 | 3 轮，AdamW，最高学习率 0.004，权重衰减 0.0001 | 相同 |
-| 损失 | Focal（指数 1）+ 0.3 × 类别损失 | 相同 |
-| 随机丢弃片段 | 40% | 相同 |
+| Benign pool | 1 sampled field per request | **All fields** |
+| Benign samples per epoch | 168,485 | **600,000** |
+| Benign sampling probability | Uniform per distinct value | **Proportional to √(request count)** |
+| Hard benign mining | None | **20% of benigns from epoch 2 onward** |
+| Batch size | 512 | **1,024** |
+| Attack samples | 53,034 per epoch, once each | Same |
+| Epochs & optimizer | 3 epochs, AdamW, peak LR 0.004, weight decay 0.0001 | Same |
+| Loss | Focal (gamma 1) + 0.3 × class loss | Same |
+| N-gram dropout | 40% | Same |
 
-完整配方在 `experiments/student/champion.json`。一个种子要训练 4 个模型，实测用了 46–230 秒，取决于 GPU 上同时跑几组。
+The full recipe lives in `experiments/student/champion.json`. One seed trains 4 models and takes 46–230 seconds depending on GPU contention.
 
 ```bash
 cd experiments/student
 alias py=../../.venv/bin/python
 
-py export_pool.py              # 拆字段
-py prepare.py                  # 生成训练集和考卷
-py run.py champion             # 重训擂主，种子 1 2 3
-py run.py try NAME key=value   # 试一个新做法，种子 1；加 --seeds 1 2 3 跑满 3 个种子
-py run.py promote NAME         # 满足条件才会换擂主；CPU 要另外量
-py cpu.py a3_freq              # 量 CPU，运行前把 CUDA_VISIBLE_DEVICES 设为空
+py export_pool.py              # extract fields
+py prepare.py                  # build training and eval sets
+py run.py champion             # retrain champion, seeds 1 2 3
+py run.py try NAME key=value   # run a new trial (seed 1); add --seeds 1 2 3 for all 3 seeds
+py run.py promote NAME         # promote only if all gates pass; measure CPU separately
+py cpu.py a3_freq              # measure CPU; set CUDA_VISIBLE_DEVICES="" first
 ```
 
-重画本文的图，在仓库根目录运行：
+To regenerate the charts in this document, run from the repository root:
 
 ```bash
 uv run --no-sync --with matplotlib python experiments/student/figures.py
 ```
 
-脚本依赖本机的 `/data/wafi-work` 和 `/data/wafi-datasets`（可用环境变量 `WAFI_WORK`、`WAFI_DATASETS` 改）。原始流量和权重不进仓库。训练有随机性，重跑的综合分会有约 ±1 的差别。
+Scripts expect local `/data/wafi-work` and `/data/wafi-datasets` (overridable via `WAFI_WORK` and `WAFI_DATASETS`). Raw traffic and weights are not committed to the repo. Training is stochastic, so reruns vary by roughly ±1 point on overall score.
 
-`confirm.py` 会打开确认集。**这份确认集已经看过一次，不能再用来挑 Student 的做法。**
-
----
-
-## 14. 没解决的问题，和给后面三条路径的建议
-
-**没解决的**
-
-- 没见过的来源里，长字段攻击漏检 50.2%。
-- 反序列化（69%）和 NoSQL（79%）在留出来源上最弱。
-- 0.1% 档的阈值换一批流量就不准。
-- 和 WAF 合用时，比起点多补的漏不到 1 个百分点。训练目标是“识别所有攻击”，没有专门去学 WAF 漏掉的那些。这一项留作后续考量。
-- 有几类考题太少：选拔集里 XPath 34 条、反序列化 58 条、LDAP 61 条、NoSQL 70 条，单项数字波动大。
-
-**给后面路径的**
-
-- **CNN 和 Transformer 直接沿用 a3 的正常样本喂法。** 否则比出来的是数据差别，不是模型差别。
-- **要打败的成绩**：综合分 89.68，更严规则下 72.19，留出来源长字段漏检 50.2%。
-- **重点放在长字段。** 能看顺序和更长上下文的模型，最应该在这里胜过 Student。同时要补长攻击样本，否则可能遇到同样的瓶颈。
-- **用到字段名或整条请求时，一定要做“换背景”对照。**
-- **挑模型只看单独检出。** “和 WAF 合用多检出多少”留到四条路径完成后再考量，到时要用数据集自己的 WAF 结果来算，不能用外部套件挑模型。
-
-下一条路径是 CNN：[wafi-models#3](https://github.com/huangyingting/wafi-models/issues/3)。
+`confirm.py` opens the confirmation half. **This confirmation half has already been touched once and must not be reused to select Student trials.**
 
 ---
 
-## 15. 后续：用填充数据重训，擂主换成 `t2_pad3`
+## 14. Open problems and advice for the next three paths
 
-**起因。** 做 Transformer 时加了一项测试：取 2,000 条没训练过的短攻击，单独放时模型能认出 97%；再把同一条攻击塞进 1,024 或 8,192 字节的普通内容里，看还能认出多少。`a3_freq` 几乎全漏。攻击者只要加一段废话就能绕过，所以值得为它重训。
+**Open problems**
 
-**做法。** 每轮把约 9% 的攻击和正常样本换成“填充版”：原值原样插进 200–3,000 字节的正常内容里，位置随机，不切断单词。填充内容有真实长文本、随机单词、表单、重复字符四种，还有一部分正常样本只有填充、没有原值，避免模型把“有填充”当成攻击的标志。模型结构、轮数和其余喂法都没变。
+- Long-field attacks from unseen sources still have a 50.2% miss rate.
+- Deserialization (69%) and NoSQL (79%) remain weakest on held-out sources.
+- Thresholds at the 0.1% FPR tier do not transfer cleanly across traffic distributions.
+- Paired with the WAF, incremental catch over the baseline is under 1 percentage point. The training objective was "detect all attacks" rather than targeting WAF misses; that trade-off is deferred for later review.
+- Several eval classes are small: selection half has only 34 XPath, 58 Deserialization, 61 LDAP, and 70 NoSQL requests, making per-class numbers noisy.
 
-| 3 个种子平均，误报预算 0.5% | `a3_freq` | `t2_pad3` |
+**For subsequent paths**
+
+- **CNN and Transformer should adopt `a3`'s benign feeding directly.** Otherwise comparisons confound data changes with model changes.
+- **Numbers to beat**: overall score 89.68, strict-rule score 72.19, held-out long-field miss rate 50.2%.
+- **Focus on long fields.** Order-aware and longer-context architectures have their clearest advantage over Student here—though long-attack training samples must also be expanded or they may hit the same ceiling.
+- **Any model using field names or whole requests must pass the transplanted-background control.**
+- **Select models purely on standalone recall.** Incremental gain over the WAF will be judged after all four paths finish, using the dataset's own WAF baseline rather than selecting on external suites.
+
+The next path is CNN: [wafi-models#3](https://github.com/huangyingting/wafi-models/issues/3).
+
+---
+
+## 15. Follow-up: retraining with padding data, new champion `t2_pad3`
+
+**Motivation.** During the Transformer path, we added a padding evasion test: take 2,000 unseen short attacks that models detect at ~97% standalone, embed each inside 1,024 or 8,192 bytes of ordinary text, and measure how many survive. `a3_freq` missed almost all of them. Since an attacker can bypass it merely by prepending filler, retraining specifically for padding resilience was worthwhile.
+
+**Method.** Each epoch, replace roughly 9% of both attack and benign samples with padded versions: the original value is inserted verbatim at a random word-boundary position inside 200–3,000 bytes of benign content. Padding uses four styles—real long text, random words, form fields, and repeated characters—and a portion of benign samples consist purely of padding with no inner payload so the model does not learn "padded = attack." Architecture, epochs, and the rest of the feeding recipe stayed unchanged.
+
+| 3-seed mean, 0.5% FPR budget | `a3_freq` | `t2_pad3` |
 |---|---:|---:|
-| 封顶综合分 | 91.71 | 92.00 |
-| 留出来源，13 类攻击平均检出 | 86.7% | 88.0% |
-| 攻击单独放 | 97.0% | 97.4% |
-| 藏在练过的四种填充里 | 17.5% | **86.3%** |
-| 藏在没练过的两种填充里 | 3.9% | **79.2%** |
-| 六种填充里最差的一种 | 1.6% | **76.5%** |
-| 只有重复字符、没有攻击，也报警 | 33.9% | **0.1%** |
-| 长字段正常请求误报 | 0.026% | 0.041% |
-| 留出来源，长字段攻击漏检 | 50.2% | 49.9% |
+| Capped overall score (cap 10) | 91.71 | 92.00 |
+| Held-out sources, 13-class macro recall | 86.7% | 88.0% |
+| Attacks standalone | 97.0% | 97.4% |
+| Hidden in the 4 trained padding styles | 17.5% | **86.3%** |
+| Hidden in 2 unseen padding styles | 3.9% | **79.2%** |
+| Worst recall across all 6 padding styles | 1.6% | **76.5%** |
+| Pure repeated characters (no attack) false-alarm rate | 33.9% | **0.1%** |
+| Long-field benign request FPR | 0.026% | 0.041% |
+| Held-out sources, long-field attack miss rate | 50.2% | 49.9% |
 
-- **不能说综合分提高了**：+0.29，置信区间 [−0.44, 0.92]。换擂主的依据是抗填充大幅提高，而综合分没有下降。
-- **没练过的填充也有效**，说明模型学到的是“攻击可以出现在任何内容中间”，不是记住了填充的样子。
-- **留出来源的长字段漏检没有改善。** 271 条里平均漏 135 条，其中 59 条（44%）是 JavaScript 沙箱逃逸代码，这类一共 63 条，几乎全漏。考留出来源时，这类训练样本大部分也被一起拿掉了，所以填充帮不上忙。
-- 另外试了两个变体，各 1 个种子：只换约 3%（`t1_pad1`）、同时把易误报样本加到 40%（`t3_pad3hard`）。抗填充都略低，没有采用。
+- **We cannot claim the overall score improved**: +0.29 with CI [−0.44, 0.92]. Promotion was justified by the dramatic jump in padding resilience without hurting overall score.
+- **Unseen padding styles also jumped**, showing the model learned "an attack can appear anywhere inside surrounding text" rather than memorizing the four training padding styles.
+- **Held-out long-field miss rate did not budge.** Out of 271 attacks, it missed an average of 135—59 of which (44%) were JavaScript sandbox-escape snippets (63 total in the set, nearly all missed). Holding out that source removed most similar training samples, so padding could not help.
+- Two other variants were tried for 1 seed each: only ~3% padded (`t1_pad1`) and raising hard benign share to 40% (`t3_pad3hard`). Both scored slightly worse on padding resilience and were not adopted.
 
-**确认集和外部套件。** Transformer 路径收尾时一起测的，只看一次，没有参与挑选：
+**Confirmation half and external suites.** Evaluated once alongside the Transformer wrap-up, never used for selection:
 
-| 3 个种子平均 | `a3_freq`，0.1% / 0.5% 档 | `t2_pad3`，0.1% / 0.5% 档 |
+| 3-seed mean | `a3_freq`, 0.1% / 0.5% | `t2_pad3`, 0.1% / 0.5% |
 |---|---:|---:|
-| 确认集，13 类攻击平均检出 | 87.1 / 96.0% | **90.3 / 96.3%** |
-| 确认集，未见来源总检出 | 69.2 / 86.2% | **71.4 / 87.6%** |
-| 确认集，长字段攻击漏检 | **32.9** / 25.4% | 40.9 / **20.2%** |
-| 留出来源，按确认集重定阈值，13 类平均检出 | 68.8 / **85.4%** | **71.9** / 82.2% |
-| BlazeHTTP，检出 | 78.1 / 79.6% | **79.6 / 83.3%** |
-| BlazeHTTP，误报 | 0.68 / **0.82%** | **0.46** / 1.20% |
-| HttpParams，检出 | 86.5 / 88.5% | **89.4 / 95.1%** |
-| HttpParams，误报 | 0.04 / **0.05%** | **0.01** / 33.36% |
+| Confirmation half, 13-class macro recall | 87.1 / 96.0% | **90.3 / 96.3%** |
+| Confirmation half, unseen sources overall recall | 69.2 / 86.2% | **71.4 / 87.6%** |
+| Confirmation half, long-field attack miss rate | **32.9** / 25.4% | 40.9 / **20.2%** |
+| Held-out sources (confirmation thresholds), 13-class macro recall | 68.8 / **85.4%** | **71.9** / 82.2% |
+| BlazeHTTP, recall | 78.1 / 79.6% | **79.6 / 83.3%** |
+| BlazeHTTP, FPR | 0.68 / **0.82%** | **0.46** / 1.20% |
+| HttpParams, recall | 86.5 / 88.5% | **89.4 / 95.1%** |
+| HttpParams, FPR | 0.04 / **0.05%** | **0.01** / 33.36% |
 
-- 两者互有高低，和选拔集的结论一致：**单独检出没有明显变化，换它是为了抗填充。**
-- **HttpParams 的 33.36% 误报是一个真实风险。** 测试工具给每条请求都加了同一个 `Host: bench.test`。种子 1 给这个域名的分数，只比 0.5% 档的阈值高 0.037，于是所有请求都报警；另外两个种子的误报只有 0.04%。上线时，如果某个站点的域名碰巧越线，**整个站点都会误报**。所以上线前要先给站点自己的域名打一次分，或者不让 `Host` 单独触发告警。
+- Results trade blows, matching the selection-half conclusion: **standalone recall barely changed; the switch is for padding resilience.**
+- **The 33.36% FPR on HttpParams reveals a real operational risk.** The harness attaches the same `Host: bench.test` header to every request. Seed 1 scored that hostname just 0.037 above the 0.5% threshold, causing every single request to fire; the other two seeds had 0.04% FPR. In production, if a site's own domain happens to cross the threshold, **the entire site will false-alarm**. Pre-score each site's domain before rollout, or prevent `Host` from triggering alerts on its own.
 
-**后来还用 Transformer 擂主 `k2` 的数据重训过一次（`u1_k2data`，1 个种子），没有提高**：封顶分 91.31，练过的四种填充下检出 73.5%，都低于 `t2_pad3`。同样的数据让 CNN 换了擂主，见 [09 篇第 15 节](09-cnn-path.md#15-后续换成-transformer-的数据擂主换成-u1_k2data)。蒸馏也没能让 Student 更好，见 [11 篇](11-distillation-and-teacher.md)。
+**We also tried retraining Student on Transformer champion `k2`'s data (`u1_k2data`, 1 seed) with no gain**: capped score 91.31 and 73.5% recall across the 4 trained padding styles—both below `t2_pad3`. That same data did produce a new CNN champion; see [Doc 09, Section 15](09-cnn-path.md#15-follow-up-switching-to-transformers-data-new-champion-u1_k2data). Distillation also failed to improve Student; see [Doc 11](11-distillation-and-teacher.md).
 
-配方是在 `a3_freq` 上加 `copies=padded augment=0.3 even_copies=true`。脚本是 `experiments/cnn/splice.py`（生成填充版）和 `experiments/transformer/hide.py`（抗填充测试）。
+The recipe adds `copies=padded augment=0.3 even_copies=true` to `a3_freq`. Scripts: `experiments/cnn/splice.py` (generates padded samples) and `experiments/transformer/hide.py` (padding evasion test).
 
 ---
 
-## 附录 A：所有做法
+## Appendix A: All trials
 
-长字段漏检是选拔集、误报预算 0.5% 的数字，只有 58 条攻击，一条就是 1.7 个百分点。“提升”是封顶分相对当时擂主的变化，只和相同的种子比；方括号是 95% 置信区间。擂主的种子 1 偏弱，所以只跑了 1 个种子的做法，提升会偏高。`a2` 跑过种子 1、2，这里列的是种子 1；[数据表](data/student.md)里是两个种子的平均，所以数字略有不同。填充训练的 `t1`–`t3`、`u1` 和换背景的 `r1` 也在数据表里。
+Long-field miss rate is on the selection half at the 0.5% FPR budget (only 58 attacks, so 1 request = 1.7 percentage points). "Gain" is capped score minus the active champion on matching seeds; brackets show 95% CIs. Because the champion's seed 1 was weak, 1-seed trials look slightly stronger than their 3-seed expectation. `a2` ran on seeds 1 and 2—seed 1 is listed here, whereas the [full data tables](data/student.md) average both seeds, explaining small differences. Padding trials `t1`–`t3`, `u1`, and background-transplanted `r1` are also in the data tables.
 
-| 做法 | 改了什么 | 种子数 | 综合分 | 封顶分 | 长字段漏检 | 提升 | 结论 |
+| Trial | What changed | Seeds | Overall | Capped | Long miss | Gain | Decision |
 |---|---|---:|---:|---:|---:|---:|---|
-| `s0_start` | 起点 | 3 | 57.59 | 76.07 | 24.7% | | |
-| `a1_all_benign` | 正常请求的全部字段，每轮 60 万个 | 1 | 74.96 | 86.54 | 22.4% | +9.9 [8.4, 14.0] | 被 a2 超过 |
-| `a2_hard` | a1 + 20% 最易误报的值 | 1 | 79.67 | 90.51 | 12.1% | +13.9 [10.8, 18.0] | 被 a3 超过 |
-| `a5_hard40` | a1 + 40% 最易误报的值 | 1 | 79.65 | 90.70 | 19.0% | +14.1 [11.0, 18.1] | 不采用 |
-| `a4_augment` | a2 + 改写样本 | 1 | 81.15 | 91.37 | 8.6% | +14.8 [11.1, 19.1] | 并入 a6 |
-| `a3_freq` | a2 + 按请求数的平方根抽样 | 3 | 89.68 | 91.71 | 9.2% | +15.6 [11.8, 19.1] | **擂主** |
-| `a6_freq_augment` | a3 + 改写样本 | 1 | 89.52 | 91.06 | 8.6% | +0.1 [−1.7, 2.0] | 不采用，长字段误报变多 |
-| `a7_freq1` | a3，但按真实次数抽样 | 1 | 88.31 | 90.84 | 8.6% | −0.1 [−1.6, 1.0] | 不采用 |
-| `a8_freq_case` | a3 + 保留大小写 | 1 | 88.13 | 90.34 | 10.3% | −0.6 [−1.9, 0.5] | 不采用 |
-| `a3_again` | a3 原样重跑 | 1 | 87.58 | 90.61 | 8.6% | −0.4 [−1.2, 0.4] | 用来看波动 |
-| `b1_epochs6` | 训练 6 轮 | 1 | 88.83 | 91.86 | 8.6% | +0.9 [−1.4, 2.1] | 不采用 |
-| `b2_weak_classes` | 稀有类别多抽，最多 8 倍 | 1 | 89.33 | 91.58 | 6.9% | +0.6 [−0.6, 1.5] | 并入 c1 |
-| `b3_shape` | 折叠数字和随机串 | 1 | 89.54 | 91.32 | 6.9% | +0.4 [−1.0, 1.8] | 并入 c3 |
-| `b4_views` | 加入解码后的内容 | 1 | 89.94 | 92.12 | 5.2% | +1.2 [−0.1, 2.2] | 并入 c1 |
-| `c1_views_weak` | b2 + b4 | 3 | 89.80 | 92.03 | 4.0% | +0.3 [−0.5, 1.0] | 打平，CPU 超标 |
-| `c2_views_weak_long` | c1 + 6 轮 | 1 | 90.35 | 92.00 | 3.4% | +1.0 [−0.5, 2.8] | 不采用 |
-| `c3_all` | c2 + 折叠随机串 | 1 | 92.23 | 93.59 | 3.4% | +2.6 [1.1, 4.0] | CPU 超标 |
-| `d1_shape_diff` | c3 的省算力版，窗口重叠 64 | 3 | 90.22 | 92.93 | 4.6% | +1.2 [0.2, 2.4] | CPU 和长字段误报超标 |
-| `d2_shape_diff_3ep` | d1，但只训练 3 轮 | 3 | 90.64 | 92.42 | 4.6% | +0.7 [−0.1, 1.7] | 提升不确定，CPU 超标 |
-| `e1_base` | c1 + 窗口重叠 64 | 3 | 89.44 | 91.62 | 5.2% | −0.1 [−1.0, 0.7] | 打平 |
-| `e2_ema` | e1 + 权重平均 | 1 | 89.25 | 91.75 | 3.4% | +0.8 [−0.9, 1.9] | 不采用 |
-| `e3_drop2` | e1 + 随机丢弃 40% → 20% | 1 | 88.50 | 91.18 | 3.4% | +0.2 [−2.0, 1.5] | 不采用 |
-| `f1_buckets` | e1 + 桶数 4 倍 | 1 | 88.99 | 91.75 | 5.2% | +0.8 [−1.5, 2.2] | 不采用 |
-| `f2_six` | e1 + 片段最长 6 字节 | 1 | 89.03 | 91.54 | 3.4% | +0.6 [−0.4, 1.9] | 不采用 |
-| `f3_wide` | e1 + 更宽的网络（96 / 192） | 1 | 89.73 | 92.19 | 3.4% | +1.2 [−0.3, 2.4] | 不采用 |
-| `g1_request` | e1 + 整请求汇总，换背景计分 | 3 | 90.36 | 92.22 | 3.4% | +0.5 [−0.4, 1.4] | 提升不确定，长字段误报超标 |
-| `h1_window` | 窗口 256，重叠 64 | 1 | 87.16 | 89.81 | 6.9% | −1.2 [−2.1, 0.3] | 不采用 |
-| `h2_lr` | 学习率减半 | 1 | 87.47 | 91.03 | 8.6% | +0.1 [−1.5, 0.6] | 不采用 |
-| `h3_focal0` | 普通交叉熵损失 | 1 | 87.31 | 90.54 | 8.6% | −0.4 [−1.7, 0.3] | 不采用 |
-| `h4_overlap` | 窗口重叠 64 | 1 | 89.45 | 91.93 | 8.6% | +1.0 [−0.5, 2.0] | 打平，略快 |
+| `s0_start` | Baseline | 3 | 57.59 | 76.07 | 24.7% | | |
+| `a1_all_benign` | All fields of benign requests, 600K/epoch | 1 | 74.96 | 86.54 | 22.4% | +9.9 [8.4, 14.0] | Surpassed by `a2` |
+| `a2_hard` | `a1` + 20% hard benign mining | 1 | 79.67 | 90.51 | 12.1% | +13.9 [10.8, 18.0] | Surpassed by `a3` |
+| `a5_hard40` | `a1` + 40% hard benign mining | 1 | 79.65 | 90.70 | 19.0% | +14.1 [11.0, 18.1] | Rejected |
+| `a4_augment` | `a2` + rewritten variants | 1 | 81.15 | 91.37 | 8.6% | +14.8 [11.1, 19.1] | Merged into `a6` |
+| `a3_freq` | `a2` + √(request count) sampling | 3 | 89.68 | 91.71 | 9.2% | +15.6 [11.8, 19.1] | **Champion** |
+| `a6_freq_augment` | `a3` + rewritten variants | 1 | 89.52 | 91.06 | 8.6% | +0.1 [−1.7, 2.0] | Rejected, higher long-field FPR |
+| `a7_freq1` | `a3` with raw request-count sampling | 1 | 88.31 | 90.84 | 8.6% | −0.1 [−1.6, 1.0] | Rejected |
+| `a8_freq_case` | `a3` + preserve case | 1 | 88.13 | 90.34 | 10.3% | −0.6 [−1.9, 0.5] | Rejected |
+| `a3_again` | Exact rerun of `a3` | 1 | 87.58 | 90.61 | 8.6% | −0.4 [−1.2, 0.4] | Variance check |
+| `b1_epochs6` | Train 6 epochs | 1 | 88.83 | 91.86 | 8.6% | +0.9 [−1.4, 2.1] | Rejected |
+| `b2_weak_classes` | Upsample rare classes (up to 8×) | 1 | 89.33 | 91.58 | 6.9% | +0.6 [−0.6, 1.5] | Merged into `c1` |
+| `b3_shape` | Shape folding of digits & random strings | 1 | 89.54 | 91.32 | 6.9% | +0.4 [−1.0, 1.8] | Merged into `c3` |
+| `b4_views` | Add decoded views | 1 | 89.94 | 92.12 | 5.2% | +1.2 [−0.1, 2.2] | Merged into `c1` |
+| `c1_views_weak` | `b2` + `b4` | 3 | 89.80 | 92.03 | 4.0% | +0.3 [−0.5, 1.0] | Tie, CPU over cap |
+| `c2_views_weak_long` | `c1` + 6 epochs | 1 | 90.35 | 92.00 | 3.4% | +1.0 [−0.5, 2.8] | Rejected |
+| `c3_all` | `c2` + shape folding | 1 | 92.23 | 93.59 | 3.4% | +2.6 [1.1, 4.0] | CPU over cap |
+| `d1_shape_diff` | Fast variant of `c3`, window overlap 64 | 3 | 90.22 | 92.93 | 4.6% | +1.2 [0.2, 2.4] | CPU & long-field FPR over cap |
+| `d2_shape_diff_3ep` | `d1`, 3 epochs only | 3 | 90.64 | 92.42 | 4.6% | +0.7 [−0.1, 1.7] | Uncertain gain, CPU over cap |
+| `e1_base` | `c1` + window overlap 64 | 3 | 89.44 | 91.62 | 5.2% | −0.1 [−1.0, 0.7] | Tie |
+| `e2_ema` | `e1` + EMA weight averaging | 1 | 89.25 | 91.75 | 3.4% | +0.8 [−0.9, 1.9] | Rejected |
+| `e3_drop2` | `e1` + n-gram dropout 40% → 20% | 1 | 88.50 | 91.18 | 3.4% | +0.2 [−2.0, 1.5] | Rejected |
+| `f1_buckets` | `e1` + 4× hash buckets | 1 | 88.99 | 91.75 | 5.2% | +0.8 [−1.5, 2.2] | Rejected |
+| `f2_six` | `e1` + n-grams up to 6 bytes | 1 | 89.03 | 91.54 | 3.4% | +0.6 [−0.4, 1.9] | Rejected |
+| `f3_wide` | `e1` + wider MLP (96 / 192) | 1 | 89.73 | 92.19 | 3.4% | +1.2 [−0.3, 2.4] | Rejected |
+| `g1_request` | `e1` + whole-request head, transplanted background | 3 | 90.36 | 92.22 | 3.4% | +0.5 [−0.4, 1.4] | Uncertain gain, long-field FPR over cap |
+| `h1_window` | 256-byte window, overlap 64 | 1 | 87.16 | 89.81 | 6.9% | −1.2 [−2.1, 0.3] | Rejected |
+| `h2_lr` | Halved learning rate | 1 | 87.47 | 91.03 | 8.6% | +0.1 [−1.5, 0.6] | Rejected |
+| `h3_focal0` | Plain cross-entropy loss | 1 | 87.31 | 90.54 | 8.6% | −0.4 [−1.7, 0.3] | Rejected |
+| `h4_overlap` | Window overlap 64 | 1 | 89.45 | 91.93 | 8.6% | +1.0 [−0.5, 2.0] | Tie, slightly faster |
 
-整请求汇总，底座是 `a3_again`（种子 1，换背景后综合分 87.31，封顶分 90.30），成绩都是换背景之后的：
+Whole-request aggregation trials built on `a3_again` (seed 1; transplanted-background overall 87.31, capped 90.30), all scored with transplanted backgrounds:
 
-| 做法 | 改了什么 | 综合分 | 封顶分 |
+| Trial | What changed | Overall | Capped |
 |---|---|---:|---:|
-| `r1_request_b` | 整请求汇总，训练时随机遮住 30% 请求的字段名和位置 | 90.86 | 92.03 |
-| `r2_move` | r1 + 训练时一半攻击搬到别的正常请求里 | 90.69 | 92.14 |
-| `r3_blind_move` | r2，但完全不看字段名和位置 | 89.64 | 91.72 |
-| `r4_move9` | r2，搬动比例提到 90% | 90.50 | 92.27 |
+| `r1_request_b` | Whole-request head; randomly mask field names & positions on 30% of requests in training | 90.86 | 92.03 |
+| `r2_move` | `r1` + transplant 50% of training attacks into benign requests | 90.69 | 92.14 |
+| `r3_blind_move` | `r2`, dropping field names and positions entirely | 89.64 | 91.72 |
+| `r4_move9` | `r2`, raising transplant ratio to 90% | 90.50 | 92.27 |
 
-## 附录 B：各类攻击的检出率
+## Appendix B: Per-class attack recall
 
-误报预算 0.5%，3 个种子平均，单位 %。
+0.5% FPR budget, 3-seed mean, in %.
 
-| 类别 | 训练用的攻击值 | 选拔集条数 | 起点 → a3 | 留出来源条数 | 起点 → a3 | 确认集条数 | 起点 → a3 |
+| Class | Training attack values | Selection count | Baseline → `a3` | Held-out count | Baseline → `a3` | Confirmation count | Baseline → `a3` |
 |---|---:|---:|---:|---:|---:|---:|---:|
 | SQL | 19,565 | 4,747 | 96.4 → 98.9 | 2,378 | 69.8 → 93.5 | 5,394 | 96.1 → 99.5 |
 | XSS | 12,301 | 2,163 | 97.4 → 99.6 | 1,893 | 65.4 → 92.4 | 2,265 | 98.1 → 99.8 |
-| 路径 | 10,707 | 1,543 | 94.1 → 99.1 | 2,218 | 53.5 → 88.8 | 1,974 | 92.5 → 99.0 |
-| 表达式 / Log4j | 2,343 | 248 | 61.4 → 94.0 | 2,211 | 54.0 → 89.2 | 292 | 72.9 → 92.6 |
+| Path | 10,707 | 1,543 | 94.1 → 99.1 | 2,218 | 53.5 → 88.8 | 1,974 | 92.5 → 99.0 |
+| Expression / Log4j | 2,343 | 248 | 61.4 → 94.0 | 2,211 | 54.0 → 89.2 | 292 | 72.9 → 92.6 |
 | Shell | 4,278 | 821 | 64.1 → 93.2 | 2,585 | 42.5 → 84.6 | 882 | 72.7 → 92.0 |
-| 模板 | 2,730 | 261 | 61.7 → 93.4 | 2,532 | 48.2 → 87.4 | 264 | 71.7 → 91.0 |
-| 代码 | 1,641 | 158 | 55.7 → 94.3 | 1,572 | 44.1 → 86.4 | 186 | 76.3 → 91.4 |
+| Template | 2,730 | 261 | 61.7 → 93.4 | 2,532 | 48.2 → 87.4 | 264 | 71.7 → 91.0 |
+| Code | 1,641 | 158 | 55.7 → 94.3 | 1,572 | 44.1 → 86.4 | 186 | 76.3 → 91.4 |
 | SSRF | 1,256 | 171 | 62.4 → 90.8 | 1,100 | 40.4 → 87.8 | 141 | 69.0 → 96.7 |
 | XML | 1,022 | 137 | 89.3 → 99.8 | 790 | 64.4 → 92.1 | 123 | 90.5 → 99.2 |
 | NoSQL | 1,015 | 70 | 61.9 → 98.6 | 1,000 | 32.7 → 79.5 | 114 | 63.5 → 95.9 |
 | LDAP | 958 | 61 | 66.7 → 97.8 | 950 | 44.1 → 87.9 | 56 | 73.2 → 95.8 |
 | XPath | 721 | 34 | 59.8 → 99.0 | 713 | 53.3 → 89.0 | 52 | 78.8 → 98.1 |
-| 反序列化 | 1,895 | 58 | 59.8 → 86.2 | 1,860 | 28.0 → 69.1 | 53 | 77.4 → 97.5 |
+| Deserialization | 1,895 | 58 | 59.8 → 86.2 | 1,860 | 28.0 → 69.1 | 53 | 77.4 → 97.5 |
 
-## 附录 C：18 个留出来源的检出率
+## Appendix C: Recall across the 18 held-out sources
 
-误报预算 0.5%，3 个种子平均，单位 %，按 a3 从低到高排。
+0.5% FPR budget, 3-seed mean, in %, sorted from lowest to highest `a3` recall.
 
-| 来源 | 组 | 请求数 | 起点 | a3 |
+| Source | Fold | Requests | Baseline | `a3` |
 |---|---:|---:|---:|---:|
 | `phpggc_objects` | 3 | 849 | 11.3 | 59.5 |
 | `wafi_evasion_synth` | 1 | 113 | 26.8 | 66.1 |
@@ -593,20 +595,20 @@ uv run --no-sync --with matplotlib python experiments/student/figures.py
 | `community_payloads` | 3 | 612 | 70.9 | 96.5 |
 | `vps_honeypot` | 2 | 352 | 73.5 | 98.0 |
 
-## 附录 D：脚本和结果文件
+## Appendix D: Scripts and result files
 
-| 文件 | 作用 |
+| File | Purpose |
 |---|---|
-| `experiments/student/export_pool.py` | 把整条请求拆成字段 |
-| `experiments/student/prepare.py` | 去重、防泄题，生成训练集和考卷 |
-| `experiments/student/lib.py` | 模型、训练、打分和比较规则 |
-| `experiments/student/run.py` | 训练、比较、换擂主，写账本 |
-| `experiments/student/augment.py` | 生成改写版本（`a4`、`a6` 用） |
-| `experiments/student/request.py`、`judge_request.py` | 整请求汇总和它的换背景对照 |
-| `experiments/student/confirm.py` | 确认集，只看一次 |
-| `experiments/student/external.py` | 外部套件 |
-| `experiments/student/cpu.py` | 单线程 CPU 耗时 |
-| `experiments/student/parity.py` | 检查新代码和旧权重的分数一致 |
-| `experiments/student/figures.py` | 本文的图 |
-| `reports/waf_attack_student_path_v1.json` | 正式结果 |
-| `reports/waf_attack_student_figures_v1.json` | 图里用到的数字 |
+| `experiments/student/export_pool.py` | Split full HTTP requests into fields |
+| `experiments/student/prepare.py` | Deduplicate, prevent leakage, build training and eval sets |
+| `experiments/student/lib.py` | Model, training loop, scoring, and comparison rules |
+| `experiments/student/run.py` | Train, compare, promote champion, write ledger |
+| `experiments/student/augment.py` | Generate rewritten variants (used by `a4`, `a6`) |
+| `experiments/student/request.py`, `judge_request.py` | Whole-request aggregation and transplanted-background control |
+| `experiments/student/confirm.py` | Confirmation half evaluation (touched once) |
+| `experiments/student/external.py` | External benchmark suites |
+| `experiments/student/cpu.py` | Single-threaded CPU latency benchmark |
+| `experiments/student/parity.py` | Verify score parity between new code and legacy weights |
+| `experiments/student/figures.py` | Generate the figures in this document |
+| `reports/waf_attack_student_path_v1.json` | Formal results |
+| `reports/waf_attack_student_figures_v1.json` | Numbers plotted in figures |

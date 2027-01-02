@@ -1,127 +1,129 @@
-# 00. 用词、考卷和评分规则
+# 00. Terms, Exams, and Scoring Rules
 
-08 到 14 篇、[逐轮记录](rounds/student.md)和[数据表](data/README.md)都用同一套词和同一套算分方法，统一写在这里。**看到不懂的词就回来查，不用从头读。**
+**English** · [中文](zh/00-terms-and-scoring.md)
 
----
-
-## 1. 用词
-
-**和请求、误报有关的：**
-
-| 词 | 意思 |
-|---|---|
-| 字段 | 一条 HTTP 请求里 WAF 单独检查的一个值，例如一个查询参数、一个请求头、JSON 里的一个值 |
-| 长字段 | 超过 512 字节的字段。模型一次最多看 512 字节，更长的要切开看 |
-| 阈值 | 分数超过它就报警。由误报预算反推出来 |
-| 误报预算 | 允许误报的正常请求比例。用 0.1% 和 0.5% 两档，按整条请求算 |
-| 检出、漏检 | 攻击里认出了多少、没认出多少，两者相加是 100% |
-| 新来源、没见过的来源 | 训练时完全没用过的攻击来源，看模型遇到新东西会怎样 |
-
-**和训练有关的：**
-
-| 词 | 意思 |
-|---|---|
-| 喂法 | 网络不变，只改训练时抽哪些样本、各抽多少 |
-| 难例 | 当前模型最容易误报的正常值。每轮重新找一遍，多给它看 |
-| 填充、嵌入 | 把一个值原样塞进一大段普通内容里。攻击者可以这样躲，训练时也可以这样教 |
-| 折叠 | 把长数字、随机串换成统一的记号，再看一遍 |
-| 格子错开 | 模型按固定的小格读内容，训练时随机移动起点，免得只认某个位置 |
-| 蒸馏、老师 | 让大而慢的模型（老师）给内容打分，教小模型 |
-| 种子 | 训练的随机起点。同一做法换种子重训，成绩会不同，所以重要结论都跑 3 个种子取平均 |
-
-**和比较有关的：**
-
-| 词 | 意思 |
-|---|---|
-| 做法 | 一套完整的训练配方。代号如 `a3`、`k2`，和实验账本一致 |
-| 擂主 | 当前最好的做法。新做法赢了才换 |
-| 95% 置信区间 | 真实差距大概落在这个范围。**包含 0，就不能说谁更好** |
-| AUC | 随便拿一条攻击和一条正常内容，模型把攻击排在前面的机会。0.5 是瞎猜，1 是全对 |
+Documents 08 through 14, the [round-by-round logs](rounds/student.md), and the [data tables](data/README.md) all use the same terminology and scoring rules, collected here in one place. **Come back here whenever you hit an unfamiliar term—no need to read this page cover to cover.**
 
 ---
 
-## 2. 有哪些考卷，各用来干什么
+## 1. Terms
 
-**四条路径（08–13 篇）用的：**
+**Requests and false positives:**
 
-| 考卷 | 有多大 | 干什么用 | 什么时候看 |
+| Term | Meaning |
+|---|---|
+| Field | A single value inspected independently by the WAF inside an HTTP request—for example, one query parameter, one header, or one JSON value |
+| Long field | A field longer than 512 bytes. Models inspect at most 512 bytes at a time, so longer values must be split into chunks |
+| Threshold | The score above which an alert fires, derived backwards from an FPR budget |
+| FPR budget | The allowable fraction of benign requests falsely flagged. Evaluated at two operating points—0.1% and 0.5%—counted per whole request |
+| Recall / miss rate | The fraction of attacks detected versus missed; the two add up to 100% |
+| New sources / unseen sources | Attack sources held out completely from training, used to test how the model handles unfamiliar traffic |
+
+**Training:**
+
+| Term | Meaning |
+|---|---|
+| Benign feeding / sampling recipe | Keeping the network unchanged and changing only which training samples are drawn and in what proportions |
+| Hard benign (hard negative) | Benign values that the current model is most likely to false-positive on. Re-mined each epoch and shown more frequently |
+| Padding / embedding | Inserting a value verbatim inside a large block of ordinary content. Attackers use this to evade detection; we also use it during training |
+| Shape folding | Replacing long digits and random strings with uniform markers and scoring an additional view |
+| Shifted patch grid | Models read input in fixed-size patches; shifting the starting offset randomly during training prevents overfitting to specific positions |
+| Distillation / Teacher | Having a larger, slower model (the Teacher) score inputs to train a smaller Student model |
+| Seed | The random starting point of a training run. Changing the seed changes final scores, so key conclusions are averaged over 3 seeds |
+
+**Comparisons:**
+
+| Term | Meaning |
+|---|---|
+| Recipe | A complete training configuration. Codes like `a3` or `k2` match the experiment ledger |
+| Champion | The best recipe so far; replaced only when a challenger passes all promotion criteria |
+| 95% confidence interval | The plausible range for the true difference. **If it includes 0, neither recipe can be declared better** |
+| AUC | Given one random attack and one random benign value, the probability that the model ranks the attack higher. 0.5 is random guessing; 1.0 is perfect separation |
+
+---
+
+## 2. Exams and What Each One Is For
+
+**Used across the four paths (Documents 08–13):**
+
+| Exam | Size | Purpose | When inspected |
 |---|---|---|---|
-| **选拔集** | 攻击 9,808，正常 60,992 条请求 | 比较做法、挑擂主 | 每次都看 |
-| **留出来源** | 18 个来源，攻击 14,649 条请求 | 训练时整个拿掉，看遇到新来源会怎样 | 每次都看，也参与挑选 |
-| **填充考题** | 2,000 条短攻击，六种填充，两种长度 | 看攻击藏进长内容还认不认得 | 从 Transformer 路径中途开始 |
-| **确认集** | 攻击 11,258，正常 65,505 条请求 | 检查选出来的是不是靠运气 | 每条路径收尾时看一次，**不参与挑选** |
-| **外部套件** | BlazeHTTP、HttpParams、CSIC | 看别人出的题 | 收尾时，不参与挑选 |
+| **Selection half** | 9,808 attack, 60,992 benign requests | Compare recipes and select champions | Every run |
+| **Held-out sources** | 18 sources, 14,649 attack requests | Entire sources removed from training to measure generalization to unseen sources | Every run, also part of selection |
+| **Padding exam** | 2,000 short attacks, 6 padding types, 2 lengths | Test whether short attacks hidden in long content are still detected | Introduced midway through the Transformer path |
+| **Confirmation half** | 11,258 attack, 65,505 benign requests | Verify that selection gains were not luck | Inspected once at the end of each path; **never used for selection** |
+| **External suites** | BlazeHTTP, HttpParams, CSIC | Evaluate on third-party benchmarks | At wrap-up; never used for selection |
 
-选拔集和确认集是同一个验证池按站点分成的两半，一个站点只在其中一边。
+The selection half and confirmation half are two disjoint halves of the same validation pool split by site, so every site appears in only one half.
 
-**数据集自带的**（`wafi-datasets`，02、04、06、14 篇会提到）：
+**Built into the dataset** (`wafi-datasets`, referenced in Documents 02, 04, 06, and 14):
 
-| 名字 | 是什么 |
+| Name | Description |
 |---|---|
-| `train` | 训练用，约占七成 |
-| `val` | 平时挑模型用，约一成。上面的选拔集和确认集就来自它 |
-| `locked_holdout` | 封存的考卷，约两成。清洗时看过它的错题，所以**只适合比较版本，不能当作没见过的题** |
-| `eval_fresh` | 来源从不进训练，看泛化 |
-| `eval_formats` | 2,247 个格式特殊或很短的正常值，只看误报 |
-| `eval_verified` | 949 条攻击、975 条正常，答案逐条核对过，内容冻结。用来报最终成绩 |
+| `train` | Training split, roughly 70% of the corpus |
+| `val` | Routine model selection split, roughly 10%. The selection half and confirmation half above come from here |
+| `locked_holdout` | Locked evaluation split, roughly 20%. Its errors were inspected during data cleaning, so it is **useful only for comparing versions, not as a truly unseen exam** |
+| `eval_fresh` | Sources that never enter training, used to measure generalization |
+| `eval_formats` | 2,247 unusual-format or very short benign values, used strictly for measuring FPR |
+| `eval_verified` | 949 attacks and 975 benign requests, manually verified line by line and frozen; used to report final scores |
 
 ---
 
-## 3. 成绩怎么算
+## 3. How scores are computed
 
-### 3.1 综合分
+### 3.1 Overall score
 
-**综合分是 4 个数的平均**：在选拔集和留出来源上，分别取误报预算 0.1% 和 0.5%，各算一次“13 类攻击的平均检出率”。
+**The overall score is the average of 4 numbers**: 13-class macro recall computed on the selection half and on held-out sources, each evaluated at both the 0.1% and 0.5% FPR budgets.
 
-- **为什么按类平均？** SQL 有几千条，XPath 只有几十条。直接算总检出率，稀有攻击全漏掉也看不出来。
-- **为什么要留出来源？** 选拔集的来源大多在训练集里出现过，只看它会高估泛化能力。
-- **为什么看两档误报？** WAF 误报的代价很高，只看宽松的一档不够。
+- **Why average across classes?** SQL has thousands of examples while XPath has only dozens. Plain micro recall would hide a complete failure on rare attack classes.
+- **Why include held-out sources?** Most sources in the selection half also appear in training; looking only at the selection half overestimates generalization.
+- **Why evaluate at two FPR budgets?** False positives are expensive in a WAF, so checking only the looser operating point is not enough.
 
-### 3.2 误报按整条请求算
+### 3.2 False positives are counted per whole request
 
-选拔集里，一条正常请求的中位数是 15 个不同的字段值，任何一个误报，整条请求就被拦。所以误报率的分母是正常请求数，并且选拔集 60,992 条正常请求全部计入。0.1% 预算等于最多误报 60 条，0.5% 等于 304 条。
+In the selection half, a median benign request contains 15 distinct field values; if any single field false-positives, the entire request is blocked. Therefore the FPR denominator is the total number of benign requests, and all 60,992 benign requests in the selection half are counted. A 0.1% budget allows at most 60 false-positive requests; 0.5% allows at most 304.
 
-### 3.3 封顶分：避免一个词决定输赢
+### 3.3 Capped score (cap 10): preventing one word from deciding the winner
 
-同一个正常值可能被几百条请求重复发送。这时一个词的分数稍微变一点，就能让综合分大变，掩盖模型真正的识别能力。因此比较两个做法时，另外算一个**封顶分**：同一个值最多计 10 次误报。
+A single benign value can be sent repeatedly across hundreds of requests. When that happens, a tiny score shift on one word can swing the overall score wildly and mask the model's real detection ability. When comparing two recipes, we therefore also compute a **capped score (cap 10)**: any single distinct value counts for at most 10 false positives.
 
-封顶次数没有天然正确的数字，对起点的分数影响又很大，所以定了两条限制：
+There is no single naturally "correct" cap value, and the baseline score varies drastically with the cap, so we enforce two safeguards:
 
-- 封顶分**只用来比较做法**，检出率、误报率这些对外的成绩，每条误报都算；
-- 换擂主时，最多计 3 次、10 次、30 次和不封顶四种算法都不能下降。
+- The capped score is **used only for comparing recipes**; all externally reported recall and FPR numbers count every single false positive.
+- To replace a champion, a candidate must not regress under any of four cap settings: cap 3, cap 10, cap 30, and uncapped.
 
-![起点的分数随计分方式大幅变化，a3 稳定](assets/student-path/03-caps.png)
+![The baseline score swings dramatically with the scoring cap, while a3 stays stable](assets/student-path/03-caps.svg)
 
-**怎么看：** Student 的起点从 83.8 一路掉到 57.6，说明它的误报集中在重复的值上。`a3` 只从 94.1 降到 89.7。
-
----
-
-## 4. 怎样才算赢
-
-新做法必须**全部满足**，才能换掉擂主：
-
-1. 跑满 3 个种子，和擂主 3 个种子的平均比；
-2. 封顶分提高至少 0.3，并且 95% 置信区间的下限大于 0；
-3. 四种封顶算法下都不下降；
-4. 长字段漏检，两档误报预算下都最多增加 2 个百分点；
-5. 带长字段的正常请求里，由长字段引起的误报不超过擂主的 1.25 倍，或者不超过 0.1%；
-6. 抗填充最多退步 2 个百分点；
-7. CPU 的 P50 和 P95 都不超过这条路径起点的 1.5 倍。
-
-**一个例外：** 两档误报预算下，抗填充都提高 10 个百分点以上时，第 2 条放宽为封顶分平均不下降、区间下限高于 −1，第 3 条放宽为最多下降 0.5。
-
-置信区间是这样算的：把站点（或来源里的组）随机重抽 200 次，每次重新定阈值、重新算两个做法的差。按站点抽，是因为同一站点的请求很像，按单条抽会显得过于确定。
-
-**停止条件**：计划里的方向都试过，并且最近 5 个做法都没赢。
-
-以上是**最后的版本**。规则中途改过六次，每次改之前看过什么、为什么改，见 [13 篇第 3 节](13-how-we-got-here.md#3-先定规矩再一条一条路走)。
+**How to read this:** Student's baseline drops all the way from 83.8 down to 57.6, showing that its false positives are heavily concentrated on repeated values. `a3` drops only from 94.1 to 89.7.
 
 ---
 
-## 5. 看数字时容易看错的地方
+## 4. What Counts as a Win
 
-- **误报不一样的两个检出率，不能直接比。** 先把误报对齐。
-- **只跑 1 个种子的成绩，只能用来筛选。** 波动约有 1 分。
-- **选拔集的长攻击只有 58 条**，差一条就是 1.7 个百分点。要和留出来源的 271 条一起看。
-- **毫秒数只在同一张表里比。** 不同表用的计时代码和请求可能不同。
-- **`v1` 到 `v6` 的成绩和四条路径的不能比**，考卷和算法都换过。
+A new recipe must satisfy **all** of the following criteria to replace the current champion:
+
+1. Complete all 3 seeds and be compared by 3-seed average against the champion's 3-seed average.
+2. Improve capped score (cap 10) by at least 0.3 points, with the lower bound of the 95% confidence interval strictly above 0.
+3. Show no regression under any of the four cap settings (cap 3, cap 10, cap 30, uncapped).
+4. Increase long-field miss rate by at most 2 percentage points at both FPR budgets.
+5. Keep long-field-induced FPR on benign requests containing long fields within 1.25× of the champion, or at most 0.1%.
+6. Regress on padding resistance by at most 2 percentage points.
+7. Keep both CPU P50 and P95 latency within 1.5× of that path's baseline.
+
+**One exception:** When padding resistance improves by more than 10 percentage points at both FPR budgets, criterion 2 is relaxed to mean capped score not regressing and CI lower bound above −1, and criterion 3 is relaxed to a maximum drop of 0.5 points.
+
+Confidence intervals are computed by bootstrap resampling sites (or source groups) 200 times, re-calibrating the threshold and recomputing the score difference between the two recipes on each resample. Resampling by site rather than individual request accounts for correlation within the same site; per-request resampling would look artificially overconfident.
+
+**Stopping rule**: All planned directions have been tested, and the last 5 consecutive recipes failed to win.
+
+The rules above are the **final version**. They were revised six times along the way; see [Document 13, Section 3](13-how-we-got-here.md#3-locking-the-rules-before-walking-each-path) for what prompted each revision.
+
+---
+
+## 5. Common Pitfalls When Reading Numbers
+
+- **Never compare two recall numbers measured at different FPRs.** Align the FPR first.
+- **Single-seed results are for screening only.** Run-to-run variance is roughly 1 point.
+- **The selection half has only 58 long attacks**, so a single request equals 1.7 percentage points. Always read it alongside the 271 long attacks in held-out sources.
+- **Compare millisecond latencies only within the same table.** Different tables may use different timing harnesses or request sets.
+- **Scores from `v1`–`v6` cannot be compared with scores from the four paths**, because both the exams and the scoring rules changed.

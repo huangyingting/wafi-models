@@ -1,117 +1,119 @@
-# WaFi Models 文档中心
+# WaFi Models Documentation Hub
 
-> **阅读前提**：全套文档写给**没有模型训练背景的后端和安全工程师**。不用公式，用图、真实的数据案例和实测数字讲清楚。
+**English** · [中文](zh/README.md)
+
+> **Prerequisites**: This documentation set is written for **backend and security engineers with no ML training background**. No formulas—everything is explained with diagrams, real data examples, and measured numbers.
 
 ---
 
-## 现在的结论
+## Current Conclusions
 
-**训练已经结束。单独认攻击最好的是 Transformer `k2_splicehard`；只离线用的老师是 DeBERTa `xsmall`。** 它们是离线实验的结果，还没有发布；已发布的仍是 [`v6`](../MODEL_CARD.md)。
+**Training has ended. The best standalone model at detecting attacks is Transformer `k2_splicehard`; the offline-only Teacher is DeBERTa `xsmall`.** These are offline experimental results and have not been released yet; the released model is still [`v6`](../MODEL_CARD.md).
 
-| 3 个种子平均 | Student `t2_pad3` | CNN `u1_k2data` | **Transformer `k2_splicehard`** |
+| 3-seed average | Student `t2_pad3` | CNN `u1_k2data` | **Transformer `k2_splicehard`** |
 |---|---:|---:|---:|
-| 封顶分，选拔时 | 92.00 | 93.81 | **94.23** |
-| 封顶分，没参与挑选的确认集 | 87.31 | 86.79 | **91.84** |
-| 没见过的来源，13 类平均检出 | 88.0% | 88.8% | **91.5%** |
-| 短攻击藏进长内容，最差的检出 | 76.5% | 91.4% | **95.0%** |
-| 没见过的来源，长攻击漏检 | 49.9% | 36.0% | **30.8%** |
-| 长字段正常请求误报，选拔集 | **0.041%** | 0.082% | 0.082% |
-| 单线程 CPU，P95 | **3.45 ms** | 12.12 ms | 11.89 ms |
+| Capped score (cap 10), selection half | 92.00 | 93.81 | **94.23** |
+| Capped score (cap 10), untouched confirmation half | 87.31 | 86.79 | **91.84** |
+| Unseen sources, 13-class macro recall | 88.0% | 88.8% | **91.5%** |
+| Short attacks hidden in long content, worst-case recall | 76.5% | 91.4% | **95.0%** |
+| Unseen sources, long-attack miss rate | 49.9% | 36.0% | **30.8%** |
+| Long-field benign request FPR, selection half | **0.041%** | 0.082% | 0.082% |
+| Single-threaded CPU, P95 | **3.45 ms** | 12.12 ms | 11.89 ms |
 
-后五行除 CPU 外，误报预算都是 0.5%。一共正式比较了 160 个做法、268 次训练。
+For the last five rows other than CPU, the FPR budget is 0.5%. In total, 160 recipes were formally compared across 268 training runs.
 
-- **提升主要来自数据，不是模型。** 只换正常样本的喂法，三种模型就各涨 14 到 23 分；加层、加头最多涨 0.6 分，还超出 CPU 上限。
-- **还不能直接拦截。** 网关里没有能跑它的代码；0.1% 的误报预算换一批站点，实际是 0.21%；没见过的长攻击仍漏三成。
-- **下一步**：移植进网关，先只记录不拦截；补新来源的攻击样本。不要在这批数据上继续换结构。
+- **The gains came mainly from data, not the model.** Changing only the benign feeding recipe boosted all three model families by 14 to 23 points; adding layers or attention heads gained at most 0.6 points while exceeding the CPU budget.
+- **Not ready for direct blocking yet.** The gateway does not have code to run it yet; a 0.1% FPR budget calibrated on one set of sites becomes 0.21% in practice on another set of sites; and 30.8% of unseen long attacks are still missed.
+- **Next steps**: Port it into the gateway in detect-only (logging) mode first, and add attack samples from new sources. Do not keep swapping model architectures on this same dataset.
 
-依据和细节见 [12 篇第 1 节](12-training-playbook.md#1-最终结论)。
+See [Document 12, Section 1](12-training-playbook.md#1-final-conclusions) for full evidence and details.
 
 ---
 
-## 我想……，看哪篇
+## I want…, where should I look?
 
-| 我想…… | 看这里 |
+| I want… | Read |
 |---|---|
-| 只花十分钟知道结论、能用什么 | [12 篇](12-training-playbook.md) |
-| 知道**模型**怎么一步步选出来的 | [13 篇](13-how-we-got-here.md) |
-| 知道**数据**怎么处理、为什么这么处理、有没有用 | [14 篇](14-data-journey.md) |
-| 开始下一次训练 | [12 篇第 5 节的清单](12-training-playbook.md#5-开新实验前)，再看 [06 篇的清单](06-troubleshooting-casebook.md#十二给下次训练的检查清单) |
-| 看某个模型的数据、架构、配方、怎么重跑 | [08 Student](08-student-path.md) · [09 CNN](09-cnn-path.md) · [10 Transformer](10-transformer-path.md) · [11 蒸馏和老师](11-distillation-and-teacher.md) |
-| 知道某一轮为什么那样试 | [逐轮记录](#第四层原始记录) |
-| 核对某个数字，或换个角度重新分析 | [`data/`](data/README.md) |
-| 查一个词、或者成绩怎么算 | [00 篇](00-terms-and-scoring.md) |
-| 成绩不对劲，想查原因 | [06 篇的症状速查表](06-troubleshooting-casebook.md#二症状速查表) |
+| Just the conclusions and what is usable, in ten minutes | [Document 12](12-training-playbook.md) |
+| How the **model** was selected step by step | [Document 13](13-how-we-got-here.md) |
+| How the **data** was processed, why, and whether each change helped | [Document 14](14-data-journey.md) |
+| To start the next training run | [Document 12, Section 5 checklist](12-training-playbook.md#5-before-starting-a-new-experiment), then [Document 06 checklist](06-troubleshooting-casebook.md#12-checklist-for-the-next-training-run) |
+| Deep dive into one model's data, architecture, recipe, and rerun commands | [08 Student](08-student-path.md) · [09 CNN](09-cnn-path.md) · [10 Transformer](10-transformer-path.md) · [11 Distillation & Teacher](11-distillation-and-teacher.md) |
+| Why a specific round was tried | [Round-by-round logs](#layer-4-raw-records) |
+| To verify a number or re-analyze from a different angle | [`data/`](data/README.md) |
+| To look up a term or how scores are computed | [Document 00](00-terms-and-scoring.md) |
+| To diagnose suspicious scores | [Document 06 symptom quick-reference table](06-troubleshooting-casebook.md#2-symptom-quick-reference-table) |
 
 ---
 
-## 文档分四层
+## Four-Layer Documentation Structure
 
-**从上往下，越来越细。看到哪一层够用，就停在哪一层。**
+**Top to bottom goes from high-level to fine-grained. Stop at whichever layer answers your question.**
 
 ```mermaid
 flowchart TD
-    A["<b>第一层：结论</b><br/>12 训练经验总表"] --> B["<b>第二层：来龙去脉</b><br/>13 模型训练全程 · 14 数据处理全程"]
-    B --> C["<b>第三层：每条路径</b><br/>08 Student · 09 CNN · 10 Transformer · 11 蒸馏和老师"]
-    C --> D["<b>第四层：原始记录</b><br/>rounds/ 每一轮的思路 · data/ 每次测试的数字"]
-    E["00 用词、考卷和评分规则"] -.->|各层共用| B
-    F["<b>背景和早期版本</b><br/>01 架构 · 02 数据 · 03 算法 · 04 迭代 · 05 路线图 · 06 排错"] -.->|更早的经过| B
+    A["<b>Layer 1: Conclusions</b><br/>12 Training Playbook"] --> B["<b>Layer 2: End-to-End Story</b><br/>13 How We Got Here · 14 Data Journey"]
+    B --> C["<b>Layer 3: Individual Paths</b><br/>08 Student · 09 CNN · 10 Transformer · 11 Distillation &amp; Teacher"]
+    C --> D["<b>Layer 4: Raw Records</b><br/>rounds/ reasoning per round · data/ every test number"]
+    E["00 Terms, Exams, and Scoring Rules"] -.->|"Shared across all layers"| B
+    F["<b>Background &amp; Earlier Versions</b><br/>01 Architecture · 02 Data · 03 Algorithms · 04 Iterations · 05 Roadmap · 06 Troubleshooting"] -.->|"Earlier history"| B
 ```
 
-### 第一层：结论
+### Layer 1: Conclusions
 
-| 篇目 | 回答什么问题 |
+| Document | Questions answered |
 |---|---|
-| [**12. 训练经验总表**](12-training-playbook.md) | 选了哪个模型，为什么？哪些做法有用、值多少分？哪些不要再试？我们判断错过什么？ |
+| [**12. Training Playbook**](12-training-playbook.md) | Which model won and why? Which techniques worked and how many points were they worth? What should we stop retrying? Where were our earlier judgments wrong? |
 
-### 第二层：来龙去脉
+### Layer 2: End-to-End Story
 
-| 篇目 | 回答什么问题 |
+| Document | Questions answered |
 |---|---|
-| [**13. 模型训练全程**](13-how-we-got-here.md) | 每一步看到了什么、怎么想、下一步为什么那样走？ |
-| [**14. 数据处理全程**](14-data-journey.md) | 数据从哪来，改过哪些版，因为看到什么才改，改完怎样，怎么决定下一次改什么？ |
+| [**13. How We Got Here**](13-how-we-got-here.md) | What did we observe at each step, how did we reason about it, and why did we take the next step? |
+| [**14. Data Journey**](14-data-journey.md) | Where did the data come from, which versions were built, what triggered each change, what happened afterward, and how did we decide what to fix next? |
 
-### 第三层：每条路径
+### Layer 3: Individual Paths
 
-| 篇目 | 最终擂主 | 回答什么问题 |
+| Document | Final champion | Questions answered |
 |---|---|---|
-| [**08. Student**](08-student-path.md) | `t2_pad3`，92.00 | 训练池怎么整理？网络不变，成绩为什么能大涨？ |
-| [**09. CNN**](09-cnn-path.md) | `u1_k2data`，93.81 | CNN 的长处怎么用？长字段为什么难？ |
-| [**10. Transformer**](10-transformer-path.md) | `k2_splicehard`，94.23 | 攻击藏进长内容为什么能绕过，怎么解决？加层、加头值不值？ |
-| [**11. 蒸馏和老师**](11-distillation-and-teacher.md) | 老师 `deberta-v3-xsmall` | 老师教小模型为什么没成功？DeBERTa 大小没变，成绩为什么大涨？ |
+| [**08. Student**](08-student-path.md) | `t2_pad3`, 92.00 | How was the training pool organized? Why did scores surge without changing the network? |
+| [**09. CNN**](09-cnn-path.md) | `u1_k2data`, 93.81 | How do we leverage a CNN's strengths? Why are long fields hard? |
+| [**10. Transformer**](10-transformer-path.md) | `k2_splicehard`, 94.23 | Why could attacks hidden inside long content bypass detection, and how did we fix it? Are more layers and heads worth it? |
+| [**11. Distillation & Teacher**](11-distillation-and-teacher.md) | Teacher `deberta-v3-xsmall` | Why didn't teacher-to-student distillation beat the standalone student? Why did DeBERTa jump so much at the exact same size? |
 
-### 第四层：原始记录
+### Layer 4: Raw Records
 
-| 路径 | 每一轮怎么想的 | 每次测试的全部数字 |
+| Path | Reasoning for every round | Complete numbers for every run |
 |---|---|---|
 | Student | [rounds/student](rounds/student.md) | [data/student](data/student.md) |
 | CNN | [rounds/cnn](rounds/cnn.md) | [data/cnn](data/cnn.md) |
 | Transformer | [rounds/transformer](rounds/transformer.md) | [data/transformer](data/transformer.md) |
-| 蒸馏和老师 | [rounds/distillation](rounds/distillation.md) | [data/distillation](data/distillation.md) |
-| 正式比较之前的小规模探索 | [13 篇第 1、2 节](13-how-we-got-here.md#1-起点四种模型一起比却比不清楚) | [data/shell](data/shell.md) |
+| Distillation & Teacher | [rounds/distillation](rounds/distillation.md) | [data/distillation](data/distillation.md) |
+| Small-scale exploration before formal comparisons | [Document 13, Sections 1 & 2](13-how-we-got-here.md#1-starting-point-comparing-four-models-without-a-clear-answer) | [data/shell](data/shell.md) |
 
-### 共用
+### Shared Reference
 
-| 篇目 | 回答什么问题 |
+| Document | Questions answered |
 |---|---|
-| [**00. 用词、考卷和评分规则**](00-terms-and-scoring.md) | 这个词什么意思？有哪几份考卷？成绩怎么算，怎样才算赢？ |
+| [**00. Terms, Exams, and Scoring Rules**](00-terms-and-scoring.md) | What does a term mean? What exams exist? How are scores computed, and what counts as a win? |
 
-### 背景和早期版本（`v1`–`v6`）
+### Background and Earlier Versions (`v1`–`v6`)
 
-这几篇写在四条路径之前，讲整体架构和已发布的 `v6` 是怎么来的。**成绩和上面的不能直接比**，考卷和算法都换过。
+These documents were written before the four-path exploration and explain the overall architecture and how the released `v6` model was built. **Their scores cannot be directly compared with the numbers above**, because both the exams and the scoring rules changed.
 
-| 篇目 | 回答什么问题 |
+| Document | Questions answered |
 |---|---|
-| [**01. 整体架构：为什么 WaFi 要做“三层安检门”？**](01-architecture.md) | 为什么不能只用正则，也不能直接上大模型？三个仓库怎么分工？ |
-| [**02. 数据工程：144 万条原始 HTTP 流量是如何去噪防作弊的？**](02-data-engineering.md) | 8 种噪声各长什么样，怎么去掉？（全过程看 [14 篇](14-data-journey.md)） |
-| [**03. 算法与训练原理：零公式看懂 7 项核心技术**](03-algorithms-and-training.md) | 为什么先解码再打分？DeBERTa、难例挖掘、Student 各是怎么回事？ |
-| [**04. 迭代复盘（`v1 → v6`）**](04-iterations-and-lessons.md) | 每个版本改了什么，到底有没有进步，哪些旧结论被推翻？ |
-| [**05. 行业启发与路线图**](05-industry-insights-and-roadmap.md) | 行业测试给了什么启发？路线图按 `v6` 写成，**模型的下一步以 [12 篇](12-training-playbook.md#1-最终结论)为准** |
-| [**06. 训练排错实录**](06-troubleshooting-casebook.md) | 成绩不对时先查什么？遇到过哪些问题，怎么发现、怎么解决、有没有用？ |
+| [**01. Architecture: Why WaFi Uses a Three-Stage Security Checkpoint**](01-architecture.md) | Why can't we rely only on regex rules, or jump straight to an LLM? How do the three repositories divide responsibilities? |
+| [**02. Data Engineering: How 1.44M Raw HTTP Requests Were Denoised and Hardened Against Shortcuts**](02-data-engineering.md) | What do the 8 types of toxic noise look like, and how were they removed? (For the full journey, see [Document 14](14-data-journey.md).) |
+| [**03. Algorithms & Training Principles: 7 Core Techniques Without Formulas**](03-algorithms-and-training.md) | Why decode before scoring? How do DeBERTa, hard benign mining, and Student work? |
+| [**04. Iteration Retrospective (`v1 → v6`)**](04-iterations-and-lessons.md) | What changed in each release, did it actually improve, and which earlier conclusions were overturned? |
+| [**05. Industry Insights & Roadmap**](05-industry-insights-and-roadmap.md) | What lessons came from industry benchmarks? Note that the roadmap was written around `v6`; **for the model's next steps, follow [Document 12](12-training-playbook.md#1-final-conclusions)**. |
+| [**06. Troubleshooting Casebook**](06-troubleshooting-casebook.md) | What should you check first when scores look off? Which bugs did we hit, how were they spotted and fixed, and did the fixes work? |
 
 ---
 
-## 配套参考文件
+## Companion Reference Files
 
-- [**`MODEL_CARD.md`**](../MODEL_CARD.md)：已发布的 `v6` 的规格、成绩、适用范围与局限。
-- [**`CONVENTIONS.md`**](../CONVENTIONS.md)：模型目录、YAML 配方、Checkpoint 与评测报告命名规范（由 CI 自动校验）。
-- [**`reports/README.md`**](../reports/README.md)：评测原始报告（JSON）的索引。
+- [**`MODEL_CARD.md`**](../MODEL_CARD.md): Specifications, benchmark results, intended scope, and limitations of the released `v6` model.
+- [**`CONVENTIONS.md`**](../CONVENTIONS.md): Naming conventions for model directories, YAML recipes, checkpoints, and evaluation reports (enforced by CI).
+- [**`reports/README.md`**](../reports/README.md): Index of raw JSON evaluation reports.

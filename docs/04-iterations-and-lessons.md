@@ -1,44 +1,46 @@
-# 04. 迭代复盘（`v1 → v6`）：真实成绩、更正与经验
+# 04. Iteration Retrospective (`v1 → v6`): Real Scores, Corrections, and Lessons
 
-> **阅读前提**：不需要模型训练经验。本章回答三个问题：每次训练改了什么、到底有没有进步、我们从中学到了什么。急着看结果可以直接读[第八节](#八v6先把数据和考试做扎实再训练)。
+**English** · [中文](zh/04-iterations-and-lessons.md)
+
+> **Prerequisites**: No ML training background required. This chapter answers three questions: what changed in each training iteration, whether it actually improved, and what we learned from it. If you want the bottom line right away, jump to [Section 8](#8-v6-getting-data-and-evaluation-right-before-training).
 >
-> **更正（2026-12-30）**：本章的旧版本高估了 `v3` 的进步。我们随后让三个版本做**同一份考卷**，并用不同随机种子重训，发现几条结论不成立。[第二节](#二更正哪些旧结论不成立)逐条列出。
+> **Correction (2026-12-30)**: An earlier revision of this chapter overstated the gains of `v3`. When we later evaluated all three versions on the **same exam** and retrained with multiple random seeds, several earlier claims did not hold up. [Section 2](#2-corrections-which-earlier-conclusions-do-not-hold) lists each correction explicitly.
 
 ---
 
-## 一、前三次迭代各改了什么
+## 1. What Changed Across the First Three Iterations
 
-| 维度 | `v1`（数据 `v1.2`） | `v2`（数据 `v2.0`） | `v3`（数据 `v2.1`） |
+| Dimension | `v1` (data `v1.2`) | `v2` (data `v2.0`) | `v3` (data `v2.1`) |
 | --- | --- | --- | --- |
-| 切分盐 | 旧盐 | `wafi-split-v2` | `wafi-split-v2` |
-| 只看字段位置猜答案的 AUC | `0.5271` | `0.5000` | `0.5000` |
-| 前置解码 | 无 | URL + HTML + Base64/Hex 子视图 | 再加 JSON `\u00XX` |
-| Teacher | `256` token | `384` token | 再加残差加权、长尾加权、标签平滑、长良性切片 |
-| Student | 3–5 gram，`6.01 MiB` | 2–5 gram + LayerNorm，`4.14 MiB int8` | 同 `v2`，再加 256B 窗口对齐训练 |
+| Split salt | Old salt | `wafi-split-v2` | `wafi-split-v2` |
+| Position-only AUC | `0.5271` | `0.5000` | `0.5000` |
+| Pre-decoding | None | URL + HTML + Base64/Hex sub-views | Added JSON `\u00XX` |
+| Teacher | `256` tokens | `384` tokens | Added residual weighting, long-tail weighting, label smoothing, long-benign slicing |
+| Student | 3–5 gram, `6.01 MiB` | 2–5 gram + LayerNorm, `4.14 MiB int8` | Same as `v2`, plus 256B window-aligned training |
 
-每一版都同时改了很多处，而且只训练了一次。所以**单看这三个版本，无法判断是哪一处改动起了作用**。这是我们最大的方法失误。
+Each version changed many variables at once and was trained with only a single seed. Consequently, **these three versions alone cannot tell us which individual change actually helped**. That was our biggest methodological mistake.
 
 ---
 
-## 二、更正：哪些旧结论不成立
+## 2. Corrections: which earlier conclusions do not hold
 
-| 旧结论 | 实际情况 |
+| Earlier conclusion | What actually happened |
 | --- | --- |
-| `v3` 让长尾语言提升 6%～13% | 主要是**考卷变简单了**。数据 `v2.1` 同时清掉了封存集里标错的题。让 `v2` Teacher 做新考卷，`ldap` 从 87.0% 变成 98.8%，`v3` 是 99.2% |
-| 8 KiB 长载荷盲区已解决 | 旧测试的填充文字全部相同，太简单。换成多样的真实填充后，Student 在 4 KiB 文本里只能检出约 35% |
-| 难良性误报 0.00%，说明泛化好 | 55 个难良性模板同时出现在训练集和考卷里，只是换了主题和数字，不能说明泛化能力 |
-| Student `v3` 退步是因为窗口对齐 | 去掉窗口对齐后重训，成绩没有明显变化 |
-| Student 单独就超过榜单全部引擎 | 不成立。`wafi-semantic` 单独在 blazehttp 上检出 90.0%、误报 0.23%，优于我们所有模型 |
-| Student 推理 `< 150 µs` | 这是**设计目标**，从未实测。Rust 推理内核还没有写 |
-| `eval_temporal` 是零日漏洞 | 它是 2025–2026 年**已公开**的 CVE，应称为"按时间切分的新 CVE" |
+| `v3` boosted long-tail languages by 6%–13% | Mostly because **the exam got easier**. Data `v2.1` simultaneously cleaned mislabeled questions out of `locked_holdout`. When `v2` Teacher took the cleaned exam, `ldap` jumped from 87.0% to 98.8% (`v3` was 99.2%) |
+| The 8 KiB long-payload blind spot was solved | The old test used identical repeated filler text—too easy. With diverse realistic padding, Student detected only ~35% inside 4 KiB text |
+| 0.00% hard-benign FPR proved strong generalization | The same 55 hard-benign templates appeared in both `train` and the exam with only topics and numbers swapped—not evidence of generalization |
+| Student `v3` regressed because of window alignment | Retraining without window alignment produced no clear change in score |
+| Standalone Student beat every engine on the leaderboard | Not true. Standalone `wafi-semantic` achieves 90.0% recall at 0.23% FPR on `blazehttp`, outperforming all of our models |
+| Student inference takes `< 150 µs` | That was a **design target**, never measured. The Rust inference kernel has not been written yet |
+| `eval_temporal` tests zero-day vulnerabilities | It contains **publicly disclosed** 2025–2026 CVEs and should be called "time-split newer CVEs" |
 
 ---
 
-## 三、前三版在同一份考卷上的真实成绩
+## 3. Real Scores of the First Three Versions on the Same Exam
 
-规则：所有模型用同一批请求打分，阈值统一调到 blazehttp 正常请求误报 0.5%，再比较检出率。方括号是 95% 置信区间。
+Protocol: Every model scored the exact same set of requests, thresholds were aligned to 0.5% FPR on `blazehttp` benign requests, and recall was compared. Brackets show 95% confidence intervals.
 
-| 模型 | blazehttp | httpparams | 2025–2026 CVE |
+| Model | blazehttp | httpparams | 2025–2026 CVE |
 | --- | ---: | ---: | ---: |
 | Student `v1` | 76.3% [72.9–79.6] | 81.0% | 69.8% |
 | Student `v2` | 76.4% [73.1–79.8] | 72.4% | 72.1% |
@@ -46,255 +48,254 @@
 | Teacher `v1` | 76.1% [72.8–79.5] | 89.6% | 65.2% |
 | Teacher `v2` | 83.3% [80.7–85.9] | 97.9% | 70.2% |
 | Teacher `v3` | 80.9% [77.8–83.7] | 98.1% | 67.5% |
-| TF-IDF + 逻辑回归（最简单的基线） | 75.4% [72.0–78.3] | 60.4% | 69.4% |
+| TF-IDF + Logistic Regression (simplest baseline) | 75.4% [72.0–78.3] | 60.4% | 69.4% |
 
-怎么读这张表：
+How to read this table:
 
-- **三版 Student 没有稳定的进步。** 用 `v3` 配置只换随机种子重训，0.1% 误报档的 blazehttp 检出率就在 42%～58% 之间波动，版本间的差距大多落在这个范围内。
-- **Teacher 从 `v1` 到 `v2` 有进步，`v2` 到 `v3` 看不出来。**
-- **TF-IDF 基线很有竞争力。** 只看封存集的 AUC，看不出这一点。
+- **No consistent progress across the three Student versions.** Simply changing the random seed with the `v3` config swung `blazehttp` recall at 0.1% FPR between 42% and 58%, swallowing most version-to-version differences.
+- **Teacher improved from `v1` to `v2`, with no clear gain from `v2` to `v3`.**
+- **The TF-IDF baseline is surprisingly competitive**, which holdout AUC alone failed to reveal.
 
-### 模型在 `wafi-semantic` 之上多抓了多少
+### How Much Extra Recall Do the Models Add on Top of `wafi-semantic`?
 
-线上模型是给 `wafi-semantic` 打辅助的，所以最该看的是增量。下表允许额外误报 0.1%：
+Online models assist `wafi-semantic`, so incremental detection is what matters most. The table below allows an extra 0.1% FPR:
 
-| 测试集 | 只用 `wafi-semantic` | + Student `v3` | + Teacher `v3` | + TF-IDF |
+| Benchmark | `wafi-semantic` alone | + Student `v3` | + Teacher `v3` | + TF-IDF |
 | --- | ---: | ---: | ---: | ---: |
 | blazehttp | 90.0% | 92.2% | 92.2% | 91.6% |
 | 2025–2026 CVE | 73.0% | 78.0% | 78.6% | 78.0% |
 | httpparams | 96.8% | 98.4% | 98.8% | 97.7% |
 
-模型有用，但目前的增量不大，Teacher 相对 TF-IDF 的优势也很小。
+The models help, though the incremental lift is modest—and Teacher's edge over plain TF-IDF is tiny.
 
-> `wafi-semantic` 在这里把 400、403、413 都算作拦下。公开榜单只算 WAF 主动拦截，所以 CVE 一项显示为 61.97%。
+> Here `wafi-semantic` counts HTTP 400, 403, and 413 as blocked. The public leaderboard counts only active WAF blocks, which is why the CVE row shows 61.97% there.
 
 ---
 
-## 四、对抗测试：Student `v3` 很容易被绕过
+## 4. Adversarial Testing: Student `v3` Was Easy to Bypass
 
-攻击者可以反复尝试改写，直到模型放行。我们对 275 条能检出的 SQL 注入做了自动改写：
+An attacker can iteratively mutate a payload until the model lets it through. We ran automated rewrites against 275 previously detected SQL injection payloads:
 
-| 改写方式 | 绕过 Student `v3` | 说明 |
+| Rewrite technique | Bypasses Student `v3` | Notes |
 | --- | ---: | --- |
-| 大小写混写（`SeLeCt`） | 86.5% | 特征区分大小写，混写后几乎变成"没见过的字" |
-| 末尾追加几个普通单词 | 99.3% | 正常单词把攻击特征冲淡 |
-| 空格换成注释 | 18.5% | |
+| Mixed casing (`SeLeCt`) | 86.5% | Case-sensitive features turn mixed-case words into unseen n-grams |
+| Appending a few ordinary words | 99.3% | Benign words dilute the attack features |
+| Replacing spaces with comments | 18.5% | |
 
-同一批改写后的攻击，`wafi-semantic` 的检出率基本不变（87.6% → 88.0%）。**主力应该是语义引擎，模型只做补充。**
+On the exact same rewritten attacks, `wafi-semantic` recall barely budged (87.6% → 88.0%). **The semantic engine must remain the primary defense; the ML model is supplementary.**
 
-Teacher 还有一个截断问题：长内容按 1152 字节切窗口，但一次只读 384 个 token。抽查的长攻击窗口里 88% 超限，后半段直接被丢掉。
+Teacher also suffered from truncation: long inputs were windowed at 1,152 bytes, yet the model only read 384 tokens. In a spot check, 88% of long attack windows exceeded 384 tokens and silently dropped the tail.
 
-> 局限：改写后的 SQL 没有放进真实数据库验证是否仍可执行；填充文本由正常字段拼接而成。
+> Limitations: Rewritten SQL queries were not executed against a live database to confirm validity; padding text was assembled by concatenating benign fields.
 
 ---
 
-## 五、每次只改一处：哪些技巧真的有用
+## 5. Changing one thing at a time: which techniques actually help
 
-以 Student `v3` 的配置为基准重训，0.5% 误报档的平均值：
+Starting from the Student `v3` config and retraining one change at a time (averages at 0.5% FPR):
 
-| 改动 | 种子数 | blazehttp | httpparams | 4 KiB 填充检出 | 混合改写绕过 |
+| Change | Seeds | blazehttp | httpparams | 4 KiB padded recall | Combined-rewrite bypass |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| 基准 | 4 | 70% | 66% | 38% | 100% |
-| **统一小写 + 训练时掺噪声** | 3 | **78%** | **90%** | **87%** | **35%** |
-| 去掉 Teacher 蒸馏 | 3 | 67% | 64% | 43% | 100% |
-| 去掉残差加权和长尾加权 | 1 | 70% | 66% | 41% | 100% |
-| 去掉窗口对齐 | 1 | 71% | 66% | 37% | 100% |
+| Baseline | 4 | 70% | 66% | 38% | 100% |
+| **Lowercasing + noise injection during training** | 3 | **78%** | **90%** | **87%** | **35%** |
+| Remove Teacher distillation | 3 | 67% | 64% | 43% | 100% |
+| Remove residual & long-tail weighting | 1 | 70% | 66% | 41% | 100% |
+| Remove window alignment | 1 | 71% | 66% | 37% | 100% |
 
-- **有效**：统一小写和掺噪声。代价是 4 KiB 长文本误报从 1.3% 升到 3.4%。
-- **看不出稳定好处**：蒸馏、残差加权、窗口对齐。
+- **What helped**: Lowercasing and training with injected noise. The trade-off was 4 KiB benign FPR rising from 1.3% to 3.4%.
+- **No clear benefit**: Distillation, residual weighting, and window alignment.
 
 ---
 
-## 六、`v4`：修好考试之后的第一次真实进步
+## 6. v4: the first genuine gain after fixing the exam
 
-`v4` 用 `v3.0` 数据训练，结构改动见 [03 篇](./03-algorithms-and-training.md)。考试换成全新的 `eval_fresh`：蜜罐抓到的真实攻击、另一批人写的漏洞样本，以及没见过的聊天和技术文档。这些来源从不参与训练。
+`v4` was trained on `v3.0` data with the architectural fixes documented in [Document 03](./03-algorithms-and-training.md). Evaluation moved to the brand-new `eval_fresh` exam: live honeypot attacks, exploit samples written by independent authors, and unseen chat and technical docs—sources that never enter training.
 
-阈值由正常**请求**决定，所以这里的数字比第三节严格，两张表不能直接对照。`v4` 是 3 个种子的平均。
+Thresholds are calibrated on whole benign **requests**, making these numbers stricter than Section 3; the two tables are not directly comparable. `v4` results are 3-seed averages.
 
-| 测试 | 误报预算 | `v3` | **`v4`** | TF-IDF |
+| Test | FPR budget | `v3` | **`v4`** | TF-IDF |
 | --- | ---: | ---: | ---: | ---: |
-| 新来源的攻击（2,678 条） | 0.1% | 47.4% | **81.7%** | 51.5% |
-| 新来源的攻击 | 0.5% | 70.9% | **85.7%** | 78.6% |
+| Attacks from unseen sources (2,678) | 0.1% | 47.4% | **81.7%** | 51.5% |
+| Attacks from unseen sources | 0.5% | 70.9% | **85.7%** | 78.6% |
 | 2025–2026 CVE | 0.1% | 23.7% | **60.8%** | 49.7% |
 | 2025–2026 CVE | 0.5% | 47.3% | 63.9% | **65.3%** |
 | blazehttp | 0.1% | 22.0% | **65.7%** | 28.6% |
 | blazehttp | 0.5% | 42.6% | **71.0%** | 58.8% |
-| 新来源的正常请求，实际误报 | 0.5% | 0.92% | 0.06% | 0.03% |
+| Actual FPR on unseen benign requests | 0.5% | 0.92% | 0.06% | 0.03% |
 
-### 和 `wafi-semantic` 一起用
+### Combined with `wafi-semantic`
 
-| 测试（0.5% 误报预算） | 只用引擎 | + `v3` | **+ `v4`** |
+| Test (0.5% FPR budget) | Engine alone | + `v3` | **+ `v4`** |
 | --- | ---: | ---: | ---: |
-| 新来源的攻击 | 82.0% | 85.9% | **92.3%** |
+| Attacks from unseen sources | 82.0% | 85.9% | **92.3%** |
 | 2025–2026 CVE | 73.0% | 76.6% | **79.0%** |
 | httpparams | 96.8% | 98.0% | **98.4%** |
 
-### 抗绕过
+### Evasion resistance
 
-| 攻击者的做法 | `v3` | **`v4`** |
+| Attacker technique | `v3` | **`v4`** |
 | --- | ---: | ---: |
-| 大小写混写后绕过 | 97.5% | **0%** |
-| 用注释隔开关键字后绕过 | 17.8% | **0%** |
-| 追加普通单词后绕过 | 100% | **31.7%** |
-| 训练时没见过的改写方式 | 9.8% | 11.6% |
-| 以上混合使用 | 100% | **33.8%** |
-| 藏进 4 KiB 文本，仍能检出 | 34.0% | **83.5%** |
+| Bypass via mixed casing | 97.5% | **0%** |
+| Bypass via splitting keywords with comments | 17.8% | **0%** |
+| Bypass via appending ordinary words | 100% | **31.7%** |
+| Unseen rewrite transforms not in training | 9.8% | 11.6% |
+| Combined rewrites | 100% | **33.8%** |
+| Recall when hidden inside 4 KiB text | 34.0% | **83.5%** |
 
-### 每一步贡献了多少
+### Contribution of each step
 
-在 `val` 中"训练集没有近似样本"的攻击上测，按来源取平均，2 个或以上种子：
+Measured on `val` attacks with no near-duplicates in `train`, macro-averaged across sources, 2 or more seeds:
 
-| 步骤 | 0.1% 误报档 | 0.5% 误报档 |
+| Step | 0.1% FPR tier | 0.5% FPR tier |
 | --- | ---: | ---: |
-| `v4` 初版（噪声训练）+ 旧数据 | 9% | 21% |
-| 换成 `v3.0` 数据 | 75% | 87% |
-| 修掉"没见过的片段被放大" | 82% | 90% |
-| 窗口缩小到 128 字节 | 83% | 90% |
-| 去注释、合并空白 | 82% | 90% |
+| Initial `v4` (noise training) + old data | 9% | 21% |
+| Switch to `v3.0` data | 75% | 87% |
+| Fix amplification of unseen n-grams | 82% | 90% |
+| Shrink window to 128 bytes | 83% | 90% |
+| Strip comments and collapse whitespace | 82% | 90% |
 
-最后两步没有提高检出率，但把混合改写的绕过率从 57% 降到了约 20%（在 `val` 上测）。
+The final two steps did not raise static recall, but cut the combined-rewrite bypass rate from 57% down to ~20% (measured on `val`).
 
-> 第一行偏低，部分原因是 `val` 新增了旧数据里没有的来源，对旧数据不公平。
+> The first row is partly depressed because `val` added new sources absent from the old training data, putting the old data at a disadvantage.
 
-### 还不够好的地方
+### What is still not good enough
 
-- **三分之一的改写攻击仍能绕过**，所以 `v4` 仍然只能辅助 `wafi-semantic`，不能单独拦截。
-- **小窗口有代价。** 大窗口版本在新来源攻击上高 2.3 个百分点（0.5% 档），但混合改写的绕过率是 69.7%。我们选了更难绕过的版本。
-- **封存集难良性误报 2.3%**，高于 0.5% 的预算，不同种子在 1.2%～3.1% 之间。
-- **Vulhub 样本只检出 32%。** 这类请求常常是业务接口被滥用，单看字段内容并不像攻击。
-- 新考卷在定稿过程中看过两次。选型只用了 `val`，但下一版最好再补充新来源。
+- **One-third of rewritten attacks still bypass detection**, so `v4` remains strictly an assistant to `wafi-semantic`, not a standalone blocker.
+- **Smaller windows have a trade-off.** A larger-window variant scored 2.3 percentage points higher on unseen-source attacks (at 0.5% FPR), but had a 69.7% combined-rewrite bypass rate. We chose the harder-to-bypass version.
+- **Holdout hard-benign FPR is 2.3%**, above the 0.5% budget, ranging from 1.2% to 3.1% across seeds.
+- **Vulhub recall is only 32%.** Many Vulhub exploits abuse application logic without looking syntactically like injections at the field level.
+- The new exam was opened twice during finalization. Model selection relied only on `val`, but the next version should still add fresh sources.
 
 ---
 
-## 七、`v5`：修好标签，再补数据
+## 7. v5: fixing labels, then adding data
 
-`v5` 的模型和训练配方与 `v4` **完全相同**，只换了数据（`v3.1`）：先修标签流水线，再补约 1 万条新攻击和 1.4 万条正常样本。过程见 [06 篇](./06-troubleshooting-casebook.md#八一次完整的排查v5-是怎么推翻自己结论的)。
+`v5` used the **exact same** model architecture and training recipe as `v4`, changing only the data (`v3.1`): first fixing the labeling pipeline, then adding ~10,000 new attacks and ~14,000 benign samples. See [Document 06](./06-troubleshooting-casebook.md#8-a-complete-investigation-how-v5-overturned-its-own-conclusion) for the full investigation.
 
-这次的主考卷是 `eval_2026`：2026 年 10 月以后才出现的蜜罐攻击、AI 代理发起的渗透测试、新建仓库里的攻击测试，加上 GoTestWAF，以及 48 个网页应用的正常请求。所有模型做同一份考卷，3 个种子平均，括号里是种子之间的范围。
+The primary exam here was `eval_2026`: honeypot attacks first seen after October 2026, AI-agent penetration tests, attack suites from newly created repos, GoTestWAF, and benign requests from 48 web applications. All models took the same exam; numbers are 3-seed averages with seed ranges in parentheses.
 
-| 测试（0.5% 误报预算） | `v4` | **`v5`** | TF-IDF |
+| Test (0.5% FPR budget) | `v4` | **`v5`** | TF-IDF |
 | --- | ---: | ---: | ---: |
-| **2026 年新攻击**（1,295 条） | 69.7%（66.8–71.4） | **73.8%**（70.5–78.5） | 69.7% |
-| 新来源的攻击（2,678 条） | 85.7%（84.4–86.7） | 85.8%（84.7–88.1） | 81.2% |
-| 2025–2026 CVE | 63.8%（62.6–65.0） | **66.1%**（64.3–67.6） | 63.1% |
-| blazehttp | 70.9%（67.9–72.8） | 72.2%（69.5–76.0） | 55.6% |
-| httpparams | 71.0%（65.6–75.0） | 73.1%（70.4–76.7） | 37.3% |
-| **难良性误报**（越低越好） | 1.91% | **0.33%** | 0.88% |
+| **2026 new attacks** (1,295) | 69.7% (66.8–71.4) | **73.8%** (70.5–78.5) | 69.7% |
+| Attacks from unseen sources (2,678) | 85.7% (84.4–86.7) | 85.8% (84.7–88.1) | 81.2% |
+| 2025–2026 CVE | 63.8% (62.6–65.0) | **66.1%** (64.3–67.6) | 63.1% |
+| blazehttp | 70.9% (67.9–72.8) | 72.2% (69.5–76.0) | 55.6% |
+| httpparams | 71.0% (65.6–75.0) | 73.1% (70.4–76.7) | 37.3% |
+| **Hard-benign FPR** (lower is better) | 1.91% | **0.33%** | 0.88% |
 
-在更严的 0.1% 误报档，`v5` 和 `v4` 基本持平：2026 年新攻击 59.0% → 60.9%，种子之间的波动比差距还大。
+At the stricter 0.1% FPR tier, `v5` and `v4` were effectively tied: 2026 new attacks went from 59.0% to 60.9%, smaller than the spread across seeds.
 
-### 和 `wafi-semantic` 一起用
+### Combined with `wafi-semantic`
 
-| 测试（0.5% 误报预算） | 只用引擎 | + `v4` | + `v5` |
+| Test (0.5% FPR budget) | Engine alone | + `v4` | + `v5` |
 | --- | ---: | ---: | ---: |
-| 2026 年新攻击 | 90.7% | 94.7% | **95.2%** |
-| 新来源的攻击 | 82.0% | **92.3%** | 91.6% |
+| 2026 new attacks | 90.7% | 94.7% | **95.2%** |
+| Attacks from unseen sources | 82.0% | **92.3%** | 91.6% |
 | 2025–2026 CVE | 73.0% | 79.0% | **79.7%** |
-| 难良性的总误报 | 3.44% | 5.31% | **3.73%** |
+| Combined hard-benign FPR | 3.44% | 5.31% | **3.73%** |
 
-引擎版本：`dev` 分支 `198bd70`。引擎把 400、403、413 都算作拦下。
+Engine version: `dev` branch commit `198bd70`. HTTP 400, 403, and 413 are counted as blocked.
 
-### 怎么看这个成绩
+### How to read these results
 
-- **最确定的进步是误报**：难良性误报降到原来的六分之一。真实项目的测试请求帮了大忙。
-- **检出率有进步，但不大。** 种子范围有重叠，说明其中一部分可能是运气。
-- **抗绕过变差了**：混合改写的绕过率从 30.5% 升到 39.6%，主要是追加普通单词。种子之间差别也很大（33.9%～47.5%）。这是 `v6` 要解决的问题。
-- **`val` 高估了进步。** 在 `val` 上，0.1% 误报档的没见过的攻击从 85.3% 升到 93.0%；新考卷上只升了 1.9 个百分点。新数据的一部分也进了 `val`，同一来源的题更容易做对。**以后选方案看 `val`，下结论看全新来源。**
+- **The most certain gain was FPR**: hard-benign false positives dropped to one-sixth of their prior level, helped heavily by test requests from real web projects.
+- **Recall edged up, but modestly.** Overlapping seed ranges mean part of the difference could be variance.
+- **Evasion resistance regressed**: combined-rewrite bypass rose from 30.5% to 39.6%, driven mainly by appended ordinary words, with wide seed variance (33.9%–47.5%). That became a target for `v6`.
+- **`val` overstated the gain.** On `val`, unseen attacks at 0.1% FPR jumped from 85.3% to 93.0%, whereas the fresh exam moved only +1.9 percentage points—because portions of the new sources also entered `val`. **Use `val` to pick candidates, and completely unseen sources to draw conclusions.**
 
-### 说明：这份考卷打开过两次
+### Note: this exam was opened twice
 
-第一次的结果无效：定阈值用的正常请求里，混着约 1,500 条标成"正常"的 SQL 注入，`v5` 的阈值被顶到满分，0.1% 档检出率变成 0%。修正标签后重建数据、重新训练，再考了一次。两次之间没有改模型结构、训练配方或考题。详见 [06 篇问题 20](./06-troubleshooting-casebook.md#问题-20考试成绩-0-分错的是标准答案)。
+The first run was invalid: ~1,500 SQL injection requests mislabeled as benign had leaked into the benign threshold-calibration split, pushing `v5`'s threshold to the maximum score and yielding 0% recall at 0.1% FPR. After fixing labels, rebuilding data, and retraining, we ran the exam again without changing the model, recipe, or test questions. See [Document 06, Issue 20](./06-troubleshooting-casebook.md#issue-20-scoring-0-because-the-answer-key-was-wrong).
 
 ---
 
-## 八、`v6`：先把数据和考试做扎实，再训练
+## 8. v6: getting data and evaluation right before training
 
-`v6` 的模型和训练配方与 `v5` **完全相同**，只换了数据（`v3.2`）。训练之前先查流水线：找来的稀有攻击有多少真的进了训练集，哪些正常内容训练集里根本没有。查出的 8 个问题见 [06 篇](./06-troubleshooting-casebook.md#十一训练-v6-之前的数据体检8-个新问题)。
+`v6` used the **exact same** model architecture and training recipe as `v5`, changing only the data (`v3.2`). Before training, we audited the pipeline end to end: how many rare attacks actually made it into `train`, and which ordinary benign formats were completely missing. See [Document 06](./06-troubleshooting-casebook.md#11-pre-v6-data-health-check-8-new-issues) for all 8 issues discovered.
 
-所有模型做同一份考卷，3 个种子平均，括号里是种子之间的范围。"明显"表示差距超出 95% 误差范围，误差同时算进了种子和网站。
+All models took the same exam; numbers are 3-seed averages with seed ranges in parentheses. "Significant" means the gap exceeds the 95% confidence margin accounting for both seeds and sites.
 
-| 测试（0.5% 误报预算） | `v5` | **`v6`** | 差别 | TF-IDF |
+| Test (0.5% FPR budget) | `v5` | **`v6`** | Difference | TF-IDF |
 | --- | ---: | ---: | --- | ---: |
-| **2026 年新攻击**（1,295 条） | 74.9%（72.6–78.5） | **77.8%**（77.3–78.5） | +2.9，分不出 | **79.9%** |
-| 新来源的攻击（2,678 条） | 86.4%（84.7–88.1） | 87.5%（86.9–88.0） | +1.1，分不出 | 85.6% |
-| 2025–2026 CVE（1,007 条） | 66.5%（65.6–67.6） | 67.5%（66.7–69.0） | +1.0，分不出 | **70.3%** |
-| blazehttp（658 条） | 73.2%（71.3–76.0） | **78.7%**（78.4–79.3） | **+5.5，明显** | 67.0% |
-| httpparams（2,500 条） | 74.1%（72.2–76.7） | **83.3%**（81.3–85.7） | **+9.3，明显** | 67.6% |
-| 正常内容的特殊格式和短值，误报（2,247 条） | 7.85% | **0.06%** | | 0.76% |
-| 干净网址，误报（221 条） | 2.3% | **1.2%** | | 0.5% |
-| 难良性误报（5,000 条） | **0.21%** | 1.07%（0.24–1.94） | **+0.9，明显变差** | 0.38% |
-| 混合改写后绕过（越低越好） | 37.9%（33.5–42.0） | **32.0%**（28.4–35.1） | 范围有重叠 | 99.4% |
+| **2026 new attacks** (1,295) | 74.9% (72.6–78.5) | **77.8%** (77.3–78.5) | +2.9, inconclusive | **79.9%** |
+| Attacks from unseen sources (2,678) | 86.4% (84.7–88.1) | 87.5% (86.9–88.0) | +1.1, inconclusive | 85.6% |
+| 2025–2026 CVE (1,007) | 66.5% (65.6–67.6) | 67.5% (66.7–69.0) | +1.0, inconclusive | **70.3%** |
+| blazehttp (658) | 73.2% (71.3–76.0) | **78.7%** (78.4–79.3) | **+5.5, significant** | 67.0% |
+| httpparams (2,500) | 74.1% (72.2–76.7) | **83.3%** (81.3–85.7) | **+9.3, significant** | 67.6% |
+| Special benign formats & short values, FPR (2,247) | 7.85% | **0.06%** | | 0.76% |
+| Clean URLs, FPR (221) | 2.3% | **1.2%** | | 0.5% |
+| Hard-benign FPR (5,000) | **0.21%** | 1.07% (0.24–1.94) | **+0.9, significantly worse** | 0.38% |
+| Combined-rewrite bypass (lower is better) | 37.9% (33.5–42.0) | **32.0%** (28.4–35.1) | overlapping ranges | 99.4% |
 
-> `v5` 的数字和[第七节](#七v5修好标签再补数据)略有不同，因为阈值改用 `v3.2` 的正常请求来定。
+> `v5` numbers differ slightly from [Section 7](#7-v5-fixing-labels-then-adding-data) because thresholds were recalibrated on `v3.2` benign requests.
 
-在更严的 0.1% 误报档：2026 年新攻击 60.9% → 64.8%，httpparams 60.6% → 72.3%（明显），其余分不出差别；难良性误报 0.05% → 0.04%。
+At the stricter 0.1% FPR tier: 2026 new attacks went 60.9% → 64.8%, `httpparams` went 60.6% → 72.3% (significant), and all other differences were inconclusive; hard-benign FPR was 0.05% → 0.04%.
 
-### 和 `wafi-semantic` 一起用
+### Combined with `wafi-semantic`
 
-| 测试（0.5% 误报预算） | 只用引擎 | + `v5` | + `v6` |
+| Test (0.5% FPR budget) | Engine alone | + `v5` | + `v6` |
 | --- | ---: | ---: | ---: |
-| 2026 年新攻击 | 90.7% | 95.3% | **96.0%** |
-| 新来源的攻击 | 82.0% | 92.0% | **92.5%** |
+| 2026 new attacks | 90.7% | 95.3% | **96.0%** |
+| Attacks from unseen sources | 82.0% | 92.0% | **92.5%** |
 | 2025–2026 CVE | 73.0% | 79.8% | 79.8% |
-| 难良性的总误报 | 3.36% | **3.55%** | 4.36% |
+| Combined hard-benign FPR | 3.36% | **3.55%** | 4.36% |
 
-### 怎么看这个成绩
+### How to read these results
 
-- **最确定的进步是不再冤枉正常内容。** 老编码的中文、俄文和 PHP 数据，`v5` 会大量误拦，`v6` 几乎不会。
-- **检出率在每份考卷上都没有下降**，其中两份外部考卷明显上升。2026 年新攻击的 +2.9 还在误差范围内，不能算证明了进步。
-- **种子之间更稳定了。** 2026 年考卷的范围从 5.9 个百分点缩小到 1.2 个。
-- **难良性误报变差了。** 抽查一个种子，新增的 54 次里有 44 次是同一个购物网站的 cookie 值 `||`。这是真的误报，但不是普遍现象。
-- **长内容里的误报也变多了**：把正常内容填充到 14 KiB，误报从 3.2% 升到 6.3%。同时，藏在里面的攻击检出率从 86.2% 升到 90.5%。
-- **TF-IDF 在两份考卷上更高。** 但它在 0.1% 档只抓到 43.4% 的 2026 年新攻击，后面追加几个普通单词就能 100% 绕过，所以不能替代 `v6`。
+- **The clearest win was stopping false positives on unusual benign formats.** Legacy-encoded Chinese/Russian strings and serialized PHP data triggered heavy false blocks in `v5`, but almost none in `v6`.
+- **Recall did not regress on any exam**, and rose significantly on two external benchmarks. The +2.9 lift on 2026 new attacks sits within error bars and is not proven.
+- **Seed variance shrank.** On the 2026 exam, spread narrowed from 5.9 percentage points to 1.2.
+- **Hard-benign FPR worsened.** Inspecting one seed revealed 44 of the 54 new false positives came from a single e-commerce site's cookie value `||`—a real false positive, though localized rather than systemic.
+- **Long-content FPR also rose**: padding benign text to 14 KiB increased FPR from 3.2% to 6.3%, while recall on attacks hidden inside rose from 86.2% to 90.5%.
+- **TF-IDF scored higher on two exams**, yet at 0.1% FPR it catches only 43.4% of 2026 new attacks and is 100% bypassed by appending a few ordinary words—so it cannot replace `v6`.
 
-### 考完以后加的一条规则：太短的值不判断
+### Post-exam rule: skip scoring very short values
 
-`||`、`0:` 这样两三个字符的值，单看内容分不出好坏，但只要它在某个网站的 cookie 里，那个网站的每条请求都会被拦。所以现在解码后不足 4 个字符的值，模型直接给 0 分，交给引擎去查。模型权重没有变，阈值用 `val` 重新定过。
+Two- or three-character values like `||` or `0:` carry no reliable attack signal on their own, yet if one sits in a site's cookie, every single request to that site gets blocked. Values shorter than 4 characters after decoding are now scored `0` by the model and left to the deterministic engine. Model weights were untouched; thresholds were recalibrated on `val`.
 
-| 测试（0.5% 误报预算） | 不加规则 | 加规则 |
+| Test (0.5% FPR budget) | Without rule | With rule |
 | --- | ---: | ---: |
-| 难良性误报 | 1.07% | **0.28%** |
-| 难良性的总误报（和引擎一起用） | 4.30% | **3.50%** |
-| 新来源的攻击 | 87.5% | 87.8% |
+| Hard-benign FPR | 1.07% | **0.28%** |
+| Combined hard-benign FPR (with engine) | 4.30% | **3.50%** |
+| Attacks from unseen sources | 87.5% | 87.8% |
 | 2025–2026 CVE | 67.5% | 67.7% |
 
-这条规则是**看着这份考卷的错题想出来的**，换成别的流量，效果可能没这么好。2026 年考卷没有再打开。
+Because this rule was **devised after looking at this exam's errors**, its effect on other traffic may be smaller. The 2026 exam was not reopened.
 
-### 说明：`v6` 考了两次
+### Note: `v6` was evaluated twice
 
-第一版 `v6` 考完以后，难良性误报升到 1.72%，主要是一个 cookie 值 `0:`。顺着查，发现训练集里一个短数字的正常样本都没有。补上短值、重新训练后，又考了一次。上表是第二次的成绩；第一次 2026 年新攻击是 73.7%。
+After the first `v6` evaluation, hard-benign FPR spiked to 1.72%, mostly from a single cookie value `0:`. Tracing it showed zero short-integer benign values in `train`. After adding short values and retraining, we evaluated again. The table above reports the second run; the first scored 73.7% on 2026 new attacks.
 
-两次之间没有根据 2026 年的考题做任何改动，但第二次的分数更好，**可能有一点运气**。下一版需要全新的考卷。
-
----
-
-## 九、经验总结
-
-**关于评测**
-
-1. **版本之间必须做同一份考卷。** 数据清洗会同时改变考卷，分数上升不等于模型进步。
-2. **至少训练 3 个随机种子。** 否则分不清是进步还是运气。
-3. **一次只改一处。** 一起改八处，就不知道是谁的功劳。
-4. **先和最简单的基线、现有引擎比。** 只和自己的上一版比，很容易自我感觉良好。
-5. **封存集要防"近似重复"。** 抽样显示 82% 的封存集攻击能在训练集里找到近似样本，只去掉完全相同的不够。
-6. **一定要扮演攻击者。** 静态考卷上 99% 的检出率，被几个普通单词就能打穿。
-
-7. **没有证据时，模型应该倾向"正常"。** 如果 `Foo` 这样的普通短词也得高分，先检查模型结构，而不是继续加数据。
-
-**关于数据**
-
-8. **打印误报和漏报，用眼睛看。** 多数脏数据和 `v4` 的结构缺陷都是这样发现的。
-9. **去重要同时管攻击和正常样本。** 几十条相似的正常请求就能把 0.1% 误报阈值推到 0.98。
-10. **先解码再打分，解码结果单独打分取最大值。** 拼在原文后面会被外壳冲淡。
-11. **格式不能泄露答案。** 每种格式里，攻击和正常样本都要有；只补一边，就是换个方向抄近道。
-12. **每丢一条数据都要记账。** `v6` 之前，最稀有的攻击和最普通的数字，都是被我们自己的规则悄悄丢掉的。
-
-**关于工程**
-
-13. **DeBERTa-v3 要显式用 `float32` 加载。** 默认半精度会直接得到 `NaN`。
-14. **读 JSONL 用 `open(..., newline="\n")`。** `splitlines()` 会在 `\u2028` 处切断数据。
-15. **训练 loss 变高不等于变差。** 标签平滑和难例加权都会抬高 loss，要看考试成绩。
+Nothing was changed based on the 2026 exam questions between the two runs, yet the higher second score **may include some luck**. The next release needs a fresh exam.
 
 ---
 
-> **上一篇**：[03. 算法与训练原理](./03-algorithms-and-training.md) · **下一篇**：[05. 行业启发、统一评测框架与路线图](./05-industry-insights-and-roadmap.md)
+## 9. Summary of Lessons
+
+**Evaluation**
+
+1. **Always compare versions on the exact same exam.** Data cleaning alters the exam too—higher scores do not prove a better model.
+2. **Train at least 3 random seeds.** Otherwise improvement is indistinguishable from luck.
+3. **Change one variable at a time.** Changing eight things at once hides which one worked.
+4. **Compare against the simplest baseline and the existing engine first.** Comparing only against your previous version creates false confidence.
+5. **Guard holdout splits against near-duplicates.** Sampling showed 82% of holdout attacks had near-duplicates in `train`; exact dedup is not enough.
+6. **Always play the attacker.** A 99% static recall collapses under a few appended ordinary words.
+7. **Default to benign when there is no evidence.** If short plain words like `Foo` score high, inspect the model architecture instead of pouring in more data.
+
+**Data**
+
+8. **Print false positives and misses and read them with your own eyes.** Most dirty data and `v4`'s structural bug were caught this way.
+9. **Deduplicate both attacks and benign samples.** A few dozen near-identical benign requests can shove the 0.1% FPR threshold up to 0.98.
+10. **Decode before scoring, and score decoded views independently with `max`.** Concatenating decoded text onto the raw string lets the wrapper dilute the payload.
+11. **Formats must never leak the label.** Every format needs both attack and benign examples; filling only one side just flips the shortcut.
+12. **Account for every dropped row.** Before `v6`, both our rarest attacks and our simplest plain integers were silently dropped by our own rules.
+
+**Engineering**
+
+13. **Load `DeBERTa-v3` explicitly in `float32`.** Default half precision produces `NaN` immediately.
+14. **Read JSONL with `open(..., newline="\n")`.** Python's `splitlines()` splits mid-record on `\u2028`.
+15. **Higher training loss does not mean a worse model.** Label smoothing and hard-example weighting both raise raw loss—judge by exam metrics.
+
+---
+
+> **Previous**: [03. Algorithms & Training Principles](./03-algorithms-and-training.md) · **Next**: [05. Industry Insights, Unified Evaluation Framework, and Roadmap](./05-industry-insights-and-roadmap.md)

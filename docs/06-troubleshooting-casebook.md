@@ -1,637 +1,639 @@
-# 06. 训练排错实录：遇到过的问题、原因和解决办法
+# 06. Troubleshooting Casebook: Problems, Root Causes, and Fixes
 
-> **阅读前提**：不需要模型训练经验。这一章像一本病历：每个问题都写清楚**看到了什么、怎么查出来的、为什么会这样、怎么解决、解决后好了多少**。
+**English** · [中文](zh/06-troubleshooting-casebook.md)
+
+> **Prerequisites**: No model-training background required. Read this chapter like a clinical casebook: every issue spells out **what we saw, how we traced it, why it happened, how we fixed it, and how much it improved afterward**.
 >
-> **怎么用**：第一次读，从头看到尾；以后遇到问题，直接查[症状速查表](#二症状速查表)。
+> **How to use it**: Read front to back the first time; whenever something looks off later, jump straight to the [symptom quick-reference table](#2-symptom-quick-reference-table).
 
 ---
 
-## 一、先看全貌：问题都出在哪
+## 1. The big picture: where problems happen
 
-训练一个模型就像办一场考试：先收集习题（数据），写好答案（标签），把题分成练习和考卷（切分），让学生学（训练），再打分（评测）。**每一步都会出错，而且前面的错会在后面才显现出来。**
+Training a model is like running an exam: collect practice problems (data), write the answer key (labels), split them into practice and exam sets (splitting), let the student study (training), and grade the result (evaluation). **Every step can go wrong, and mistakes made early often surface only at the end.**
 
 ```mermaid
 flowchart LR
-    A["收集数据<br/>4 个问题"] --> B["打标签<br/>7 个问题"]
-    B --> P["去重和配平<br/>8 个问题"]
-    P --> D["训练模型<br/>6 个问题"]
-    D --> E["切分考卷和打分<br/>11 个问题"]
-    E -.->|"发现成绩不对，<br/>往回找原因"| A
-    T["工具和环境：5 个问题"] -.-> A
+    A["Data collection<br/>4 issues"] --> B["Labeling<br/>7 issues"]
+    B --> P["Dedup & balancing<br/>8 issues"]
+    P --> D["Model training<br/>6 issues"]
+    D --> E["Exam splitting & scoring<br/>11 issues"]
+    E -.->|"Scores look off;<br/>trace backward"| A
+    T["Tooling & environment: 5 issues"] -.-> A
     T -.-> D
 ```
 
-回头看，最耽误时间的不是模型不够聪明，而是下面两类：
+Looking back, the biggest time sinks were never models being too weak, but two other failure modes:
 
-- **考试不可信**：分数涨了，其实是题变简单了。
-- **标签有错**：我们以为模型学不会，其实是答案写错了。
+- **Untrustworthy exams**: scores jumped simply because the exam got easier.
+- **Wrong labels**: we thought the model could not learn, when in fact the answer key was wrong.
 
-所以现在的习惯是：**成绩不对时，先怀疑考卷和标签，最后才怀疑模型。**
+Our habit now is simple: **when scores look wrong, suspect the exam and labels first, and the model last.**
 
 ---
 
-## 二、症状速查表
+## 2. Symptom quick-reference table
 
-| 你看到的现象 | 最可能的原因 | 详见 |
+| What you observe | Most likely cause | Details |
 | --- | --- | --- |
-| 考试 99 分，上线却误报漏报一堆 | 模型在抄近道：靠位置、长度、来源猜答案 | [问题 1](#问题-1模型不看内容只看位置就能猜对)、[问题 3](#问题-3认出数据来自哪里就知道答案) |
-| 模型看见普通浏览器信息就报警 | 整条请求的标签被贴给了每个字段 | [问题 5](#问题-5一人犯错全家连坐) |
-| 某一类攻击总是学不会 | 先查标签，再查训练集里到底有没有这类数据 | [问题 6](#问题-6为了去掉-5-的脏数据扔掉了-88-的命令注入)～[问题 9](#问题-9练习和考试用了两套规则)、[问题 19](#问题-19一整类攻击掉进了考卷训练集一条都没有) |
-| 某一类突然涨了几十个百分点 | 考卷里是不是混进了自己生成的题 | [问题 15](#问题-15自己出题自己考98-是假的) |
-| 新版本分数大涨 | 考卷是不是也跟着变了 | [问题 12](#问题-12分数涨了其实是考卷变简单了) |
-| 重训一次，分数差十几个百分点 | 随机种子的运气成分 | [问题 13](#问题-13换个随机种子成绩差-16-个百分点) |
-| 严格档的检出率突然崩掉，甚至变成 0% | 误报名额被占满：可能是克隆请求，也可能是标成"正常"的攻击 | [问题 4](#问题-4几十个克隆请求决定了整个阈值)、[问题 20](#问题-20考试成绩-0-分错的是标准答案) |
-| 线上误报率远高于设定值 | 阈值按字段定，而拦截按请求算 | [问题 16](#问题-16设定误报-01实际-088) |
-| 普通短词得高分 | 模型把"没见过"当成了"可疑" | [问题 21](#问题-21没见过的普通单词得了-098-分) |
-| 攻击后面加几个单词就放行 | 特征被冲淡 | [问题 23](#问题-23攻击后面加几个普通单词就放行) |
-| 旧模型重新打分，成绩变差 | 文本处理和训练时不一致 | [问题 18](#问题-18同一个旧模型重新打分掉了-4-分) |
-| 某种语言、某种编码或某个网站的正常内容大量被拦 | 这种格式在训练集里几乎只有攻击 | [问题 32](#问题-32换个格式正常内容就被拦) |
-| 修好误报后，某类攻击检出率下降 | 只补了正常样本，没补攻击 | [问题 33](#问题-33补了正常的-php攻击就能藏进-php) |
-| 误报突然变多，但集中在一个网站 | 一个值重复了很多次 | [问题 35](#问题-35一个错误被数成了-116-个) |
-| loss 变成 `NaN` | 数值精度 | [问题 27](#问题-27loss-一开始就是-nan) |
+| 99% on the exam, but false alarms and misses everywhere in production | Model took a shortcut: guessing from field location, length, or data source | [Issue 1](#issue-1-guessing-right-from-field-location-without-reading-content), [Issue 3](#issue-3-knowing-the-answer-by-recognizing-the-data-source) |
+| Model flags ordinary browser headers | Request-level attack labels were copied onto every field | [Issue 5](#issue-5-collective-punishment-tagging-every-field-on-an-attack-request) |
+| One attack class refuses to improve | Check labels first, then verify whether that class even reached the training set | [Issue 6](#issue-6-dropping-88-of-command-injection-to-remove-5-dirty-data)–[Issue 9](#issue-9-training-and-evaluation-using-two-different-filter-rules), [Issue 19](#issue-19-an-entire-attack-family-landed-in-the-exam-with-zero-training-examples) |
+| One class suddenly jumps by dozens of percentage points | Check whether self-generated payloads leaked into the exam | [Issue 15](#issue-15-grading-yourself-on-your-own-generated-payloads-98-was-fake) |
+| A new version jumps dramatically | Check whether the exam changed alongside the model | [Issue 12](#issue-12-higher-scores-because-the-exam-got-easier) |
+| Retraining swings scores by over ten percentage points | Random-seed variance | [Issue 13](#issue-13-changing-the-random-seed-swung-scores-by-16-percentage-points) |
+| Recall at the strict FPR tier collapses, even to 0% | False-positive slots got saturated by cloned benign requests or attacks mislabeled as benign | [Issue 4](#issue-4-a-few-dozen-cloned-requests-dictating-the-entire-threshold), [Issue 20](#issue-20-scoring-0-because-the-answer-key-was-wrong) |
+| Live FPR is far higher than the configured target | Threshold was calibrated per field, while blocking happens per request | [Issue 16](#issue-16-setting-01-fpr-getting-088-in-practice) |
+| Ordinary short words get very high scores | Model treats "unseen" as "suspicious" | [Issue 21](#issue-21-unseen-ordinary-words-scoring-098) |
+| Appending a few ordinary words after an attack bypasses detection | Attack features get diluted | [Issue 23](#issue-23-appending-a-few-ordinary-words-bypassed-detection) |
+| Re-scoring an old model produces worse numbers | Text preprocessing no longer matches what was used during training | [Issue 18](#issue-18-re-scoring-the-same-old-model-dropped-its-score-by-4-points) |
+| Benign traffic in a specific language, encoding, or site is heavily blocked | That format appeared almost exclusively in attacks during training | [Issue 32](#issue-32-changing-the-encoding-got-benign-text-blocked) |
+| Fixing false positives caused recall to drop on one attack type | Added benign samples for that format without adding attacks in the same format | [Issue 33](#issue-33-adding-benign-php-let-attacks-hide-inside-php) |
+| False positives spike suddenly, concentrated on a single site | One single value repeated many times | [Issue 35](#issue-35-one-mistake-counted-116-times) |
+| Loss becomes `NaN` | Numerical precision overflow | [Issue 27](#issue-27-loss-was-nan-from-step-one) |
 
-下面这张图是我们现在的排查顺序：
+Here is the diagnostic order we follow today:
 
 ```mermaid
 flowchart TD
-    S["成绩不对"] --> Q1{"和旧版本做的<br/>是同一份考卷吗？"}
-    Q1 -- "不是" --> F1["先让所有版本<br/>做同一份考卷"]
-    Q1 -- "是" --> Q2{"换 3 个随机种子，<br/>差距还在吗？"}
-    Q2 -- "不在" --> F2["只是运气，<br/>不要下结论"]
-    Q2 -- "在" --> Q3{"把错题打印出来，<br/>答案本身对吗？"}
-    Q3 -- "答案错了" --> F3["修标签规则，<br/>重建数据"]
-    Q3 -- "答案对" --> Q4{"训练集里<br/>有同类题吗？"}
-    Q4 -- "没有" --> F4["是被规则误删了，<br/>还是真的没有？"]
-    Q4 -- "有" --> F5["这时才去改模型"]
+    S["Scores look wrong"] --> Q1{"Did old and new versions<br/>take the exact same exam?"}
+    Q1 -- "No" --> F1["Score every version on<br/>the exact same exam first"]
+    Q1 -- "Yes" --> Q2{"Does the gap hold<br/>across 3 random seeds?"}
+    Q2 -- "No" --> F2["Just variance;<br/>do not draw conclusions"]
+    Q2 -- "Yes" --> Q3{"Print the missed items:<br/>are the labels right?"}
+    Q3 -- "Labels wrong" --> F3["Fix labeling rules<br/>and rebuild the dataset"]
+    Q3 -- "Labels right" --> Q4{"Are similar examples<br/>in the training set?"}
+    Q4 -- "No" --> F4["Did a rule drop them,<br/>or are they genuinely missing?"]
+    Q4 -- "Yes" --> F5["Only now touch the model"]
 ```
 
 ---
 
-## 三、收集数据：4 个问题
+## 3. Data collection: 4 issues
 
-### 问题 1：模型不看内容，只看位置就能猜对
+### Issue 1: Guessing right from field location without reading content
 
-- **现象**：只告诉模型"这个值来自查询参数还是 Cookie"，完全不给内容，它就能猜得很准（AUC 0.86，0.5 才是瞎猜）。
-- **原因**：真实流量里，攻击大多在网址参数里，正常内容大多在 Cookie 和表单里。
-- **解决**：让每个位置的攻击和正常样本都保持 3 : 5。
-- **意外的坑**：第一次用小数比例配平，每个位置的攻击率只差**百万分之二**，AUC 却又跳到 0.675。因为 AUC 只看排名，再小的差距也算输赢。改成整数比例 3 : 5 后，才真正固定在 0.5000。
-- **记住**：先做一个"蒙住眼睛"的模型，如果它也能考高分，数据就有问题。
+- **Symptom**: Telling the model only "this value came from a query parameter vs. a Cookie" — with zero payload text — was enough to predict attacks accurately (AUC 0.86, where 0.5 is random guessing).
+- **Root cause**: In real traffic, attacks cluster in URL query parameters, whereas benign traffic clusters in Cookies and form bodies.
+- **Fix**: Balance every field location to the exact same attack-to-benign ratio of 3 : 5.
+- **Unexpected trap**: On our first attempt using floating-point ratios, per-location attack rates differed by only **two parts per million**, yet AUC still jumped back to 0.675. Because AUC depends purely on ranking, even a minuscule difference separates classes. Switching to an exact integer ratio of 3 : 5 locked it at 0.5000.
+- **Takeaway**: Always build a "blindfolded" baseline first; if it still scores high, the dataset is leaking the answer.
 
-### 问题 2：攻击短、正常内容长，数字数就能猜对
+### Issue 2: Short attacks, long benigns: guessing by length alone
 
-- **现象**：攻击和正常内容的长度差很多。九成的攻击不到 215 字节，正常内容要到 875 字节才能覆盖九成。
-- **危害**：模型可以不看内容，只凭长短猜。
-- **解决**：把 15% 的训练攻击藏进 200 字节到 2.2 KiB 的正常长文里，开头、中间、结尾都有。
-- **效果**：只看长度的 AUC 降到 0.55（封存集）。
+- **Symptom**: Attack and benign lengths differed sharply. Ninety percent of attacks were under 215 bytes, whereas covering 90% of benign values required going up to 875 bytes.
+- **Risk**: A model can ignore content and guess by byte length.
+- **Fix**: Embed 15% of training attacks inside benign prose ranging from 200 bytes to 2.2 KiB — placed at the beginning, middle, and end.
+- **Result**: Length-only AUC fell to 0.55 on `locked_holdout`.
 
-### 问题 3：认出数据来自哪里，就知道答案
+### Issue 3: Knowing the answer by recognizing the data source
 
-- **现象**：模型在新网站和技术文档上乱报警。
-- **怎么发现**：按来源统计训练集。正常样本有 **91%** 来自同一个来源；另一个来源 `wamm` 有 24,065 条攻击，却只有 2,232 条正常样本。
-- **原因**：模型学到的是"长得像 `wamm` 就是攻击"，不是"长得像攻击就是攻击"。
-- **解决**：给每个来源设上限，单个站点也设上限；同一来源必须同时有攻击和正常样本；新增 9 个正常来源。最大来源降到 38%。
-- **效果**：这是 `v4` 提高最多的一步。在"训练集没有近似样本"的攻击上，检出率从 9% 升到 75%（0.1% 误报档）。
+- **Symptom**: The model fired wildly on new websites and technical documentation.
+- **How we found it**: We broke down the training set by source. **91%** of all benign samples came from a single source, while another source (`wamm`) contributed 24,065 attacks but only 2,232 benign samples.
+- **Root cause**: The model learned "looks like `wamm` means attack" instead of "looks like an attack means attack."
+- **Fix**: Cap every source and every individual site; require every source to contain both attacks and benign traffic; add 9 new benign sources. The largest source's share dropped to 38%.
+- **Result**: This was the single biggest gain in `v4`. On attacks with no near-duplicate in training, recall jumped from 9% to 75% (at the 0.1% FPR budget).
 
 ```mermaid
 %%{init: {"themeVariables": {"xyChart": {"plotColorPalette": "#2563eb"}}}}%%
 xychart-beta
-    title "最大的正常来源占多少（越低越好）"
-    x-axis ["v2.1 数据", "v3.0 数据"]
-    y-axis "占比 %" 0 --> 100
+    title "Share of largest benign source (lower is better)"
+    x-axis ["v2.1 data", "v3.0 data"]
+    y-axis "Share (%)" 0 --> 100
     bar [91, 38]
 ```
 
-> 起点 9% 偏低，部分原因是考卷里有旧数据从未包含的来源，对旧数据不太公平。
+> The 9% starting figure is partly understated because the exam included sources that never existed in the older dataset, which was slightly unfair to the older model.
 
-### 问题 4：几十个"克隆"请求决定了整个阈值
+### Issue 4: A few dozen cloned requests dictating the entire threshold
 
-- **现象**：`v2` 的严格档阈值被顶到 0.980，blazehttp 检出率跌到 55%。
-- **怎么发现**：把得分最高的 8 条误报打印出来，其中 5 条出自几乎一样的模板，只有随机串或端口号不同。
-- **原因**：4 万条正常样本里，0.1% 误报只有 **41 个名额**。几十条克隆就把名额占满了。
-- **解决**：正常样本也按"骨架"去重：抹掉数字、端口、随机串后相同的，训练集最多留 5 条，考卷最多留 2 条。
-- **效果**：删掉约 2.4 万条克隆，检出率恢复到 85%。
-- **记住**：大家都会给攻击去重，很容易忘记正常样本也要去重。
+- **Symptom**: `v2`'s strict-tier cutoff was pushed all the way to 0.980, causing blazehttp recall to collapse to 55%.
+- **How we found it**: We printed the 8 highest-scoring benign false positives; 5 came from nearly the same template, differing only in a random token or port number.
+- **Root cause**: Out of 40,000 benign examples, a 0.1% FPR budget allows only **41 false-positive slots**. A few dozen clones filled the entire budget.
+- **Fix**: Deduplicate benign traffic by structural "skeleton" as well: after masking numbers, ports, and random strings, keep at most 5 instances per skeleton in training and at most 2 in exams.
+- **Result**: Removed roughly 24,000 clones, and recall recovered to 85%.
+- **Takeaway**: Everyone remembers to deduplicate attacks, and easily forgets to deduplicate benign traffic too.
 
 ---
 
-## 四、打标签：7 个问题
+## 4. Labeling: 7 issues
 
-### 问题 5：一人犯错，全家连坐
+### Issue 5: Collective punishment: tagging every field on an attack request
 
-- **现象**：模型看见普通的浏览器标识和来源网址就报警。
-- **原因**：一条攻击请求里可能有十几个字段，真正有攻击的只有一个。我们却把"攻击"标签贴给了所有字段。
-- **解决**：只给真正含有攻击写法的字段贴标签，其他字段不参与训练。
-- **记住**：标签要贴在多大的单位上，是第一个要想清楚的问题。
+- **Symptom**: The model flagged ordinary browser `User-Agent` and `Referer` headers.
+- **Root cause**: An attack HTTP request can carry a dozen fields, only one of which actually contains the payload. We had stamped the "attack" label onto every field in the request.
+- **Fix**: Label only fields that actually contain attack syntax; exclude the other fields from training.
+- **Takeaway**: Deciding the granularity at which labels attach is the very first question to settle.
 
-### 问题 6：为了去掉 5% 的脏数据，扔掉了 88% 的命令注入
+### Issue 6: Dropping 88% of command injection to remove 5% dirty data
 
-这是 `v5` 发现的最重要的问题，值得仔细看。
+This was the single most important discovery during `v5`, and it is worth examining closely.
 
-- **现象**：命令注入的检出率只有 87% 左右，比其他大类差。错题里有大量 `|echo ...` 这种很简单的探测。
-- **怎么发现**：去训练集里找同样的写法，结果是 **0 条**；而 `val` 有 309 条，封存集有 531 条。不是学不会，是**从来没教过**。
-- **原因**：`wamm` 里有一个小类别（1,238 条）把 SQL 注入错标成了命令注入。当时图省事，把 `wamm` 的命令注入**整类**标记为"有噪声"，而训练集会自动排除有噪声的数据。于是 24,690 条请求被一起扔掉，占全部命令注入请求的 **88%**。
+- **Symptom**: Command-injection recall hovered around 87%, lagging behind other major classes. Many missed samples were simple probes like `|echo ...`.
+- **How we found it**: We searched the training set for the same shape and found **0 examples** — yet `val` had 309 and `locked_holdout` had 531. The model had not failed to learn it; it had **never been taught it**.
+- **Root cause**: One small subset of `wamm` (1,238 requests) mislabeled SQL injection as command injection. As a shortcut, we had tagged the **entire** `wamm` command-injection category as "noisy," and the training pipeline automatically dropped noisy data. That threw away 24,690 requests — **88%** of all command-injection traffic.
 
 ```mermaid
 flowchart LR
-    A["wamm 命令注入<br/>24,690 条"] --> B{"旧规则"}
-    B -- "其中 1,238 条标错类别<br/>（约 5%）" --> C["整类标记为有噪声"]
-    C --> D["全部不进训练集"]
-    A --> E{"新规则"}
-    E --> F["它们都是攻击，全部保留"]
-    F --> G["只重新判断<br/>属于哪一类攻击"]
+    A["wamm command injection<br/>24,690 requests"] --> B{"Old rule"}
+    B -- "1,238 had wrong subtype<br/>(~5%)" --> C["Mark entire class as noisy"]
+    C --> D["Exclude all from training"]
+    A --> E{"New rule"}
+    E --> F["All are real attacks; keep them"]
+    F --> G["Only reclassify which<br/>attack subtype each belongs to"]
 ```
 
-- **解决**：标错**类别**的攻击，仍然是攻击。现在保留它们，只根据内容重新判断类别。
-- **效果**：命令注入检出率从 88.0% 升到 94.2%（`val`），封存集从 86.9% 升到 93.7%。
-- **别高估它**：24,690 条听起来很多，但大部分是换了随机数字的重复品，不同的写法只有约 1,100 种。
-- **记住**：每加一条"排除规则"，都要打印出**它到底删了多少、删的是什么**。这条规则在好几个版本里悄悄生效，没有任何提示。
+- **Fix**: An attack with the wrong **subtype** is still an attack. We now keep all of them and reassign subtype based on payload content.
+- **Result**: Command-injection recall rose from 88.0% to 94.2% on `val`, and from 86.9% to 93.7% on `locked_holdout`.
+- **Do not overstate it**: 24,690 requests sounds massive, but most were near-duplicates with randomized numbers; there were only about 1,100 distinct shapes.
+- **Takeaway**: Every exclusion rule must log **exactly how many rows it dropped and what they looked like**. This rule silently fired across multiple releases without a single warning.
 
-### 问题 7：同一个字符串，贴了四种标签
+### Issue 7: One string given four different attack labels
 
-- **现象**：SSRF（让服务器替攻击者访问网址）这一类显得很弱。
-- **怎么发现**：把错题打印出来，很多是同一种字符串：`随机串'"` 加几个尖括号。
-- **原因**：这是安全工具 Burp 的**字符探测**，只是看哪些符号会被过滤，本身不攻击任何东西。上游却按"正在测哪个漏洞"来归类，于是同一个字符串分别被标成 SSRF、路径穿越、代码注入和命令注入。
-- **解决**：识别这种固定格式，从所有数据里去掉。
-- **效果**：改正后 SSRF 检出率是 96%～98%。**它从来就不弱**，之前的结论是错的。
+- **Symptom**: SSRF (tricking the server into fetching an attacker-chosen URL) looked unusually weak.
+- **How we found it**: Printing the missed examples revealed the same probe over and over: a random token followed by `'"` and several angle brackets.
+- **Root cause**: That string is Burp Suite's **character probe**, sent merely to see which characters are filtered — it is not an exploit on its own. Upstream datasets labeled it according to whichever vulnerability scanner module happened to send it, so the exact same string was variously tagged as SSRF, path traversal, code injection, and command injection.
+- **Fix**: Match this fixed probe pattern and strip it from all datasets.
+- **Result**: After cleaning, SSRF recall was 96%–98%. **It had never been weak**; the earlier diagnosis was simply wrong.
 
-### 问题 8：一条攻击，算了五次错
+### Issue 8: One attack counted as five separate misses
 
-- **现象**：反序列化、代码注入、模板注入、Log4j、命令注入五类**同时**显得很弱，而且弱得很像。
-- **怎么发现**：把五类的错题放在一起比对，发现是**同一批约 57 条**。
-- **原因**：上游标签写的是"远程代码执行"，它可能属于这五类中的任何一类，于是我们把五类都贴上了。漏掉一条，五类各扣一分。
-- **解决**：能从内容看出是哪一类，就只归那一类。
-- **记住**：多个指标同时变差，先看是不是同一批样本。
+- **Symptom**: Deserialization, code injection, template injection, Log4j, and command injection **all** appeared weak at the same time, and by suspiciously similar margins.
+- **How we found it**: Comparing misses across all five classes showed they were the **same batch of ~57 requests**.
+- **Root cause**: Upstream labeled them generically as "Remote Code Execution," which could fall into any of those five classes, so we attached all five tags. Missing one request penalized five classes at once.
+- **Fix**: Whenever payload syntax identifies a specific class, assign only that class.
+- **Takeaway**: When several metrics degrade together, check first whether the same samples sit underneath all of them.
 
-### 问题 9：练习和考试用了两套规则
+### Issue 9: Training and evaluation using two different filter rules
 
-- **现象**：修完上面几条，稀有类型仍有一批固定的错题。
-- **怎么发现**：按来源统计错题，约一半来自 OWASP CRS 规则的测试用例。再查这些用例在训练集里的情况，发现训练集**故意排除**了"看不出攻击写法"的片段，考卷却没有排除。`val` 里 364 条 CRS 请求，有 274 条属于这种。
-- **原因**：排除规则只写在了训练那一侧。相当于考试考了一道老师明确说"不用学"的题。
-- **解决**：训练和考卷用同一条规则。标签属于整条请求、又看不出哪个字段有攻击的，两边都不要。
-- **代价要说清楚**：考卷因此**变简单了**，`v5` 的分数不能和旧报告里的 `v4` 直接比。所以我们让 `v4` 也重做了新考卷。
-- **记住**：任何过滤规则都要问一句：训练和考试两边一致吗？
+- **Symptom**: Even after fixing the issues above, rare classes still had a stubborn cluster of misses.
+- **How we found it**: Grouping misses by source showed roughly half came from OWASP CRS rule tests. Checking how those tests behaved in training revealed that the training pipeline **deliberately excluded** fragments without recognizable attack syntax, whereas the exam did not. Of 364 CRS requests in `val`, 274 fell into this bucket.
+- **Root cause**: The exclusion rule existed only on the training side — equivalent to testing students on material the teacher explicitly told them to skip.
+- **Fix**: Apply the exact same rule to both training and exams. Request-level attack labels with no identifiable malicious field are dropped on both sides.
+- **Be honest about the cost**: This made the exam **easier**, so `v5`'s numbers cannot be compared directly against old `v4` reports. We re-scored `v4` on the updated exam for a fair comparison.
+- **Takeaway**: For every filtering rule, ask: is it applied identically to training and evaluation?
 
-### 问题 10：正则不认识的攻击，训练和考试都看不见
+### Issue 10: Attacks unseen by regexes vanish from both training and exams
 
-- **现象**：没有任何现象，成绩表上完全看不出来。
-- **怎么发现**：修完上一个问题后，按自己定的规矩抽查了被删掉的考题。大部分确实不是注入：扫描敏感文件的网址、钓鱼链接、一长串 `a`。但里面混着几条**真攻击**，比如 `') RLIKE (SELECT ...`。
-- **原因**：我们用一组正则判断"哪个字段是攻击"。正则不认识的写法，训练时不教，考试时也不考。模型不会，我们也不知道它不会。
+- **Symptom**: No visible symptom at all — nothing showed up on any scorecard.
+- **How we found it**: After fixing Issue 9, we followed our own rule and spot-checked the dropped exam items. Most were indeed non-injections (sensitive-file scans, phishing links, long runs of `a`), but mixed in were several **real attacks** such as `') RLIKE (SELECT ...`.
+- **Root cause**: We used a set of regexes to locate which field carried an attack. Any syntax those regexes missed was excluded from both training and exams. The model never learned it, and our metrics never reported the blind spot.
 
 ```mermaid
 flowchart LR
-    A["一条真攻击，<br/>但正则不认识"] --> B["训练集：排除"]
-    A --> C["考卷：排除"]
-    B --> D["模型没学过"]
-    C --> E["成绩表看不出来"]
-    D --> F["上线后才会漏掉"]
+    A["Real attack,<br/>missed by regexes"] --> B["Training set: excluded"]
+    A --> C["Exam set: excluded"]
+    B --> D["Model never learns it"]
+    C --> E["Invisible on scorecards"]
+    D --> F["Slips past in production"]
     E --> F
 ```
 
-- **解决**：补上几类写法（`RLIKE`、`CASE WHEN`、少见的 HTML 事件、Windows 的 `FOR` 循环等）。粗略统计，训练集里约有 250 种写法因此被漏掉。
-- **顺带发现**：有 2 条标成"正常"的样本，其实是命令注入。
-- **记住**：规则看不见的东西，指标也看不见。**只有人去抽查被删掉的数据，才能发现。**
+- **Fix**: Add patterns for missing constructs (`RLIKE`, `CASE WHEN`, rare HTML event handlers, Windows `FOR` loops, etc.). Roughly 250 distinct training shapes had been dropped this way.
+- **Bonus catch**: Two samples labeled "benign" turned out to be command injection.
+- **Takeaway**: Whatever your rules cannot see, your metrics cannot see either. **Only human inspection of discarded samples catches blind spots.**
 
-### 问题 11：模型说"标错了"，七成其实没标错
+### Issue 11: 70% of "mislabeled" attacks flagged by the model were actually real
 
-- **现象**：新找来的 1 万条攻击里，抽查发现约 5% 标错。能不能让模型自动找出来删掉？
-- **做法**：用一个**没学过这批数据**的模型打分，挑出"标成攻击、模型却很确定是正常"的 287 种写法，再逐条人工判断：
+- **Symptom**: Spot-checking 10,000 newly collected attacks turned up ~5% mislabels. Could we let the model automatically flag and delete them?
+- **Experiment**: We scored them with a model **that had never trained on this batch**, pulled out 287 distinct shapes labeled "attack" where the model was strongly confident they were benign, and manually reviewed every one:
 
-| 人工判断 | 种数 | 占比 |
+| Human verdict | Distinct shapes | Share |
 | --- | ---: | ---: |
-| 真攻击，只是模型没学过 | 202 | 70% |
-| 确实标错 | 85 | 30% |
+| Real attack the model simply had not learned yet | 202 | 70% |
+| Genuinely mislabeled | 85 | 30% |
 
-- **原因**：模型认不出，有两种可能：标签错了，或者它还没学过。后一种恰恰是最值钱的数据。
-- **解决**：分数只用来决定**先看哪些**，删不删由人决定。再把发现的错误类型写成规则。三轮之后，抽查的错误率从约 5% 降到约 2%。
-- **记住**：自动按分数清洗数据，会把模型的盲区永久固定下来。
+- **Root cause**: A model can miss a sample for two reasons: the label is wrong, or the model has never seen that pattern. The second group is precisely the most valuable training data you have.
+- **Fix**: Use model scores only to **prioritize what humans review first**; humans decide what gets deleted, and discovered error patterns become explicit rules. After three rounds, the sampled error rate dropped from ~5% to ~2%.
+- **Takeaway**: Auto-cleaning data by model confidence permanently cements the model's blind spots.
 
 ---
 
-## 五、切分与打分：考试本身的 11 个问题
+## 5. Splitting and scoring: 11 issues with the exam itself
 
-### 问题 12：分数涨了，其实是考卷变简单了
+### Issue 12: Higher scores because the exam got easier
 
-- **现象**：`v3` 报告说稀有类型提升 6%～13%，看起来是大突破。
-- **怎么发现**：让**旧模型**做**新考卷**。LDAP 一项，`v2` 从 87.0% 直接变成 98.8%，和 `v3` 的 99.2% 几乎一样。
-- **原因**：清洗数据时，把考卷里标错的题也清掉了。题变简单，谁来考都会涨分。
-- **解决**：新旧模型必须做同一份考卷，这是现在的硬性规定。
-- **后果**：我们已经公开写了错误的结论，只能再发更正。
+- **Symptom**: `v3` reported 6%–13% recall gains on rare classes, looking like a breakthrough.
+- **How we found it**: We scored the **old model** on the **new exam**. On LDAP, `v2` immediately jumped from 87.0% to 98.8% — virtually identical to `v3`'s 99.2%.
+- **Root cause**: Data cleaning also removed mislabeled exam items. Making the test easier raises everyone's score.
+- **Fix**: Old and new models must always be evaluated on the exact same exam. This is now a hard rule.
+- **Consequence**: We had already published the wrong conclusion and had to issue a correction.
 
-### 问题 13：换个随机种子，成绩差 16 个百分点
+### Issue 13: Changing the random seed swung scores by 16 percentage points
 
-- **现象**：同样的数据、同样的配置，只换随机种子，blazehttp 检出率在 42%～58% 之间跳动。
-- **原因**：训练开始时模型参数是随机的，数据顺序也是随机的。成绩里有一部分是运气。
-- **解决**：每个方案至少训练 3 次，看平均值和范围。同时改进了模型结构（见问题 21），波动也变小了。
-- **后果**：我们原以为 `v1 → v2 → v3` 在进步，其实差距都落在这个波动范围内。
+- **Symptom**: Same data, same config, different random seed — blazehttp recall bounced between 42% and 58%.
+- **Root cause**: Initial weights and data shuffling are both random, so a single run carries substantial luck.
+- **Fix**: Train every candidate with at least 3 seeds and report both mean and spread. Architectural improvements (see [Issue 21](#issue-21-unseen-ordinary-words-scoring-098)) also reduced variance.
+- **Consequence**: What we had thought was steady progress from `v1 → v2 → v3` actually fell inside seed-to-seed noise.
 
-### 问题 14：考题和练习题几乎一样
+### Issue 14: Exam items nearly identical to training examples
 
-- **现象**：`v4` 在封存集上检出 92.9%，换成 blazehttp 只有 71.0%。
-- **怎么发现**：把考题和训练题逐条比对文字相似度，抽样的考题里 **82%** 能在训练集找到近似的题。
-- **原因**：我们只去掉了**完全相同**的样本，但换个数字、换个文件名就不算相同了。自己写的 55 个"难良性"模板也同时出现在两边。
-- **解决**：
-  1. 每道考题标注"和训练集最像的程度"，单独统计没见过的题；
-  2. 自己写的模板按模板分组，同一模板只能在一边；
-  3. 新建 `eval_fresh` 考卷，里面的**来源**从不参与训练。
+- **Symptom**: `v4` hit 92.9% recall on `locked_holdout`, yet only 71.0% on blazehttp.
+- **How we found it**: Measuring text similarity between exam items and training items showed that **82%** of sampled exam attacks had a near-duplicate in training.
+- **Root cause**: We had only deduplicated **exact** string matches — changing a single number or filename bypassed deduplication. Our 55 hand-written hard-benign templates also appeared on both sides.
+- **Fix**:
+  1. Tag every exam item with its maximum similarity to training and report recall on truly novel items separately;
+  2. Group hand-written templates so each template lives strictly on one side of the split;
+  3. Create `eval_fresh`, whose **sources** never enter training.
 
-### 问题 15：自己出题自己考，98% 是假的
+### Issue 15: Grading yourself on your own generated payloads (98% was fake)
 
-- **现象**：为了补反序列化攻击，我们写了一个生成器，照着公开工具里的类名拼出 PHP 对象。重训后，反序列化检出率从 50% 跳到 **98%**。
-- **怎么发现**：涨得太多，不合理。把自己生成的数据从考卷里去掉再算一遍：
+- **Symptom**: To shore up deserialization coverage, we built a generator assembling PHP objects from public gadget class names. After retraining, deserialization recall soared from 50% to **98%**.
+- **How we found it**: The jump was too good to be true. Stripping our generated items from the exam told a very different story:
 
-| 反序列化检出率（0.5% 误报档） | 修改前 | 修改后 |
+| Deserialization recall (0.5% FPR budget) | Before | After |
 | --- | ---: | ---: |
-| 考卷里含自己生成的题 | 50.1% | **98.5%** |
-| 只算别人写的题，`val`（35 条） | 83.8% | 85.7% |
-| 只算别人写的题，封存集（63 条） | 83.1% | 83.6% |
+| Exam including self-generated items | 50.1% | **98.5%** |
+| External items only, `val` (35 items) | 83.8% | 85.7% |
+| External items only, `locked_holdout` (63 items) | 83.1% | 83.6% |
 
-- **原因**：生成器的输出同时进了训练集和考卷。模型学会的是"这个生成器的写法"，不是"反序列化攻击"。
-- **解决**：自己生成的攻击**只能进训练集**，永远不进考卷，并加了自动测试防止以后再犯。更早写的长尾语法生成器有同样的问题，一起改了。
-- **记住**：好得不真实的成绩，要当成故障来查。
+- **Root cause**: Generator output went into both training and exams. The model learned the generator's style rather than deserialization attacks.
+- **Fix**: Self-generated attacks go into **training only**, never into exams, guarded by an automated test. Our earlier long-tail syntax generator had the same flaw and was fixed alongside it.
+- **Takeaway**: Treat suspiciously good scores as bugs until proven otherwise.
 
-### 问题 16：设定误报 0.1%，实际 0.88%
+### Issue 16: Setting 0.1% FPR, getting 0.88% in practice
 
-- **现象**：阈值设在误报 0.1%，blazehttp 上实际是 0.88%；设 0.5%，实际是 7.05%。
-- **原因**：阈值按**单个字段**算，拦截却按**整个请求**算。一个请求有十几个字段，任何一个误报，整个请求就被拦。
-- **类比**：每道安检门的误报率是 1%，但旅客要连过 10 道门，被误拦的机会就接近 10%。
-- **解决**：用正常**请求**来定阈值，取所有字段里的最高分。
+- **Symptom**: Calibrating thresholds for 0.1% FPR yielded 0.88% actual FPR on blazehttp; targeting 0.5% yielded 7.05%.
+- **Root cause**: Thresholds were calibrated per **field**, while blocking happens per **request**. A request carries a dozen fields; if any one trips the threshold, the whole request is blocked.
+- **Analogy**: If each security checkpoint has a 1% false-alarm rate, a traveler passing through 10 checkpoints faces nearly a 10% chance of being stopped.
+- **Fix**: Calibrate thresholds on whole benign **requests**, using the maximum score across all fields in each request.
 
-### 问题 17：抗干扰测试太简单，误以为问题已经解决
+### Issue 17: An anti-dilution test too easy to reveal the bug
 
-- **现象**：测试显示"攻击藏在 8 KiB 长文里也能抓到"。
-- **原因**：250 道题用的是**同一段**填充文字，等于只考了一题。
-- **解决**：换成随机拼接的多种真实文字后，`v3` 实际只能抓到约 35%。之后 `v4` 用真正有效的办法提高到 83.5%。
+- **Symptom**: Tests claimed "attacks hidden inside 8 KiB of benign prose are still caught."
+- **Root cause**: All 250 test items reused the **exact same** filler paragraph — effectively testing just one example.
+- **Fix**: Replacing the filler with randomly stitched real prose dropped `v3` to ~35% recall. Only later did `v4` genuinely raise it to 83.5%.
 
-### 问题 18：同一个旧模型，重新打分掉了 4 分
+### Issue 18: Re-scoring the same old model dropped its score by 4 points
 
-- **现象**：整理本文时，我们把以前的实验模型重新打了一遍分，有一个从 83% / 90% 掉到了 79% / 86%。
-- **怎么发现**：和当时的记录对不上，没有直接采用新数字，而是去查原因。
-- **原因**：后来的代码新增了"合并连续空白"这一步。旧模型的配置文件里没有这一项，程序就**悄悄用新的默认值补上**。于是模型看到的文字，和它训练时学的不一样。
-- **验证**：只把这一项改回去，其他都不动，成绩就恢复了：
+- **Symptom**: While writing this casebook, we re-scored earlier experimental checkpoints; one dropped from 83% / 90% to 79% / 86%.
+- **How we found it**: Instead of silently adopting the new numbers, we investigated why they disagreed with the original logs.
+- **Root cause**: Newer code had added a "collapse consecutive whitespace" step. Because old model configs lacked that key, the loader **silently filled in the new default**. The model was receiving text formatted differently from what it had trained on.
+- **Verification**: Reverting that single preprocessing step — changing nothing else — restored the exact original scores:
 
-| 同一个模型（2 个种子平均） | 0.1% 误报档 | 0.5% 误报档 |
+| Same checkpoint (2-seed mean) | 0.1% FPR budget | 0.5% FPR budget |
 | --- | ---: | ---: |
-| 用新的文本处理打分 | 79.1% | 85.7% |
-| 用训练时的文本处理打分 | 82.9% | 90.5% |
+| Scored with new preprocessing | 79.1% | 85.7% |
+| Scored with training-time preprocessing | 82.9% | 90.5% |
 
-- **解决**：加载模型时，只要缺少任何一项文本处理设置，就直接报错，不再自动补默认值。
-- **记住**：模型和它的文本处理是**一套**，必须一起保存、一起上线。以后写 Rust 版本时，这是最容易出错的地方。
+- **Fix**: Fail loudly on load if any preprocessing option is missing from the model config — never invent defaults.
+- **Takeaway**: A model and its text preprocessing are **one indivisible unit** and must be saved and deployed together. This will be the easiest place to introduce subtle bugs during the Rust port.
 
-### 问题 19：一整类攻击掉进了考卷，训练集一条都没有
+### Issue 19: An entire attack family landed in the exam with zero training examples
 
-- **现象**：加入新数据后，各类攻击都有进步，只有封存集的反序列化停在约 35%。
-- **怎么发现**：看这些错题来自哪里。161 条 .NET 反序列化全部出自**同一个** GitHub 仓库。
-- **原因**：为了防止泄题，规定"同一个仓库只能在一边"。这个仓库恰好整体分进了封存集，于是训练集里一条都没有。
-- **解决**：超过 100 条的大仓库改为按文件分组。每个文件是一种不同的攻击工具，分开放并不算泄题。
-- **记住**：防泄题的分组太粗，也会出问题：最有价值的一批数据可能永远学不到。分完之后，要检查每一类攻击在两边各有多少。
+- **Symptom**: After adding new data, every attack class improved except `locked_holdout` deserialization, which stayed stuck around 35%.
+- **How we found it**: Tracing the missed requests showed all 161 .NET deserialization samples came from **one** GitHub repository.
+- **Root cause**: To prevent leakage, our splitter kept every repository wholly on one side. This repo landed intact in `locked_holdout`, leaving zero examples in training.
+- **Fix**: Split large repositories (>100 samples) by file instead. Each file represents a distinct exploit tool, so keeping files separate does not leak.
+- **Takeaway**: Overly coarse anti-leakage grouping backfires too — it can quarantine your best data out of training entirely. Always check per-class counts on both sides after splitting.
 
-### 问题 20：考试成绩 0 分，错的是标准答案
+### Issue 20: Scoring 0% because the answer key was wrong
 
-- **现象**：`v5` 做全新考卷，0.1% 误报档的检出率是 **0%**；0.5% 档看起来也比 `v4` 差。
-- **怎么发现**：0% 不可能是能力问题，只可能是阈值被顶到了满分。于是把得分最高的"正常"请求打印出来，前 60 条里大多是同一种：`/blog / sleep(15) /wp-login.php`。
-- **原因**：这是真正的 SQL 注入，上游却标成"正常"，共约 1,500 条。`v5` 正确地给了满分，`v4` 只给 0.31。它们被当成误报用来定阈值，于是**越认得出攻击的模型，被罚得越重**。
+- **Symptom**: On a brand-new exam, `v5` scored **0%** recall at the 0.1% FPR budget, and even looked worse than `v4` at 0.5%.
+- **How we found it**: Zero percent cannot be a capability problem; it can only mean the threshold hit the ceiling (1.0). Printing the highest-scoring "benign" requests revealed that most of the top 60 looked like `/blog / sleep(15) /wp-login.php`.
+- **Root cause**: Those were real SQL injections mislabeled upstream as "benign" — roughly 1,500 requests in total. `v5` rightly scored them 1.0, while `v4` gave them 0.31. Because they were treated as benign false positives during threshold calibration, **the better a model recognized attacks, the harder it was penalized**.
 
 ```mermaid
 flowchart LR
-    A["攻击被标成正常"] --> B["v5 认出来了，<br/>给 1.0 分"]
-    A --> C["v4 没认出来，<br/>给 0.31 分"]
-    B --> D["算作误报，<br/>阈值顶到 1.0"]
-    D --> E["v5 检出率 0%"]
-    C --> F["阈值正常，<br/>v4 看起来更好"]
+    A["Attack mislabeled as benign"] --> B["v5 catches it,<br/>scores 1.0"]
+    A --> C["v4 misses it,<br/>scores 0.31"]
+    B --> D["Counted as false alarm,<br/>threshold hits 1.0"]
+    D --> E["v5 gets 0% recall"]
+    C --> F["Threshold stays normal,<br/>v4 looks better"]
 ```
 
-- **为什么没早发现**：训练数据导出时有过滤，评测定阈值时却直接读原始数据。又是"两边规则不一致"，和[问题 9](#问题-9练习和考试用了两套规则)是同一类错误。
-- **差点又犯一个错**：本想直接套用训练侧的过滤规则，先抽查才发现它太宽：老版 IE 浏览器标识里的 `; Touch;` 被当成 `touch` 命令，普通上传表单也被删掉。它已经误删了约 2,000 条宝贵的"难良性"样本。
-- **解决**：换成只认确凿注入的窄规则，并放到最源头的切分环节，训练、定阈值和考试自动保持一致。
-- **记住**：成绩差得不合理时，和好得不合理一样，要先当成故障来查。**正常样本里的错标，对评测的破坏比攻击里的错标更大**：0.1% 误报档只有几十个名额。
+- **Why we missed it earlier**: Training export filtered these out, whereas threshold calibration read raw uncleaned data — the exact same "two rules on two sides" bug as [Issue 9](#issue-9-training-and-evaluation-using-two-different-filter-rules).
+- **A second mistake we narrowly avoided**: We almost copied the training-side filter straight into calibration, but spot-checking first revealed it was far too broad: `; Touch;` inside legacy IE `User-Agent` headers was flagged as the Unix `touch` command, and ordinary file-upload forms were deleted too. That filter had already silently thrown away ~2,000 valuable hard-benign samples.
+- **Fix**: Replace it with a narrow rule matching only unambiguous injections, and run it at the earliest splitting stage so training, calibration, and evaluation stay automatically aligned.
+- **Takeaway**: Treat implausibly bad scores as bugs just like implausibly good ones. **Mislabels inside benign traffic damage evaluation far more than mislabels inside attacks**: at 0.1% FPR, you only have a few dozen slots.
 
-### 另外两个评测问题
+### Two more evaluation issues
 
-| 问题 | 说明 |
+| Issue | Details |
 | --- | --- |
-| 只和自己的上一版比 | 直到做了全面检查才发现，现有的 `wafi-semantic` 规则引擎单独就比当时所有模型都好。现在每次评测都要列出：引擎单独的成绩、最简单的基线、引擎加模型的成绩 |
-| 把设计目标写成了实测 | 文档写过"推理不到 150 微秒"，其实从未测量。后来用 C 参考实现实测：40 字节 4 微秒，16 KiB 约 2.5 毫秒 |
+| Only comparing against our own previous version | Only a full audit revealed that our existing `wafi-semantic` rule engine alone beat every model we had trained up to that point. Every evaluation now reports: rule engine alone, simplest baseline, and rule engine + model together |
+| Writing design goals as measured numbers | Docs once claimed "inference under 150 microseconds" without ever measuring it. Later benchmarking of a C reference implementation measured 4 µs for 40 bytes and ~2.5 ms for 16 KiB |
 
 ---
 
-## 六、训练模型：6 个问题
+## 6. Model training: 6 issues
 
-### 问题 21：没见过的普通单词得了 0.98 分
+### Issue 21: Unseen ordinary words scoring 0.98
 
-- **现象**：`Foo`、`self`、`admin` 这样的普通短词，被判成攻击。
-- **原因**：两件小事叠在一起。
+- **Symptom**: Harmless short words like `Foo`, `self`, and `admin` were flagged as attacks.
+- **Root cause**: Two small design choices compounded each other.
 
 ```mermaid
 flowchart LR
-    A["训练时没见过的片段"] --> B["参数还是随机初始值<br/>（一点点噪声）"]
-    B --> C["长度归一化<br/>把噪声放大到满格"]
-    C --> D["0.98 分"]
-    A --> E["改为从接近 0 开始"]
-    E --> F["不再放大"]
-    F --> G["接近 0 分：没有证据就是正常"]
+    A["N-gram never seen<br/>during training"] --> B["Weight stays at random init<br/>(small noise)"]
+    B --> C["Length normalization<br/>amplifies noise to full scale"]
+    C --> D["Score: 0.98"]
+    A --> E["Initialize near 0 instead"]
+    E --> F["Remove amplification"]
+    F --> G["Score near 0: no evidence means benign"]
 ```
 
-- **解决**：参数从接近 0 开始，去掉放大的那一步。
-- **效果**：没见过的攻击检出率从 75% 升到 82%（0.1% 误报档），不同种子之间的波动也变小了。
-- **记住**：证据不足时，模型应该倾向"正常"。
+- **Fix**: Initialize embeddings near zero and drop the amplification step.
+- **Result**: Recall on unseen attacks rose from 75% to 82% (at the 0.1% FPR budget), and variance across random seeds shrank.
+- **Takeaway**: When evidence is absent, a security classifier should default toward benign.
 
-### 问题 22：大小写一变，模型就不认识了
+### Issue 22: Changing letter case blinded the model
 
-- **现象**：把 `SELECT` 写成 `SeLeCt`，**97.5%** 的攻击能绕过。
-- **原因**：模型把大写和小写当成完全不同的字。
-- **解决**：打分前统一转成小写。
-- **效果**：绕过率降到 0%。
+- **Symptom**: Writing `SELECT` as `SeLeCt` bypassed **97.5%** of detections.
+- **Root cause**: The model treated uppercase and lowercase characters as completely distinct symbols.
+- **Fix**: Lowercase text before scoring.
+- **Result**: Case-variation bypass rate dropped to 0%.
 
-### 问题 23：攻击后面加几个普通单词就放行
+### Issue 23: Appending a few ordinary words bypassed detection
 
-- **现象**：在攻击后面加几个普通单词，`v3` **100%** 会放行。
-- **原因**：模型是把所有片段的特征汇总后打分，正常单词越多，攻击的味道越淡。
-- **解决**：两招一起用。
-  1. **训练时就藏**：一半样本拼上随机的普通文字。攻击和正常样本都要拼，否则模型会学成"有杂音就是攻击"。
-  2. **切小块看**：每 128 字节打一次分，取最高分。多余的单词会落进别的小块，影响不到装着攻击的那一块。
-- **效果**：绕过率从 100% 降到 31.7%。**还没有完全解决。**
+- **Symptom**: Appending a few ordinary English words after an attack bypassed `v3` **100%** of the time.
+- **Root cause**: The model aggregated features across the whole string before scoring; the more benign words present, the more diluted the attack signal became.
+- **Fix**: Combine two defenses:
+  1. **Hide attacks during training**: splice random benign text onto half of all samples — both attacks and benigns, or the model learns "noise means attack."
+  2. **Score in small chunks**: score every 128-byte window independently and take the maximum. Extra benign words spill into other chunks without diluting the chunk holding the attack.
+- **Result**: Bypass rate fell from 100% to 31.7%. **Still not completely solved.**
 
-### 问题 24：解码后拼在后面，反而更差
+### Issue 24: Appending decoded text made detection worse
 
-- **现象**：把 Base64 解开后拼在原文后面，检出率只有 20.4%。
-- **原因**：还是"冲淡"：一长串 Base64 外壳盖过了后面短短的攻击。
-- **解决**：原文和解码结果**分开打分**，取最高分。
-- **效果**：检出率升到 97% 以上，不需要重新训练。
+- **Symptom**: Decoding Base64 and concatenating the decoded text onto the original value yielded only 20.4% recall.
+- **Root cause**: Dilution again — the long Base64 wrapper drowned out the short decoded payload tacked onto the end.
+- **Fix**: Score the raw value and each decoded view **separately**, and take the maximum score.
+- **Result**: Recall jumped past 97% with zero retraining.
 
-### 问题 25：教模型认错
+### Issue 25: Teaching the model on mislabeled slices
 
-- **现象**：长攻击学得不好。
-- **原因**：旧方法从长攻击里随机切一段，标成"攻击"。但很多段里根本没有攻击，只是普通文字。
-- **解决**：训练时也看所有小块，只对最高分负责，和上线时的打分方式一致。
+- **Symptom**: Long attacks trained poorly.
+- **Root cause**: The old loader picked one random chunk from a long attack and labeled it "attack" — even when that chunk contained only surrounding benign prose and no payload at all.
+- **Fix**: Evaluate all chunks during training too and backpropagate through the highest-scoring chunk, matching production inference.
 
-### 问题 26：Teacher 只读了前半段
+### Issue 26: Teacher only read the first half
 
-- **现象**：大模型 Teacher 对长内容的表现不如预期。
-- **怎么发现**：统计切好的窗口有多长，发现 **88%** 的长攻击窗口超过了模型一次能读的 384 个词元。
-- **原因**：按**字节**切窗口，但模型按**词元**数长度。超出的部分会被直接丢掉，没有任何提示。
-- **解决**：改成按词元切。
+- **Symptom**: The large Teacher model underperformed expectations on long inputs.
+- **How we found it**: Checking window lengths revealed that **88%** of long-attack windows exceeded the model's 384-token limit.
+- **Root cause**: Windows were sliced by **bytes**, while the model measured length in **tokens**. Everything past 384 tokens was silently truncated without warning.
+- **Fix**: Slice windows by token count instead.
 
 ---
 
-## 七、工具和环境：5 个问题
+## 7. Tooling and environment: 5 issues
 
-### 问题 27：loss 一开始就是 `NaN`
+### Issue 27: Loss was `NaN` from step one
 
-- **原因**：DeBERTa-v3 的公开权重默认用半精度加载，数字范围不够，一算就溢出。
-- **解决**：显式指定 `float32`，并且一出现 `NaN` 立刻停止，不要白跑一小时。
+- **Root cause**: Public DeBERTa-v3 checkpoints loaded in fp16 by default, overflowing their dynamic range on the very first step.
+- **Fix**: Explicitly request `float32`, and abort immediately on the first `NaN` rather than burning an hour of GPU time.
 
-### 问题 28：读到一半，数据文件"坏了"
+### Issue 28: Data file "corrupted" halfway through reading
 
-- **现象**：训练崩溃，提示 JSON 格式不完整。
-- **原因**：Python 的 `splitlines()` 会把 `\u2028` 这种特殊字符也当成换行，一条数据被切成两半。攻击数据里恰好经常有这种字符。
-- **解决**：用 `open(..., newline="\n")` 逐行读。
+- **Symptom**: Training crashed midway with truncated JSON errors.
+- **Root cause**: Python's `splitlines()` treats unusual Unicode separators like `\u2028` as line breaks, splitting a single JSONL record in two — and attack corpora are full of such characters.
+- **Fix**: Read line by line using `open(..., newline="\n")`.
 
-### 其他三个
+### Three other issues
 
-| 问题 | 原因 | 解决 |
+| Issue | Root cause | Fix |
 | --- | --- | --- |
-| 导出数据时崩溃 | 攻击数据里有"半个" Unicode 字符，标准格式存不下 | 导出前统一清理 |
-| Student 第一次训练崩溃 | 一部分数据在显卡、一部分在内存 | 统一放到同一处 |
-| 机器重启后中间结果全没了 | 放在了临时目录 `/tmp` | 中间结果放到持久目录 |
+| Crash during dataset export | Attack payloads contained lone Unicode surrogates ("half" characters) that valid UTF-8 cannot serialize | Sanitize surrogates before export |
+| Student crashed on first training run | Part of the batch lived on GPU while another part stayed on CPU | Move all tensors onto the same device |
+| Intermediate artifacts vanished after reboot | Stored under `/tmp` | Write intermediate artifacts to a persistent directory |
 
 ---
 
-## 八、一次完整的排查：`v5` 是怎么推翻自己结论的
+## 8. A complete investigation: how v5 overturned its own conclusion
 
-`v4` 上线后，我们看了错题统计，得出一个很自然的结论：**"标签基本干净，只是稀有攻击的数据太少，去多找一些吧。"**
+After `v4` shipped, we reviewed the miss breakdown and reached an obvious-looking conclusion: **"Labels are mostly clean; rare attack classes simply lack training data — let's collect more."**
 
-动手找数据之前，我们决定先看看错题长什么样。结果这个结论大部分是错的：
+Before hunting for new data, we paused to read the actual missed requests. Most of that conclusion turned out to be wrong:
 
 ```mermaid
 flowchart TD
-    A["结论：稀有攻击太少，要多找数据"] --> B["先打印错题看看"]
-    B --> C["SSRF 的错题<br/>其实是字符探测"]
-    B --> D["命令注入的错题<br/>训练集里 0 条"]
-    B --> E["五类的错题<br/>是同一批"]
-    C --> C1["标签错了<br/>（问题 7）"]
-    D --> D1["被排除规则误删<br/>（问题 6）"]
-    E --> E1["重复计数<br/>（问题 8）"]
-    C1 --> F["修数据流水线，<br/>不改模型"]
+    A["Hypothesis: rare attacks lack data;<br/>collect more"] --> B["Print the actual misses first"]
+    B --> C["SSRF misses were<br/>character probes"]
+    B --> D["Command-injection misses<br/>had 0 matches in train"]
+    B --> E["Five classes missed<br/>the same batch"]
+    C --> C1["Wrong labels<br/>(Issue 7)"]
+    D --> D1["Dropped by exclusion rule<br/>(Issue 6)"]
+    E --> E1["Double-counted<br/>(Issue 8)"]
+    C1 --> F["Fix data pipeline,<br/>do not touch model"]
     D1 --> F
     E1 --> F
-    F --> G["命令注入 88% → 94%"]
+    F --> G["Command injection 88% -> 94%"]
 ```
 
-修好数据流水线以后，才去找新数据（过程见 `wafi-datasets` 的 [数据来源记录](https://github.com/huangyingting/wafi-datasets/blob/main/docs/DATA_SOURCE_LOG.md)）。两步分开做、分开测，才知道各自贡献了多少。模型和训练配方从头到尾没有改过。
+Only after fixing the data pipeline did we collect new data (documented in `wafi-datasets`'s [DATA_SOURCE_LOG.md](https://github.com/huangyingting/wafi-datasets/blob/main/docs/DATA_SOURCE_LOG.md)). We kept both steps separate and evaluated each independently so we knew what each contributed. The model architecture and training recipe never changed.
 
-下表是同一份 `val` 考卷，3 个种子平均，0.1% 误报档，不含我们自己生成的题：
+Same `val` exam, 3-seed mean, 0.1% FPR budget, excluding self-generated items:
 
-| 检出率 | `v4` | 只修标签 | 修标签 + 新数据 |
+| Recall | `v4` | Labels fixed only | Labels fixed + new data |
 | --- | ---: | ---: | ---: |
-| 训练集没有近似样本的攻击 | 85.3% | 89.3% | **93.0%** |
-| 命令注入 | 72.6% | 84.0% | **91.4%** |
-| 代码注入 | 66.0% | 73.1% | **84.9%** |
-| NoSQL 注入 | 67.3% | 72.6% | **87.6%** |
-| 模板注入 | 73.8% | 76.8% | **87.6%** |
-| Log4j / 表达式 | 76.7% | 80.3% | **88.2%** |
+| Novel attacks (no near-duplicate in train) | 85.3% | 89.3% | **93.0%** |
+| Command injection | 72.6% | 84.0% | **91.4%** |
+| Code injection | 66.0% | 73.1% | **84.9%** |
+| NoSQL injection | 67.3% | 72.6% | **87.6%** |
+| Template injection | 73.8% | 76.8% | **87.6%** |
+| Log4j / expression language | 76.7% | 80.3% | **88.2%** |
 | SSRF | 81.9% | 82.5% | **87.9%** |
 
 ```mermaid
 %%{init: {"themeVariables": {"xyChart": {"plotColorPalette": "#2563eb"}}}}%%
 xychart-beta
-    title "没见过的攻击，检出率（0.1% 误报档）"
-    x-axis ["v4", "只修标签", "修标签 + 新数据"]
-    y-axis "检出率 %" 70 --> 100
+    title "Novel-attack recall (0.1% FPR budget)"
+    x-axis ["v4", "Labels fixed only", "Labels + new data"]
+    y-axis "Recall (%)" 70 --> 100
     bar [85.3, 89.3, 93.0]
 ```
 
-> **这份成绩偏乐观**：考卷里有些题和新训练数据来自同一批来源。换成全新的 2026 年考卷，0.1% 误报档只从 59.0% 升到 60.9%，0.5% 档从 69.7% 升到 73.8%。正式成绩见 [04 篇](./04-iterations-and-lessons.md#七v5修好标签再补数据)。
+> **These numbers are optimistic**: some exam items shared provenance with the newly added training sources. On the completely fresh 2026 exam, 0.1% FPR recall rose only from 59.0% to 60.9%, and 0.5% FPR recall rose from 69.7% to 73.8%. See [Doc 04](04-iterations-and-lessons.md#7-v5-fixing-labels-then-adding-data) for the official results.
 
-**顺序很重要。** 如果一开始就去找数据，新的命令注入会被同一条排除规则继续扔掉，标签问题也会原样带进新数据。
+**Order matters.** Had we collected new data first, the same exclusion rule would have discarded the new command-injection samples too, and every labeling bug would have propagated straight into the new data.
 
 ---
 
-## 九、数据越多越好吗？
+## 9. Is more data always better?
 
-只要是**不一样**的数据，还是有用的。我们只用一部分训练数据重训，看没见过的攻击能抓住多少（0.1% 误报档）：
+As long as the data is **genuinely diverse**, yes. We retrained on subsets of the training set and measured recall on novel attacks (at the 0.1% FPR budget):
 
 ```mermaid
 %%{init: {"themeVariables": {"xyChart": {"plotColorPalette": "#2563eb"}}}}%%
 xychart-beta
-    title "训练数据量与没见过的攻击检出率"
-    x-axis ["25% 数据", "50% 数据", "100% 数据"]
-    y-axis "检出率 %" 60 --> 90
+    title "Training volume vs. novel-attack recall"
+    x-axis ["25% data", "50% data", "100% data"]
+    y-axis "Recall (%)" 60 --> 90
     line [69.8, 77.4, 82.7]
 ```
 
-曲线还在上升，说明多样的数据仍有价值，只是每翻一倍，收益会变小（+7.6，然后 +5.3）。
+The curve is still climbing, showing diverse data remains valuable, though each doubling yields diminishing returns (+7.6 pp, then +5.3 pp).
 
-但**同一种写法的复制品没有用**。所以每种写法在训练集里最多留 60 条，考卷里最多留 20 条，新来源也只看"有多少种没见过的写法"，不看行数。
+**Near-duplicates of the same shape add nothing.** That is why we cap each shape at 60 instances in training and 20 in exams, and judge new data sources by how many *unseen shapes* they contribute rather than raw row counts.
 
 ---
 
-## 十、试过但没用的方法
+## 10. Ideas we tried that did not help
 
-失败的实验同样有价值，至少不用再试一次。下表每个方案训练 1～3 个种子，和同组的基准比较。前两列成绩是训练当时的记录，0.5% 误报档。
+Negative results are just as valuable — at least they keep you from repeating dead ends. Each entry below ran 1–3 seeds against its same-group baseline; the first two columns record contemporaneous numbers at the 0.5% FPR budget.
 
-### 有用的
+### What worked
 
-| 改动 | 封存集 | 2025–2026 CVE | 结论 |
+| Change | `locked_holdout` | 2025–2026 CVEs | Verdict |
 | --- | ---: | ---: | --- |
-| 不加训练噪声 → 加噪声 | 95.7% → 98.6% | 75.8% → 88.2% | 保留。提升最大的训练技巧 |
+| No training noise → add training noise | 95.7% → 98.6% | 75.8% → 88.2% | Keep. Largest training-technique gain |
 
-### 没有明显差别的
+### No clear difference
 
-| 改动 | 封存集 | 2025–2026 CVE | 结论 |
+| Change | `locked_holdout` | 2025–2026 CVEs | Verdict |
 | --- | ---: | ---: | --- |
-| 基准 | 98.0% | 83.2% | |
-| 标签平滑 | 98.2% | 83.6% | 差别在波动范围内 |
-| 去掉 Focal Loss（不再偏重难题） | 98.2% | 83.6% | 差别在波动范围内 |
-| 更强的权重衰减 | 98.1% | 83.0% | 差别在波动范围内 |
-| 片段随机丢弃 0 / 0.2 / 0.4 | 97.9 / 98.0 / 98.2% | 83.5 / 83.2 / 83.3% | 差别很小，选了 0.4 |
-| 网络加宽一倍 | 97.8% | 81.7% | 对比的是 98.0% / 81.2%，没有提升 |
-| 用 Teacher 教 Student | 见 [04 篇](./04-iterations-and-lessons.md#五每次只改一处哪些技巧真的有用) | | 没有稳定好处，流程却复杂很多 |
+| Baseline | 98.0% | 83.2% | |
+| Label smoothing | 98.2% | 83.6% | Within noise |
+| Remove Focal Loss (stop upweighting hard examples) | 98.2% | 83.6% | Within noise |
+| Stronger weight decay | 98.1% | 83.0% | Within noise |
+| N-gram dropout 0 / 0.2 / 0.4 | 97.9 / 98.0 / 98.2% | 83.5 / 83.2 / 83.3% | Negligible difference; picked 0.4 |
+| Double network width | 97.8% | 81.7% | Compared against 98.0% / 81.2%; no gain |
+| Distill Teacher into Student | See [Doc 04](04-iterations-and-lessons.md#5-changing-one-thing-at-a-time-which-techniques-actually-help) | | No consistent benefit, far more complexity |
 
-### 有得有失的
+### Trade-offs
 
-| 改动 | 好处 | 坏处 | 结论 |
+| Change | Benefit | Cost | Verdict |
 | --- | --- | --- | --- |
-| 窗口 256 → 128 → 64 字节 | 更难被冲淡 | CVE 检出率 83.4% → 81.6% → 78.5% | 选了中间的 128 |
-| 大小窗口一起用（128 + 64） | 追加单词的绕过率 9% → 3% | 检出率下降 4～5 个百分点 | 不采用 |
-| 每轮挑最难的改写来训练（对抗训练） | 无明显好处 | 训练更慢 | 不采用 |
-| 删掉模棱两可的攻击（602 条） | 长得像的正常内容误报略少（样本只有 46 条） | 这类攻击的检出率下降 15～25 个百分点 | 不采用 |
+| Window size 256 → 128 → 64 bytes | Harder to dilute | CVE recall dropped 83.4% → 81.6% → 78.5% | Kept middle ground (128) |
+| Dual windows (128 + 64) | Word-appending bypass fell 9% → 3% | Recall dropped 4–5 pp | Rejected |
+| Adversarial training (worst rewrite each epoch) | No clear gain | Slower training | Rejected |
+| Drop ambiguous attacks (602 samples) | Slightly fewer FPs on similar benigns (only 46 test cases) | Recall on that attack style fell 15–25 pp | Rejected |
 
-**模棱两可的数据怎么办？** 像 `http://127.0.0.1:3000/ui` 这样的值，是不是攻击要看它出现在哪里。我们原先猜测应该把它们的分量降到 0.3，实验结果是和满分量没有差别，所以保持最简单的做法：正常保留。真正的解决办法在网关：结合字段的用途来判断，而不是只看内容。
+**What about ambiguous samples?** Whether a value like `http://127.0.0.1:3000/ui` is an attack depends on where it appears. We hypothesized downweighting them to 0.3 would help; experiments showed no difference from full weight, so we kept the simplest rule: retain them normally. The real fix belongs in the gateway, using field semantics rather than raw string content alone.
 
 ---
 
-## 十一、训练 `v6` 之前的数据体检：8 个新问题
+## 11. Pre-v6 data health check: 8 new issues
 
-训练 `v6` 之前，我们先不碰模型，只问一个问题：**辛苦找来的数据，到底有多少真的进了训练集？** 于是给流水线加了一本"账本"：每丢一条攻击，都要写明原因。
+Before training `v6`, we did not touch the model. Instead we asked one question: **of all the data we worked hard to collect, how much actually made it into the training set?** We added an accounting ledger to the pipeline: every dropped attack had to record its reason and count.
 
 ```mermaid
 flowchart LR
-    A["找来的攻击"] --> B{"每一步都记账"}
-    B -->|"留下"| C["训练集"]
-    B -->|"丢掉"| D["写明原因和条数"]
-    D --> E["挑最大的几笔，<br/>打印出来看"]
-    E -->|"丢错了"| F["修规则，<br/>加一道自动检查"]
+    A["Collected attacks"] --> B{"Log every stage"}
+    B -->|"Kept"| C["Training set"]
+    B -->|"Dropped"| D["Record reason & count"]
+    D --> E["Inspect the largest drops"]
+    E -->|"Wrongly dropped"| F["Fix rule and add<br/>automated check"]
     F --> B
 ```
 
-### 问题 28：最稀有的攻击，被当成"证据不足"扔掉
+### Issue 28: Rarest attacks discarded as "insufficient evidence"
 
-- **看到什么**：账本显示，2,186 条最稀有的新攻击没进训练集，考卷里却有。
-- **为什么**：规则认为"没有熟悉的写法 = 证据不足"。可稀有攻击本来就没有熟悉的写法。
-- **怎么办**：来源已经写明载荷的，不再要求它长得像已知攻击。
+- **What we saw**: The ledger showed 2,186 of our rarest newly collected attacks never entered training, even though they appeared in exams.
+- **Why**: A rule treated "matches no familiar attack syntax" as "insufficient evidence." By definition, rare attacks rarely match familiar syntax.
+- **Fix**: When the upstream source explicitly identifies the payload field, stop requiring it to look like a previously known attack.
 
-### 问题 29：915 条不同的攻击，被认成同一条
+### Issue 29: 915 distinct attacks collapsed into one
 
-- **看到什么**：GitHub 安全测试里有一组 915 条，只留下 5 条。
-- **为什么**：去重时会把引号里的内容遮住。攻击放在 JSON 里时，整条攻击都在引号里，遮住之后全都一样。
-- **怎么办**：直接比较攻击本身。这个来源的留存率从 71% 升到 93%，Metasploit 从 79% 升到 95%。
+- **What we saw**: Out of a batch of 915 attacks from GitHub security tests, only 5 survived deduplication.
+- **Why**: Deduplication masked quoted string literals. When payloads sat inside JSON strings, the entire payload sat inside quotes, so masking made all 915 identical.
+- **Fix**: Compare the attack payloads themselves. Retention for that source jumped from 71% to 93%, and Metasploit retention rose from 79% to 95%.
 
-### 问题 30：名额不够时，随机扔掉
+### Issue 30: Random dropping when quota ran short
 
-- **看到什么**：某个位置的正常样本不够时，会裁掉一些攻击来配平，裁谁全凭运气。
-- **怎么办**：先裁复制品，再裁数量最多的来源，稀有的最后动。
+- **What we saw**: Whenever a field location lacked enough benign samples to maintain balance, excess attacks were trimmed at random.
+- **Fix**: Drop near-duplicates first, then trim the largest sources, touching rare attacks last.
 
-### 问题 31：有些网址，只在被攻击时出现过
+### Issue 31: URLs that only ever appeared under attack
 
-- **看到什么**：把攻击网址里的注入部分切掉，剩下的干净网址仍有约 7% 报警。
-- **为什么**：这些网址只有约 10% 也以正常样子出现过。模型记住的是网址，不是攻击。
-- **怎么办**：每个被攻击过的网址，都补一条干净的。覆盖率从 10% 升到 99.9%。
+- **What we saw**: Stripping the injection payload out of attack URLs still left ~7% of the clean bare URLs triggering alarms.
+- **Why**: Only ~10% of those URLs had ever appeared as benign traffic. The model memorized the URL paths instead of the attack.
+- **Fix**: Add a clean benign copy of every attacked URL. Coverage jumped from 10% to 99.9%.
 
-### 问题 32：换个格式，正常内容就被拦
+### Issue 32: Changing the encoding got benign text blocked
 
-这是影响最大的一个，而且**以前所有的考卷都测不出来**。
+This had the largest practical impact, and **none of our prior exams could detect it**.
 
-- **看到什么**：我们手写了一份正常内容清单来测 `v5`。GBK 编码的中文 42% 被拦，windows-1251 编码的俄文 100% 被拦，PHP 序列化数据 80% 被拦。同样的文字用 UTF-8 编码，一条都不拦。
-- **为什么**：看看训练集里这些格式各有多少条：
+- **What we saw**: We hand-wrote a checklist of benign values and scored `v5` on it. GBK-encoded Chinese was blocked 42% of the time, windows-1251 Russian 100%, and PHP serialized data 80%. Encode the exact same text in UTF-8, and zero were blocked.
+- **Why**: Counting each format in the training set made the cause obvious:
 
-| 格式 | 正常 | 攻击 | 现实中的正常用途 |
+| Format | Benign | Attack | Everyday benign usage |
 | --- | ---: | ---: | --- |
-| `%uXXXX` | 1 | 466 | 老网站的 JavaScript `escape()` |
-| PHP 序列化 | 12 | 861 | WordPress 设置、购物车 |
-| 不是 UTF-8 | 225 | 1,916 | 老网站的中文、俄文、日文 |
-| 带 `DOCTYPE` | 81 | 622 | 网页、SVG 图标、苹果配置文件 |
+| `%uXXXX` | 1 | 466 | Legacy JavaScript `escape()` |
+| PHP serialized | 12 | 861 | WordPress settings, shopping carts |
+| Non-UTF-8 | 225 | 1,916 | Legacy Chinese, Russian, Japanese websites |
+| Contains `DOCTYPE` | 81 | 622 | HTML pages, SVG icons, Apple plists |
 
-  模型学到的是"格式奇怪 = 攻击"。
+  The model had learned "unusual format = attack."
 
-- **怎么办**：把真实的正常内容换成这些格式，放进训练集。文字换编码，JSON 改写成 PHP 格式。再单独做一份考卷 `eval_formats`。
-- **怎么防止再发生**：自动检查这几种格式，攻击占比超过 75% 就不通过。
+- **Fix**: Convert real benign traffic into these formats (transcode prose into legacy encodings, rewrite JSON as PHP serialized strings) and add them to training. Build a dedicated exam, `eval_formats`, for them.
+- **Prevention**: Automated gate fails the build if attack share exceeds 75% in any of these formats.
 
-### 问题 33：补了正常的 PHP，攻击就能藏进 PHP
+### Issue 33: Adding benign PHP let attacks hide inside PHP
 
-- **看到什么**：补完正常的 PHP 数据，误报降了，但藏在 PHP 数据里的攻击，检出率从 99.8% 掉到 92.3%。
-- **为什么**：模型从"PHP 都是坏的"变成了"PHP 都是好的"，还是没有看内容。
-- **怎么办**：正常的和攻击都要补。把训练集里的攻击也放进这些格式，检出率回到 97.1%（直接发送时是 98.3%）。
+- **What we saw**: Adding benign PHP data cut false positives, but recall on attacks embedded inside PHP serialized payloads dropped from 99.8% to 92.3%.
+- **Why**: The model simply flipped from "all PHP is bad" to "all PHP is good" — still not reading the payload.
+- **Fix**: Add both sides. Wrap training attacks in those same formats as well; recall bounced back to 97.1% (versus 98.3% sent raw).
 
-> **教训：只补一边，就是换个方向抄近道。** 让格式和答案无关，两边都得有。
+> **Lesson: fixing only one side just creates a shortcut in the opposite direction.** To make a format label-neutral, both benigns and attacks must appear in it.
 
-### 问题 34：训练集里，一个短数字都没有
+### Issue 34: Zero short numbers in the entire training set
 
-- **看到什么**：`v6` 第一版在"难分辨的正常请求"上，误报从 0.21% 升到 1.72%。查下来，一个种子新增的 122 次误报里，116 次是同一个 cookie 值 `0:`。
-- **为什么**：顺着查才发现，训练集里**短数字的正常样本是 0 条**，而真实流量里到处都是。三条规则各自都有道理，合在一起却把它们清空了：
+- **What we saw**: The first `v6` candidate saw hard-benign FPR jump from 0.21% to 1.72%. Inspecting one seed revealed that 116 of its 122 new false positives came from a single cookie value: `0:`.
+- **Why**: Checking the training set turned up **zero short numeric benign values**, even though real traffic is full of them. Three rules — each sensible in isolation — combined to wipe them out completely:
 
 ```mermaid
 flowchart LR
-    A["真实流量：<br/>前 12 万条请求里<br/>16,832 种短数字"] --> B["去重：所有数字<br/>算同一种，最多 5 条"]
-    B --> C["过滤：少于<br/>3 个字符的跳过"]
-    C --> D["配平：优先<br/>15～600 字符"]
-    D --> E["训练集：0 条"]
+    A["Real traffic:<br/>16,832 short-number shapes<br/>in first 120k requests"] --> B["Dedup: all numbers<br/>collapse to 1 shape, cap 5"]
+    B --> C["Filter: skip values<br/>under 3 chars"]
+    C --> D["Balancing: prefer<br/>15-600 chars"]
+    D --> E["Training set: 0"]
 ```
 
-- **怎么办**：从真实流量里取最常见的短值，每种写法最多 40 个，最后进训练集 1,616 个。普通数字的误拦从 `v5` 的 23% 降到 0%。
-- **说明**：我们一开始猜是"考题不能进训练集"的规则删掉的，核实后发现只有 7 个是这个原因。**猜测要先核实，再动手修。**
+- **Fix**: Sample the most frequent short values from real traffic (capped at 40 per shape), adding 1,616 values to training. False positives on plain numbers dropped from 23% in `v5` to 0%.
+- **Note**: Our initial hunch blamed the exam-leakage exclusion rule, but checking showed only 7 values were excluded for that reason. **Verify hypotheses before patching.**
 
-### 问题 35：一个错误，被数成了 116 个
+### Issue 35: One mistake counted 116 times
 
-- **看到什么**：上面那次误报，误差范围显示"明显变差"。
-- **为什么**：统计时把 116 个请求当成互不相关的。其实它们来自同一个网站、同一个 cookie。
-- **怎么办**：计算误差时，同一个网站的请求绑在一起；报告里另外列出**有几个不同的值**。
-- **还剩下的**：最终的 `v6` 在这份考卷上仍有 1.07% 误报，主要是另一个网站的 cookie 值 `||`。它本身也是攻击常用的符号，再加数据也教不会。后来改用规则解决：解码后不足 4 个字符的值，模型不判断，交给引擎。误报降到 0.28%。
+- **What we saw**: On the regression above, confidence intervals flagged a "statistically significant degradation."
+- **Why**: The interval treated those 116 requests as independent observations, when in reality they all came from one site and one repeated cookie.
+- **Fix**: Cluster requests from the same site together when computing error bars, and also report **how many distinct values** caused the false positives.
+- **What remained**: Final `v6` still had 1.07% FPR on this exam, driven mostly by another site's cookie value `||`. Because `||` is also a core injection operator, more training data cannot make it unambiguous. We solved it with a rule instead: values shorter than 4 characters after decoding skip the ML model and fall back to the rule engine, cutting FPR to 0.28%.
 
-### 顺带补上的四个漏洞
+### Four more gaps closed along the way
 
-| 问题 | 怎么办 |
+| Issue | Fix |
 | --- | --- |
-| 旧模型见过新考卷：1,051 道"没见过的来源"的题，`v5` 训练时见过 472 道，直接比会高估旧模型 | 用旧数据去掉这几个来源，重训一个公平的对照 |
-| 不知道差多少才算进步 | 每次比较都给出误差范围，把种子、考题和阈值的波动都算进去 |
-| 新加的短值里有 58 个和外部考卷相同 | 自动检查当场拦下，没有开始训练；新加的样本也要过同一道筛选 |
-| 数据构建最后一步失败，训练却照样开始了：只检查了质量报告，没检查构建是否成功 | 每一步都要成功退出，才开始下一步 |
+| Old model had seen the new exam: out of 1,051 "unseen source" exam items, `v5` had trained on 472, inflating its score in direct comparison | Retrain a fair baseline on the old dataset with those sources removed |
+| Unclear how large a difference counts as real progress | Report error bars on every comparison, incorporating seed, exam, and threshold variance |
+| 58 of the newly added short values overlapped external exams | Automated leakage gate caught and blocked training immediately; new samples must pass the exact same filters |
+| Training started even though the final dataset-build step failed: the runner checked only the quality report, not build exit status | Require every stage to exit 0 before advancing to the next |
 
 ---
 
-## 十二、给下次训练的检查清单
+## 12. Checklist for the next training run
 
-**训练之前**
+**Before training**
 
-- [ ] 只看位置、只看长度的模型，考不出高分
-- [ ] 每个来源都同时有攻击和正常样本，没有来源占比过大
-- [ ] 每条过滤规则都打印了删除数量，并且抽查了 20 条被删的内容
-- [ ] 训练和考卷用的是同一套过滤规则
-- [ ] 自己生成的数据只在训练集里
-- [ ] 每一类攻击在训练集和考卷里都有，没有整批落在一边
-- [ ] 攻击和正常样本都按"写法"去了重
-- [ ] 看过账本：每个来源丢了多少攻击、为什么丢
-- [ ] 每种特殊格式里，攻击和正常样本都有
-- [ ] 最普通的值（数字、单词、`true`）在训练集里也有
-- [ ] 数据构建、检查、训练，每一步都成功退出才进入下一步
+- [ ] Location-only and length-only baselines cannot score high
+- [ ] Every source contains both attacks and benigns, and no single source dominates
+- [ ] Every filtering rule prints how many rows it dropped, and 20 dropped rows were spot-checked
+- [ ] Training and exams use the exact same filtering rules
+- [ ] Self-generated data goes into training only
+- [ ] Every attack class appears in both training and exams (no entire batch stranded on one side)
+- [ ] Both attacks and benigns are deduplicated by structural shape
+- [ ] Reviewed the pipeline ledger: how many attacks each source lost and why
+- [ ] Every special format contains both attacks and benigns
+- [ ] Everyday common values (numbers, plain words, `true`) exist in the training set
+- [ ] Dataset build, validation checks, and training each require a clean exit before the next step starts
 
-**训练之后**
+**After training**
 
-- [ ] 至少 3 个随机种子
-- [ ] 新旧版本做了同一份考卷
-- [ ] 阈值按请求定，不按字段定
-- [ ] 和最简单的基线、现有引擎都比过
-- [ ] 单独统计了"训练集没有近似样本"的题
-- [ ] 差距超出了误差范围，才说是进步或退步
-- [ ] 用正常内容清单测过各种格式和短值
-- [ ] 扮演攻击者试过大小写、注释、追加单词
+- [ ] At least 3 random seeds
+- [ ] Old and new versions evaluated on the exact same exam
+- [ ] Thresholds calibrated per request, not per field
+- [ ] Compared against both the simplest baseline and the existing rule engine
+- [ ] Reported recall separately on novel items (no near-duplicate in training)
+- [ ] Only claim gains or regressions that exceed the error bars
+- [ ] Tested benign formats and short values with the benign checklist
+- [ ] Red-teamed with case changes, comments, and appended ordinary words
 
-**写结论之前**
+**Before writing conclusions**
 
-- [ ] 亲眼看过至少 50 条错题，也看过决定阈值的那几十条正常请求
-- [ ] 确认错题的答案本身是对的
-- [ ] 区分了"实测"和"目标"
-- [ ] 写明了局限和没有验证的部分
+- [ ] Personally read at least 50 missed attacks and the few dozen benign requests setting the threshold
+- [ ] Verified that the ground-truth labels on the misses are actually correct
+- [ ] Clearly separated measured results from design targets
+- [ ] Documented limitations and untested scenarios
 
 ---
 
-> **上一篇**：[05. 行业启发、统一评测框架与路线图](./05-industry-insights-and-roadmap.md) · **返回**：[文档中心首页](./README.md)
+> **Previous**: [05. Industry Insights, Unified Evaluation Framework, and Roadmap](./05-industry-insights-and-roadmap.md) · **Back**: [Docs home](./README.md)
