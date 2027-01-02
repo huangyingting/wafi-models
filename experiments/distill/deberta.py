@@ -24,6 +24,7 @@ OUT = WORK / "distill"
 TOKENS = "microsoft/deberta-v3-xsmall"  # every DeBERTa-v3 size reads the same tokens
 WINDOW, OVERLAP = 510, 64  # tokens, without the two special ones
 WIDTHS = np.array([48, 128, 512])  # few groups: launching many small ones costs more than the padding
+SCORE_WIDTHS = np.array([8, 16, 24, 32, 48, 64, 96, 128, 192, 256, 384, 512])  # scoring has enough windows to fill each
 TRAIN_WINDOWS = 12  # of one value per step
 PLAIN_TOKENS = 30000  # steps with more recompute activations, which the base size could not hold in 94 GB
 
@@ -106,7 +107,8 @@ class Tokens:
     def run(self, model, windows, budget, save=False):
         """Scores of windows, in rectangles of similar length. `budget`: tokens per rectangle."""
         size = self.size[windows] + 2
-        width = WIDTHS[np.searchsorted(WIDTHS, size)]
+        widths = WIDTHS if model.training else SCORE_WIDTHS
+        width = widths[np.searchsorted(widths, size)]
         order = np.argsort(width, kind="stable")
         out = []
         for w in np.unique(width):
