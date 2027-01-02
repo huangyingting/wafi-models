@@ -1,19 +1,20 @@
 {
-  "name": "j2_shape_slide",
-  "replaces": "n1_feed",
+  "name": "u1_k2data",
+  "replaces": "j2_shape_slide",
   "recipe": {
     "benign": "all",
     "benign_per_epoch": 600000,
-    "hard_share": 0.2,
+    "hard_share": 0.4,
     "freq_power": 0.5,
     "length_power": 0.0,
     "attack_repeat": 1,
     "class_power": 0.0,
     "source_power": 0.0,
     "repeat_cap": 8,
-    "augment": 0.0,
-    "copies": "augmented",
-    "even_copies": false,
+    "augment": 0.1,
+    "copies": "hosted",
+    "plain_last": 0,
+    "even_copies": true,
     "window": 512,
     "overlap": 256,
     "lowercase": true,
@@ -47,6 +48,8 @@
     "slide": true,
     "holes": 0.0,
     "place": false,
+    "spot": 0.0,
+    "syntax": 0.0,
     "byte_fold": false,
     "head": "both",
     "bag": true,
@@ -59,5 +62,5 @@
     "dense": 0.0,
     "init": ""
   },
-  "score": 91.791
+  "score": 92.332
 }
