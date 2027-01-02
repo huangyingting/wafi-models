@@ -80,6 +80,9 @@ class Recipe:
     def table(self, data, lengths, views):
         return Values(data, lengths, self, views)
 
+    def data(self):
+        return Data(self)
+
 
 class Student(nn.Module):
     def __init__(self, r):
@@ -267,10 +270,19 @@ class Data:
             value[swap] = first[ids[swap]] + (rng.random(swap.sum()) * count[ids[swap]]).astype(int)
         return ids, value
 
+    def loss(self, z, rows, values):
+        """Outputs of a batch against the labels. `rows` is on the device, `values` are the numbers of the values that were read."""
+        r, y = self.r, self.y[rows]
+        bce = F.binary_cross_entropy_with_logits(z[:, 0], y * (1 - 2 * r.smooth) + r.smooth, reduction="none")
+        if r.focal:
+            bce = (1 - torch.exp(-bce)) ** r.focal * bce
+        return (bce * (1 + (r.attack_weight - 1) * y)).mean() + r.aux * F.binary_cross_entropy_with_logits(z[:, 1:], self.lang[rows])
+
 
 def train(data, seed, fold=None, log=None):
     """One model. `fold` removes the attacks of one group of sources."""
     r, t = data.r, data.t
+    data.fold = fold
     torch.manual_seed(seed)
     model = r.model().to(DEVICE)
     rows = data.rows if fold is None else data.rows[t["fold"][data.rows] != fold]
@@ -292,13 +304,9 @@ def train(data, seed, fold=None, log=None):
         for part in np.array_split(np.arange(len(ids)), steps):
             z = data.train.forward(model, value[part], r.drop)
             at = torch.as_tensor(ids[part], device=DEVICE)
-            y = data.y[at]
-            bce = F.binary_cross_entropy_with_logits(z[:, 0], y * (1 - 2 * r.smooth) + r.smooth, reduction="none")
-            if r.focal:
-                bce = (1 - torch.exp(-bce)) ** r.focal * bce
-            loss = (bce * (1 + (r.attack_weight - 1) * y)).mean() + r.aux * F.binary_cross_entropy_with_logits(z[:, 1:], data.lang[at])
+            loss = data.loss(z, at, value[part])
             if hasattr(model, "extra_loss"):
-                loss = loss + model.extra_loss(y)
+                loss = loss + model.extra_loss(data.y[at])
             opt.zero_grad(set_to_none=True)
             loss.backward()
             torch.nn.utils.clip_grad_norm_(model.parameters(), 2.0, error_if_nonfinite=True)

@@ -16,7 +16,7 @@ from safetensors import safe_open
 from safetensors.torch import save_file
 
 from common import OUT, WORK
-from lib import DEVICE, Data, Recipe, Referee, exam_scores, holdout_scores, train
+from lib import DEVICE, Recipe, Referee, exam_scores, holdout_scores, train
 
 CHAMPION = Path(__file__).with_name("champion.json")
 RUNS = OUT / "runs"
@@ -36,7 +36,7 @@ def run_seed(name, recipe, seed, data, runs=RUNS):
             assert type(recipe)(**json.loads(str(f["recipe"]))) == recipe, f"{name} was trained with another recipe"
             assert str(f["data_id"]) == data_id(), f"{name} was trained on other data"
             return {k: f[k] for k in ("val", "val_long", "val_fold", "hold")}, data
-    data = data or Data(recipe)
+    data = data or recipe.data()
     path.parent.mkdir(parents=True, exist_ok=True)
     log = lambda text: print(name, text, flush=True)
     start = time.monotonic()

@@ -1,4 +1,4 @@
-"""How many attacks are still found once they are hidden in harmless content. All three paths, same attacks and same padding.
+"""How many attacks are still found once they are hidden in harmless content. All paths, same attacks and same padding.
 
     hide.py student:a3_freq cnn:j2_shape_slide transformer:g1_mix ...
 
@@ -11,6 +11,7 @@ Models get raw bytes only. Recipes with decoded input would also see decoded cop
 """
 import json
 import sys
+from pathlib import Path
 
 import numpy as np
 import torch
@@ -23,7 +24,11 @@ from common import OUT as SHARED
 from common import WORK
 from lib import DEVICE, Recipe, Referee
 
-PATHS = {"student": (Recipe, SHARED), "cnn": (CnnRecipe, CNN), "transformer": (TransformerRecipe, OUT)}
+sys.path.append(str(Path(__file__).parents[1] / "distill"))
+from distill import OUT as DISTILL
+from distill import DistillRecipe
+
+PATHS = {"student": (Recipe, SHARED), "cnn": (CnnRecipe, CNN), "transformer": (TransformerRecipe, OUT), "distill": (DistillRecipe, DISTILL)}
 TRAINED, NEW = ("real", "words", "form", "run"), ("letters", "json")
 SIZES = 1024, 8192
 COUNT = 2000
