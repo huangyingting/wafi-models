@@ -17,7 +17,7 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent / "distill"))
 from close import PATHS
 from common import WORK
-from lib import BUDGETS, CLASSES, REPEATS, Referee
+from lib import BUDGETS, CLASSES, REPEATS, Referee, by_request
 from run import data_id, mean
 
 REPORT = HERE.parents[1] / "reports/waf_attack_every_run_v1.json"
@@ -149,6 +149,21 @@ def teachers():
     return out
 
 
+def teachers_before():
+    """Detection of the selection half before and after the teacher got the feed of the small models. Every request counts."""
+    r, out = Referee(), {}
+    with np.load(WORK / "student/exam.npz") as f:
+        fields, counts = f["fields"], f["counts"]
+    old = np.load(WORK / "distill/old_deberta_exam.npy").mean(0)  # two seeds averaged, one score per value
+    runs = {"deberta-v3-xsmall, one field of each benign request": [by_request(old, fields, counts)], "t2_pad3": [x["val"] for x in load("student", "t2_pad3").values()]}
+    for name, file in {"deberta-v3-xsmall": "deberta_partial", "deberta-v3-base": "deberta_base_partial"}.items():
+        with np.load(WORK / f"distill/{file}.npz") as f:
+            runs[name] = [f["seed1"]]
+    for name, seeds in runs.items():
+        out[name] = {str(b): round(float(np.mean([100 * (r.weight[0].T @ (val[r.attack] > r.cutoff(val[r.benign], b, None))).mean() for val in seeds])), 2) for b in BUDGETS}
+    return out
+
+
 def pilots():
     """The small experiments before the four paths: all classes with 512-byte windows, then Shell alone. They have their own exam and referee."""
     old = json.loads((WORK / "input512/report.json").read_text())
@@ -159,7 +174,8 @@ def pilots():
             b = c[budget]
             rows.append(dict(name=name, seeds=c["seeds"], budget=budget, recall=pct(b["attacks"]), fpr=pct(b["benign"]), unseen=pct(b["new_source"]), novel=pct(b["novel"]),
                              long_miss=pct(b["over_512"]["long_target_misses"]), cpu_p50_ms=round(c["cpu"]["request"]["p50_us"] / 1000, 3), cpu_p95_ms=round(c["cpu"]["request"]["p95_us"] / 1000, 3)))
-    out = dict(input512=dict(rows=rows, paired_at_0_5=old["paired"]))
+    aligned = {name: {k: [round(v, 2) for v in c["0.005"]["retrospective_roc_interpolated"][k]["per_seed"]] for k in ("attacks", "new_source", "novel")} for name, c in old["conditions"].items()}
+    out = dict(input512=dict(rows=rows, paired_at_0_5=old["paired"], aligned_at_0_5=aligned))
     number = lambda x: round(float(x), 4) if re.fullmatch(r"-?[\d.]+(e-?\d+)?", x) else x or None
     for name in "pilot", "full", "train", "ablate", "cascade":
         with open(WORK / f"shell{name}/comparison.csv") as f:
@@ -215,7 +231,7 @@ def main():
     doc = dict(model_family="waf_attack", artifact="every_run", version=1, dataset_snapshot_id="20261231_v3.4", data=data_id(),
                metric="Percent. score: mean of select_macro and holdout_macro at 0.1% and 0.5% of benign requests alarmed, every request counts. caps: the same when one value "
                       "counts at most that many times. difference: caps 10, this run minus the champion of its time. select_class and holdout_class follow `classes`.",
-               classes=NAMES, exam=exam(), unfinished={k: dict(loss=loss.get(k)) for k in unfinished}, teachers=dict(scores=teachers(), loss={
+               classes=NAMES, exam=exam(), unfinished={k: dict(loss=loss.get(k)) for k in unfinished}, teachers=dict(scores=teachers(), select_macro_every_request=teachers_before(), loss={
                    k.split(":")[1]: v for k, v in loss.items() if k.startswith("distill:deberta")}), pilots=pilots())
     text = json.dumps(doc, indent=1, ensure_ascii=False)[:-2]
     REPORT.write_text(text + ',\n "runs": [\n' + ",\n".join("  " + json.dumps(r, ensure_ascii=False) for r in rows) + "\n ]\n}\n")

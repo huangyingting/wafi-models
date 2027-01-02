@@ -428,6 +428,8 @@ def shell_page(doc):
                       each(r["recall"]), each(r["fpr"], 3), each(r["unseen"]), each(r["novel"]), each(r["long_miss"]), num(r["cpu_p50_ms"], 3), num(r["cpu_p95_ms"], 3)] for r in x["rows"]], 3))
     text.append("两两比较，误报预算 0.5%，单位百分点，方括号是 95% 区间：\n\n" + table(["谁减谁", *[parts[k] for k in ("attacks", "new_source", "novel", "benign")]], [[f"`{k}`", *[f"{signed(v[m]['mean_pp'])} {span(v[m]['ci95_pp'])}" for m in (
         "attacks", "new_source", "novel", "benign")]] for k, v in x["paired_at_0_5"].items()]))
+    text.append("把误报都对齐到 0.5% 再比，每格是各个种子的成绩，括号里是平均。对应的图在 [12 篇第 8.1 节](../12-training-playbook.md#81-起点四种模型一起比却比不清楚)。\n\n" + table(["做法", "种子", *[parts[k] for k in ("attacks", "new_source", "novel")]], [
+        [f"`{r['name']}`", " ".join(map(str, r["seeds"])), *[f"{each(v[k])}（{num(sum(v[k]) / len(v[k]))}）" for k in ("attacks", "new_source", "novel")]] for r in x["rows"] if float(r["budget"]) == 0.005 for v in [x["aligned_at_0_5"][r["name"]]]], 2))
     text.append("## 2. Shell：看最可疑的字段，还是看整条请求\n\n从这里开始只有 Shell 对正常，种子 71。训练 14,490 条请求，其中攻击 2,490 条；考卷 1,415 条攻击、13,251 条正常请求，另外 7,083 条正常请求定阈值。新来源攻击 408 条，长攻击 71 条。\n")
     text.append(pilot_table(p["shell_pilot"]["rows"], "model", PILOT["shell_pilot"]))
     text.append("## 3. Shell：注意力能不能跨字段看\n\n同一个小 Transformer，只改注意力的边界。一个窗口 1,024 个 token。\n")

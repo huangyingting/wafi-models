@@ -229,6 +229,10 @@ flowchart TD
 | CPU P50 / P95，毫秒 | **2.83 / 11.86** | 3.54 / 15.53 | 4.22 / 19.15 | 2.95 / 12.61 | 4.60 / 21.49 |
 | CPU 和起点比，上限 1.5 | **1.15 / 1.17** | 1.44 / 1.53 | 1.71 / 1.89 | 1.20 / 1.25 | 1.86 / 2.12 |
 
+![加层加头的四组做法：封顶分比 k2 高多少，CPU 是起点的几倍](assets/transformer-path/06-more-attention.png)
+
+**怎么看：** 越往右越慢，越往上越好，粉色区域超过了 CPU 上限。唯一能确定更好的 `n4_l4h8`（3 层注意力、8 个头）在粉色里，旁边不改结构的“两个 `k2` 取平均”也能到同样的高度。
+
 **`k2` 不换。** `n4_l4h8` 是唯一分数明显更好的，但两条线都超了：
 
 - **CPU 比 `k2` 多 63%（P50）到 81%（P95）。** 这是训练前就知道的，跑它只为看趋势。
@@ -394,7 +398,7 @@ CUDA_VISIBLE_DEVICES= py cpu.py k2_splicehard
 py report.py                             # 汇总正式结果
 ```
 
-在仓库根目录重画本文的图：
+在仓库根目录重画本文的图（第 8.1 节那张见[附录 D](#附录-d脚本和结果文件)）：
 
 ```bash
 uv run --no-sync --with matplotlib python experiments/transformer/figures.py
@@ -559,9 +563,17 @@ uv run --no-sync --with matplotlib python experiments/transformer/figures.py
 | `hide.py` | 抗填充测试，三条路径共用 |
 | `close.py` | 确认集、外部套件、更严的检出算法 |
 | `cpu.py` | 单线程 CPU 耗时 |
-| `report.py`、`figures.py` | 汇总正式结果，画图 |
+| `report.py`、`figures.py` | 汇总正式结果，画本文的图 |
+| `every_run.py`、`every_run_tables.py` | 汇总每次测试的全部数字，生成 [`data/`](data/README.md) 下的表 |
+| `overview_figures.py` | 画跨模型的图：[12 篇](12-training-playbook.md)、[11 篇](11-distillation-and-teacher.md)和本文第 8.1 节。**只读仓库里的报告，谁都能重画** |
 
 生成嵌入版和填充版样本的是 `experiments/cnn/splice.py`。
+
+重画跨模型的图，在仓库根目录：
+
+```bash
+uv run --no-sync --with matplotlib python experiments/transformer/overview_figures.py
+```
 
 正式结果：
 
