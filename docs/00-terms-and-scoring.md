@@ -2,7 +2,7 @@
 
 **English** · [中文](zh/00-terms-and-scoring.md)
 
-Documents 08 through 14, the [round-by-round logs](rounds/student.md), and the [data tables](data/README.md) all use the same terminology and scoring rules, collected here in one place. **Come back here whenever you hit an unfamiliar term—no need to read this page cover to cover.**
+Documents 01 through 07, the [round-by-round logs](rounds/student.md), and the [data tables](data/README.md) all use the same terminology and scoring rules, collected here in one place. **Come back here whenever you hit an unfamiliar term—no need to read this page cover to cover.**
 
 ---
 
@@ -44,7 +44,7 @@ Documents 08 through 14, the [round-by-round logs](rounds/student.md), and the [
 
 ## 2. Exams and What Each One Is For
 
-**Used across the four paths (Documents 08–13):**
+**Used across the four paths (Documents 01–07):**
 
 | Exam | Size | Purpose | When inspected |
 |---|---|---|---|
@@ -56,7 +56,7 @@ Documents 08 through 14, the [round-by-round logs](rounds/student.md), and the [
 
 The selection half and confirmation half are two disjoint halves of the same validation pool split by site, so every site appears in only one half.
 
-**Built into the dataset** (`wafi-datasets`, referenced in Documents 02, 04, 06, and 14):
+**Built into the dataset** (`wafi-datasets`, referenced in Documents 03, 09, 11, and 13):
 
 | Name | Description |
 |---|---|
@@ -116,7 +116,7 @@ Confidence intervals are computed by bootstrap resampling sites (or source group
 
 **Stopping rule**: All planned directions have been tested, and the last 5 consecutive recipes failed to win.
 
-The rules above are the **final version**. They were revised six times along the way; see [Document 13, Section 3](13-how-we-got-here.md#3-locking-the-rules-before-walking-each-path) for what prompted each revision.
+The rules above are the **final version**. They were revised six times along the way; see [Document 02, Section 3](02-how-we-got-here.md#3-locking-the-rules-before-walking-each-path) for what prompted each revision.
 
 ---
 

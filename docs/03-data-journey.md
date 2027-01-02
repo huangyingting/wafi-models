@@ -1,8 +1,8 @@
-# 14. The Data Journey: What We Saw, Why We Changed It, and What Happened Next
+# 03. The Data Journey: What We Saw, Why We Changed It, and What Happened Next
 
-**English** · [中文](zh/14-data-journey.md)
+**English** · [中文](zh/03-data-journey.md)
 
-> [Docs home](README.md) · [Playbook & conclusions](12-training-playbook.md) · [Model journey](13-how-we-got-here.md) · [Data journey](14-data-journey.md) · [Terms & scoring](00-terms-and-scoring.md)
+> [Docs home](README.md) · [Playbook & conclusions](01-training-playbook.md) · [Model journey](02-how-we-got-here.md) · [Data journey](03-data-journey.md) · [Terms & scoring](00-terms-and-scoring.md)
 
 **Most of the performance came from data, not architecture.** Even after the dataset snapshot was frozen, simply changing how benign samples were fed lifted capped scores by 14 to 23 points; switching architectures was worth only a fraction of a point to two points.
 
@@ -12,7 +12,7 @@ This document walks chronologically through how the dataset reached its current 
 - The first half (Sections 1–4) modified **the dataset itself**: `v1.0` through `v3.4`, 10 versions built across 2026-12-30 and 2026-12-31.
 - The second half (Section 6) froze the snapshot and changed **how training consumed it**, starting 2027-01-01.
 
-Individual deep-dives live in [Doc 06](06-troubleshooting-casebook.md), the model thread in [Doc 13](13-how-we-got-here.md), and terminology in [Doc 00](00-terms-and-scoring.md).
+Individual deep-dives live in [Doc 13](13-troubleshooting-casebook.md), the model thread in [Doc 02](02-how-we-got-here.md), and terminology in [Doc 00](00-terms-and-scoring.md).
 
 ```mermaid
 flowchart TD
@@ -198,7 +198,7 @@ The sections above describe what we *intended* to change; this table reports **m
 - **Two structural gaps remained** and later showed up as model weaknesses: two sources still supply 70% of all attacks, and attacks over 512 bytes remain in the low hundreds.
 - **The bottom row explains why parameter names stay hidden by default.** Reaching 0.92 AUC from parameter names alone means identifying data sources, not attacks.
 
-Numbers come from `reports/waf_attack_data_versions_v1.json`, computed by `experiments/dataset/versions.py`. Format counts differ slightly from Doc 06 due to stricter matching rules adopted later. Snapshots prior to `v3.0` were not archived on disk; only commit-log figures survive.
+Numbers come from `reports/waf_attack_data_versions_v1.json`, computed by `experiments/dataset/versions.py`. Format counts differ slightly from Doc 13 due to stricter matching rules adopted later. Snapshots prior to `v3.0` were not archived on disk; only commit-log figures survive.
 
 ---
 
@@ -230,7 +230,7 @@ Each step was chosen by inspecting whatever false positives remained after the s
 - **What did not help.** Linear sampling by raw frequency, raising hard benign mining to 40% (on Student), and case/mutation augmentation did not beat `a3`.
 - **Does it generalize across models?** Applying the exact same feeding recipe added +14.3 on CNN, +22.8 on Transformer, and roughly +14 / +9 percentage points on DeBERTa's selection half. **This is a property of the data, not a quirk of one model.**
 
-Details in [Doc 08 §§5–6](08-student-path.md#5-where-the-baseline-actually-fell-short).
+Details in [Doc 04 §§5–6](04-student-path.md#5-where-the-baseline-actually-fell-short).
 
 ### 6.3 Padded samples: if the exam does not ask, you cannot see the hole
 
@@ -243,7 +243,7 @@ Details in [Doc 08 §§5–6](08-student-path.md#5-where-the-baseline-actually-f
 
 > **In hindsight, we had actually stumbled onto this earlier.** Student's very first round (`a6`) included "hide inside long text" augmentation and hit 80.2% worst-case padding recall — yet without a padding exam, we looked only at overall score and discarded it. **If your exam does not measure a skill, you will throw away the fix even when you find it.**
 
-Details in [Doc 10 §6](10-transformer-path.md#6-padding-short-attacks-hidden-in-long-content-bypassed-almost-everything).
+Details in [Doc 06 §6](06-transformer-path.md#6-padding-short-attacks-hidden-in-long-content-bypassed-almost-everything).
 
 ### 6.4 Synthesizing unlabeled text: stopped
 
@@ -253,7 +253,7 @@ Details in [Doc 10 §6](10-transformer-path.md#6-padding-short-attacks-hidden-in
 - **Outcome.** Identical inputs without a teacher **lost 3.39 points**; adding the teacher gained back 3.95 points — a wash, with worse padding resistance.
 - **Next step.** Slicing and remixing the data we already own adds zero new information. **Further gains require genuinely new data sources.**
 
-Details in [Doc 11](11-distillation-and-teacher.md).
+Details in [Doc 07](07-distillation-and-teacher.md).
 
 ---
 
@@ -319,4 +319,4 @@ Ranked by priority:
 
 ---
 
-[00 Terms & scoring](00-terms-and-scoring.md) · [12 Playbook & conclusions](12-training-playbook.md) · [13 Model journey](13-how-we-got-here.md) · [Docs home](README.md)
+[00 Terms & scoring](00-terms-and-scoring.md) · [01 Playbook & conclusions](01-training-playbook.md) · [02 Model journey](02-how-we-got-here.md) · [Docs home](README.md)

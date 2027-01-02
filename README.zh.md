@@ -19,13 +19,13 @@ Zero ML/LLM background required. The documents are in Chinese, in four layers fr
 
 | I want… | Read |
 | --- | --- |
-| The conclusions, what works, and the checklist for the next training | [**12. 训练经验总表**](docs/zh/12-training-playbook.md) |
-| How the **model** was chosen, step by step | [**13. 模型训练全程**](docs/zh/13-how-we-got-here.md) |
-| How the **data** was cleaned, why, and what each change brought | [**14. 数据处理全程**](docs/zh/14-data-journey.md) |
-| One model in depth: data, architecture, recipe, how to rerun | [08 Student](docs/zh/08-student-path.md) · [09 CNN](docs/zh/09-cnn-path.md) · [10 Transformer](docs/zh/10-transformer-path.md) · [11 Distillation & teacher](docs/zh/11-distillation-and-teacher.md) |
+| The conclusions, what works, and the checklist for the next training | [**01. 训练经验总表**](docs/zh/01-training-playbook.md) |
+| How the **model** was chosen, step by step | [**02. 模型训练全程**](docs/zh/02-how-we-got-here.md) |
+| How the **data** was cleaned, why, and what each change brought | [**03. 数据处理全程**](docs/zh/03-data-journey.md) |
+| One model in depth: data, architecture, recipe, how to rerun | [04 Student](docs/zh/04-student-path.md) · [05 CNN](docs/zh/05-cnn-path.md) · [06 Transformer](docs/zh/06-transformer-path.md) · [07 Distillation & teacher](docs/zh/07-distillation-and-teacher.md) |
 | The reasoning of every round, and every number | [`docs/rounds/`](docs/zh/rounds/student.md) · [`docs/data/`](docs/zh/data/README.md) |
 | Terms, exams and scoring rules | [**00. 用词、考卷和评分规则**](docs/zh/00-terms-and-scoring.md) |
-| Architecture and the released `v1`–`v6` models | [01 Architecture](docs/zh/01-architecture.md) · [02 Data](docs/zh/02-data-engineering.md) · [03 Algorithms](docs/zh/03-algorithms-and-training.md) · [04 Iterations](docs/zh/04-iterations-and-lessons.md) · [05 Roadmap](docs/zh/05-industry-insights-and-roadmap.md) · [06 Troubleshooting](docs/zh/06-troubleshooting-casebook.md) |
+| Architecture and the released `v1`–`v6` models | [08 Architecture](docs/zh/08-architecture.md) · [09 Data](docs/zh/09-data-engineering.md) · [10 Algorithms](docs/zh/10-algorithms-and-training.md) · [11 Iterations](docs/zh/11-iterations-and-lessons.md) · [12 Roadmap](docs/zh/12-industry-insights-and-roadmap.md) · [13 Troubleshooting](docs/zh/13-troubleshooting-casebook.md) |
 
 See also: [MODEL_CARD.md](MODEL_CARD.md) · [CONVENTIONS.md](CONVENTIONS.md) · [reports/README.md](reports/README.md)
 

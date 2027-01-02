@@ -1,8 +1,8 @@
-# 09. CNN Path Retrospective: Benign Feeding, Shape Folding, and Shifted Grids to Reliably Beat Student
+# 05. CNN Path Retrospective: Benign Feeding, Shape Folding, and Shifted Grids to Reliably Beat Student
 
-**English** · [中文](zh/09-cnn-path.md)
+**English** · [中文](zh/05-cnn-path.md)
 
-> [Docs Home](README.md) · [Playbook & Conclusions](12-training-playbook.md) · [Full Model Journey](13-how-we-got-here.md) · [Full Data Journey](14-data-journey.md) · [Terms & Scoring](00-terms-and-scoring.md)
+> [Docs Home](README.md) · [Playbook & Conclusions](01-training-playbook.md) · [Full Model Journey](02-how-we-got-here.md) · [Full Data Journey](03-data-journey.md) · [Terms & Scoring](00-terms-and-scoring.md)
 >
 > For this path: [**Round-by-Round Log**](rounds/cnn.md) (what we hypothesized and changed each round) · [**Full Data Tables**](data/cnn.md) (per-seed numbers, both FPR budgets, 13-class recall, padding, CPU, training loss)
 
@@ -27,10 +27,10 @@
 
 - **At the 0.5% FPR budget, `j2` outperforms Student `a3` across all four evaluation protocols**, with every 95% confidence interval excluding 0.
 - **At the 0.1% FPR budget, moving to new sites makes the gap inconclusive.** On the confirmation half, `j2` averaged +2.9 points over `a3`, but the confidence interval included 0. Comparing `u1` against Student `t2` on confirmation-half capped score was also a tie (−0.5, [−4.1, 3.1]).
-- **CPU latency is ~3.2–3.5× Student**, roughly on par with Transformer—yet Transformer `k2` leads by +5.1 points ([0.4, 11.1]) on the confirmation half. Therefore **CNN was not selected**; see [Doc 12, Section 1](12-training-playbook.md#1-final-conclusions).
+- **CPU latency is ~3.2–3.5× Student**, roughly on par with Transformer—yet Transformer `k2` leads by +5.1 points ([0.4, 11.1]) on the confirmation half. Therefore **CNN was not selected**; see [Doc 01, Section 1](01-training-playbook.md#1-final-conclusions).
 - **Paired with the existing WAF, `j2` adds very few extra catches over Student**: out of 11,258 confirmation attacks, it catches 13 more at 0.5% FPR and about 7 more at 0.1% FPR.
 
-All CPU numbers in this table were timed with the same harness on the same requests. Student's 0.47 / 2.35 ms in [Doc 08](08-student-path.md) used a different timing harness and cannot be compared directly across documents.
+All CPU numbers in this table were timed with the same harness on the same requests. Student's 0.47 / 2.35 ms in [Doc 04](04-student-path.md) used a different timing harness and cannot be compared directly across documents.
 
 **How to read this document: Sections 1–14 were written when `j2` became champion and report its numbers; `u1` is covered in [Section 15](#15-follow-up-switching-to-transformers-data-new-champion-u1_k2data).** For the overall track see [wafi-models#1](https://github.com/huangyingting/wafi-models/issues/1); for the contemporaneous log see [wafi-models#3](https://github.com/huangyingting/wafi-models/issues/3).
 
@@ -38,7 +38,7 @@ All CPU numbers in this table were timed with the same harness on the same reque
 
 ## 1. Data: identical to Student, only input representation changed
 
-Because the two paths compare architectures, **the data did not change**: the same snapshot `20261231_v3.4`, the same 53,034 attack values and 1,852,251 benign values, and the same selection half, confirmation half, and 18 held-out sources. For cleaning and anti-leakage rules, see [Doc 08, Section 2](08-student-path.md#2-how-the-data-was-prepared-and-why).
+Because the two paths compare architectures, **the data did not change**: the same snapshot `20261231_v3.4`, the same 53,034 attack values and 1,852,251 benign values, and the same selection half, confirmation half, and 18 held-out sources. For cleaning and anti-leakage rules, see [Doc 04, Section 2](04-student-path.md#2-how-the-data-was-prepared-and-why).
 
 What changed was **how inputs are combined and fed to the model**:
 
@@ -198,7 +198,7 @@ Only conclusions are summarized here; round-by-round tables and reasoning live i
 
 CNN's advantage shows up mostly above 128 bytes. Still, nearly half of long attacks from unseen sources are missed.
 
-Doc 08 left an untested lead: there are too few long attack examples in training. Here we tested it directly by splicing raw attacks inside 200–3,000 bytes of benign content during training, applying the exact same splicing to benign samples so "spliced boundaries" could not become a shortcut for attacks.
+Doc 04 left an untested lead: there are too few long attack examples in training. Here we tested it directly by splicing raw attacks inside 200–3,000 bytes of benign content during training, applying the exact same splicing to benign samples so "spliced boundaries" could not become a shortcut for attacks.
 
 ![Trade-off between long-field miss rate and long-field benign FPR](assets/cnn-path/03-long-tradeoff.svg)
 
@@ -232,7 +232,7 @@ Two ideas combined:
 
 The measured conclusion: **decoded views plus syntax labels are likely worth ~+0.8 points, but their safety on long fields is unproven.**
 
-**Whole-request aggregation (`w1`, seed 1 only).** Adding a whole-request head on `j2` scored 94.97 overall and 96.22 capped (+1.85 over `j2`)—seemingly the best result to date. Applying Doc 08's transplanted-background control dropped it to 93.11 / 94.26, just −0.003 from identically transplanted `j2`: **the entire gain came from recognizing request sources.** Long-field FPR also climbed to 0.56%. Rejected.
+**Whole-request aggregation (`w1`, seed 1 only).** Adding a whole-request head on `j2` scored 94.97 overall and 96.22 capped (+1.85 over `j2`)—seemingly the best result to date. Applying Doc 04's transplanted-background control dropped it to 93.11 / 94.26, just −0.003 from identically transplanted `j2`: **the entire gain came from recognizing request sources.** Long-field FPR also climbed to 0.56%. Rejected.
 
 ---
 
@@ -293,7 +293,7 @@ Retraining all three models while excluding *every* benign value appearing in an
 | Selection half, strict rule | 59.58 / 78.38 | 73.77 / 89.40 | **84.53 / 92.58** |
 | Confirmation half, strict rule | 68.68 / 75.72 | 77.39 / 84.79 | **80.85 / 86.46** |
 
-When deprived of those common benign words on the selection half, Student's overall score plunged 16 points, while CNN dropped only 7. **CNN relies far less on having seen a specific word before**—one of its most valuable properties. (Student was retrained here, so its numbers differ slightly from 72.19 and 76.19 in Doc 08.)
+When deprived of those common benign words on the selection half, Student's overall score plunged 16 points, while CNN dropped only 7. **CNN relies far less on having seen a specific word before**—one of its most valuable properties. (Student was retrained here, so its numbers differ slightly from 72.19 and 76.19 in Doc 04.)
 
 ### 9.4 Did detections actually come from the attack
 
@@ -430,7 +430,7 @@ The full recipe lives in `experiments/cnn/champion.json`. Training one seed (4 m
 
 **Training is not bitwise reproducible.** Retraining seed 1 from scratch with `champion.json` after finishing this write-up produced 91.79 overall score (inside the archived 3-seed range of 90.46–92.86) and 93.25 capped score vs. 94.37 archived—a 1.1-point swing on the same seed. Never draw conclusions from 1-seed gaps around 1 point.
 
-First build the training and eval sets following [Doc 08, Section 13](08-student-path.md#13-final-recipe-and-how-to-reproduce), then:
+First build the training and eval sets following [Doc 04, Section 13](04-student-path.md#13-final-recipe-and-how-to-reproduce), then:
 
 ```bash
 cd experiments/cnn
@@ -481,13 +481,13 @@ Scripts depend on local `/data/wafi-work`; raw traffic and weights are not commi
 - Collect more "attack-looking benigns": numbered lists, source code, security advisories, and technical articles.
 - Keep choosing models on standalone recall. Once all four paths finish, split attacks into WAF-caught vs. WAF-missed to decide whether to train specifically for the latter.
 
-The next path is Transformer (now complete); see [Doc 10](10-transformer-path.md). Notably, the expectation that "Transformer's longer range will win on long attacks" did not pan out—long-field improvements came from padding training, not attention.
+The next path is Transformer (now complete); see [Doc 06](06-transformer-path.md). Notably, the expectation that "Transformer's longer range will win on long attacks" did not pan out—long-field improvements came from padding training, not attention.
 
 ---
 
 ## 15. Follow-up: switching to Transformer's data, new champion `u1_k2data`
 
-The Transformer path uncovered that models across all three paths could be bypassed with padding (test setup in [Doc 08, Section 15](08-student-path.md#15-follow-up-retraining-with-padding-data-new-champion-t2_pad3)). We first retrained CNN on Student's padding data, then trained it directly on Transformer champion `k2`'s data:
+The Transformer path uncovered that models across all three paths could be bypassed with padding (test setup in [Doc 04, Section 15](04-student-path.md#15-follow-up-retraining-with-padding-data-new-champion-t2_pad3)). We first retrained CNN on Student's padding data, then trained it directly on Transformer champion `k2`'s data:
 
 | 3-seed mean, 0.5% FPR budget | `j2` | `s1_pad1` | `s4_pad3hardplain` | **`u1_k2data`** |
 |---|---:|---:|---:|---:|
@@ -513,7 +513,7 @@ The Transformer path uncovered that models across all three paths could be bypas
 - **`s1` and `s4` failed the promotion gates.** `s1_pad1`'s long-field FPR hit 0.128% (above the 0.1% cap) and capped score dipped −0.06; `s4_pad3hardplain`'s capped score dipped −0.27. The rule forbids any drop in mean capped score.
 - `s5_pad3plain` and `s6_pad1plain` ran 1 seed each, scoring 94.16 and 94.02 capped within FPR limits. **Single-seed noise alone is that big and cannot justify conclusions**; to avoid endless tuning on one path, we did not expand them to 3 seeds.
 
-**After all four paths finished, `u1_k2data` was evaluated once on the confirmation half**, scoring 86.79 capped—5.1 points below `k2` (95% CI [0.4, 11.1], excluding 0) and statistically tied with Student (−0.5, [−4.1, 3.1]). The shortfall concentrated at the 0.1% FPR tier; at 0.5% FPR, 13-class macro recall was 98.0% vs. `k2`'s 98.5%. We selected `k2`; see [Doc 12, Section 1](12-training-playbook.md#1-final-conclusions).
+**After all four paths finished, `u1_k2data` was evaluated once on the confirmation half**, scoring 86.79 capped—5.1 points below `k2` (95% CI [0.4, 11.1], excluding 0) and statistically tied with Student (−0.5, [−4.1, 3.1]). The shortfall concentrated at the 0.1% FPR tier; at 0.5% FPR, 13-class macro recall was 98.0% vs. `k2`'s 98.5%. We selected `k2`; see [Doc 01, Section 1](01-training-playbook.md#1-final-conclusions).
 
 The recipe adds `copies=hosted augment=0.1 even_copies=true hard_share=0.4` on top of `j2`.
 

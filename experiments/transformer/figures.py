@@ -1,4 +1,4 @@
-"""Modern SVG charts for `docs/10-transformer-path.md` (English & Chinese).
+"""Modern SVG charts for `docs/06-transformer-path.md` (English & Chinese).
 
     uv run --no-sync --with matplotlib python experiments/transformer/figures.py
 

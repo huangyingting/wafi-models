@@ -2,9 +2,9 @@
 
 **English** · [中文](../zh/rounds/distillation.md)
 
-> [Docs Home](../README.md) · [Training Playbook](../12-training-playbook.md) · [Model Training Journey](../13-how-we-got-here.md) · [Data Journey](../14-data-journey.md) · [Terms & Scoring](../00-terms-and-scoring.md)
+> [Docs Home](../README.md) · [Training Playbook](../01-training-playbook.md) · [Model Training Journey](../02-how-we-got-here.md) · [Data Journey](../03-data-journey.md) · [Terms & Scoring](../00-terms-and-scoring.md)
 
-[Doc 11](../11-distillation-and-teacher.md) is organized by theme; this log runs chronologically, from setting the plan at 22:30 on 2027-01-01 to locking in the teacher at 04:00 the next morning. Full numbers (both FPR budgets, 13-class recall, every padding type, training loss) are in the [Distillation Data Tables](../data/distillation.md).
+[Doc 07](../07-distillation-and-teacher.md) is organized by theme; this log runs chronologically, from setting the plan at 22:30 on 2027-01-01 to locking in the teacher at 04:00 the next morning. Full numbers (both FPR budgets, 13-class recall, every padding type, training loss) are in the [Distillation Data Tables](../data/distillation.md).
 
 - "vs. champion then" compares capped scores against seed 1 of `t2_pad3`; brackets show 95% confidence intervals — **if the interval includes 0, we cannot call it better.** All six distillation runs used only 1 seed and **serve strictly for screening.**
 - Champion `t2_pad3` 3-seed average: capped score 92.00, long-field FPR 0.041%, worst-padding recall 76.5%.

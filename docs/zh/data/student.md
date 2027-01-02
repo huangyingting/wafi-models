@@ -4,7 +4,7 @@
 
 > 本文由 `experiments/transformer/every_run_tables.py` 生成，**不要手改**。每一列的意思见[数据表说明](README.md)。
 
-这里有 38 个做法、56 次训练（每个种子算一次）的全部成绩，按实际先后排列。**每一轮为什么这么试，见[逐轮记录](../rounds/student.md)；从数据里看出了什么，见 [08 篇](../08-student-path.md)。**用词和算分见 [00 篇](../00-terms-and-scoring.md)。
+这里有 38 个做法、56 次训练（每个种子算一次）的全部成绩，按实际先后排列。**每一轮为什么这么试，见[逐轮记录](../rounds/student.md)；从数据里看出了什么，见 [04 篇](../04-student-path.md)。**用词和算分见 [00 篇](../00-terms-and-scoring.md)。
 
 <details>
 <summary>起点和各任擂主的完整参数</summary>

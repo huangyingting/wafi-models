@@ -1,12 +1,12 @@
-# 10. Transformer Path Retrospective: Best Standalone Recall, Driven Mostly by Data
+# 06. Transformer Path Retrospective: Best Standalone Recall, Driven Mostly by Data
 
-**English** · [中文](zh/10-transformer-path.md)
+**English** · [中文](zh/06-transformer-path.md)
 
-> [Docs Home](README.md) · [Training Playbook](12-training-playbook.md) · [Model Training Journey](13-how-we-got-here.md) · [Data Journey](14-data-journey.md) · [Terms & Scoring](00-terms-and-scoring.md)
+> [Docs Home](README.md) · [Training Playbook](01-training-playbook.md) · [Model Training Journey](02-how-we-got-here.md) · [Data Journey](03-data-journey.md) · [Terms & Scoring](00-terms-and-scoring.md)
 >
 > For this path: [**Round-by-Round Log**](rounds/transformer.md) (what we thought each round and why we made each change) · [**Full Data Tables**](data/transformer.md) (per-seed numbers, both FPR budgets, 13-class recall, padding, CPU, training loss)
 
-**The best Transformer recipe is `k2_splicehard`, with a capped score of 94.23, and it is the final winner across all four paths.** On the confirmation half (never used for selection), it beats CNN by 5.1 points [0.4, 11.1] and Student by 4.5 points [2.1, 7.2]; see [Doc 12, Section 1](12-training-playbook.md#1-final-conclusions). We got there in four steps:
+**The best Transformer recipe is `k2_splicehard`, with a capped score of 94.23, and it is the final winner across all four paths.** On the confirmation half (never used for selection), it beats CNN by 5.1 points [0.4, 11.1] and Student by 4.5 points [2.1, 7.2]; see [Doc 01, Section 1](01-training-playbook.md#1-final-conclusions). We got there in four steps:
 
 1. **Adopt the benign feeding recipe, plus shape folding and a shifted patch grid** (`t3`): 68.36 → 92.19, the largest jump.
 2. **Train for 6 epochs instead of 3** (`d1`): 93.36.
@@ -39,7 +39,7 @@ The trade-offs are CPU latency (~3.3–3.4× Student) and higher long-field FPR.
 
 Student's CPU numbers come from `a3_freq`; `t2_pad3` has the exact same architecture and only changed the training data.
 
-**How to read this doc: the CNN champion referenced in the main text is `j2` from that point in time.** Later, we fed `k2`'s training data unchanged to the other two paths: CNN's padding resilience surged and its champion became `u1_k2data`, while Student did not improve — see [Doc 09, Section 15](09-cnn-path.md#15-follow-up-switching-to-transformers-data-new-champion-u1_k2data).
+**How to read this doc: the CNN champion referenced in the main text is `j2` from that point in time.** Later, we fed `k2`'s training data unchanged to the other two paths: CNN's padding resilience surged and its champion became `u1_k2data`, while Student did not improve — see [Doc 05, Section 15](05-cnn-path.md#15-follow-up-switching-to-transformers-data-new-champion-u1_k2data).
 
 See [wafi-models#1](https://github.com/huangyingting/wafi-models/issues/1) for the overview and [wafi-models#4](https://github.com/huangyingting/wafi-models/issues/4) for the original experiment log.
 
@@ -47,7 +47,7 @@ See [wafi-models#1](https://github.com/huangyingting/wafi-models/issues/1) for t
 
 ## 1. Data: same dataset, different feeding
 
-Attack values, benign values, the selection half, the confirmation half, and the 18 held-out sources are identical to the previous two paths (snapshot `20261231_v3.4`); see [Doc 08, Section 2](08-student-path.md#2-how-the-data-was-prepared-and-why) for data preparation. What changed was the feeding recipe:
+Attack values, benign values, the selection half, the confirmation half, and the 18 held-out sources are identical to the previous two paths (snapshot `20261231_v3.4`); see [Doc 04, Section 2](04-student-path.md#2-how-the-data-was-prepared-and-why) for data preparation. What changed was the feeding recipe:
 
 | Technique | Why we tried it | Outcome |
 |---|---|---|
@@ -95,7 +95,7 @@ Design choices tailored to the Transformer's traits:
 
 ## 3. How we evaluated
 
-We followed the same rules as the previous two paths; see [Doc 00](00-terms-and-scoring.md#3-how-scores-are-computed) and [Doc 09, Section 3](09-cnn-path.md#3-how-we-evaluated). In brief:
+We followed the same rules as the previous two paths; see [Doc 00](00-terms-and-scoring.md#3-how-scores-are-computed) and [Doc 05, Section 3](05-cnn-path.md#3-how-we-evaluated). In brief:
 
 - **Overall score**: average of 4 numbers — 13-class macro recall on the selection half and on held-out sources, each at 0.1% and 0.5% FPR budgets.
 - **Capped score (cap 10)**: any single value counts toward at most 10 false positives. Used to decide champion promotions.
@@ -203,7 +203,7 @@ Without padding training, both architectures failed equally; with it, both succe
 | **Transformer `k2`** | **9.1%** | **5.2%** | **5.3%** | **10.0%** | **18.4%** | **30.8%** |
 
 - **Best at every length bucket**, with the gap widening as payloads grow longer.
-- **Long-range attention did not produce a long-field edge by itself**: `g1` matched CNN closely. Doc 09 had hoped attention would win above 128 bytes; that expectation did not pan out — padding training closed the gap instead.
+- **Long-range attention did not produce a long-field edge by itself**: `g1` matched CNN closely. Doc 05 had hoped attention would win above 128 bytes; that expectation did not pan out — padding training closed the gap instead.
 - The bulk of remaining misses are unseen attack families. Out of 271 long attacks, `k2` misses 83 on average, 49 of which are the sandbox-escape snippets noted above.
 
 **Long-field FPR is `k2`'s main trade-off.** It sits at 0.082% on the selection half (near the 0.1% cap) and 0.107% on the confirmation half (slightly above it). In addition, long runs of a single repeated character trigger a 14% FPR, versus 0.1% on Student `t2`.
@@ -296,7 +296,7 @@ Evaluated once, 3-seed average:
 | Confirmation half vs. CNN `j2` | +3.5 [−0.2, 16.8] | +6.9 [−0.2, 32.2] | +0.2 [−0.5, 4.0] |
 
 - **The lead over Student holds on new sites — and widens.**
-- **Against CNN, there is no difference at 0.5%.** At 0.1%, `k2` averages +6.9 points higher, but the CI is very wide: at that budget only ~65 false positives are allowed, so a handful of hits on one site swings the outcome — see [Doc 09, Section 9.1](09-cnn-path.md#91-confirmation-half).
+- **Against CNN, there is no difference at 0.5%.** At 0.1%, `k2` averages +6.9 points higher, but the CI is very wide: at that budget only ~65 false positives are allowed, so a handful of hits on one site swings the outcome — see [Doc 05, Section 9.1](05-cnn-path.md#91-confirmation-half).
 
 ### 9.2 Do thresholds transfer across sites
 
@@ -340,7 +340,7 @@ Evaluation only; never used for selection. Each cell shows `recall / FPR`:
 
 - **`k2` wins on HttpParams**, exceeding the standalone WAF even on its own.
 - **On BlazeHTTP, `k2` does not win and has the highest FPR.** Manual inspection showed mostly search URLs containing `passwd`, `union`, or `select`, plus 51 viewport parameters like `1920*1080*1`.
-- Student `t2`'s 33.36% FPR came from a single seed; see [Doc 08, Section 15](08-student-path.md#15-follow-up-retraining-with-padding-data-new-champion-t2_pad3).
+- Student `t2`'s 33.36% FPR came from a single seed; see [Doc 04, Section 15](04-student-path.md#15-follow-up-retraining-with-padding-data-new-champion-t2_pad3).
 
 ### 9.6 CPU
 
@@ -393,7 +393,7 @@ Three very different architectures failing on the exact same examples means the 
 
 The full recipe lives in `experiments/transformer/champion.json`. Each seed trains 4 models, taking ~15–25 minutes when several runs execute concurrently. Training is not bit-exact; rerunning the same seed can vary by ~1 point in capped score.
 
-First generate the training and evaluation sets following [Doc 08, Section 13](08-student-path.md#13-final-recipe-and-how-to-reproduce), then run:
+First generate the training and evaluation sets following [Doc 04, Section 13](04-student-path.md#13-final-recipe-and-how-to-reproduce), then run:
 
 ```bash
 cd experiments/transformer
@@ -436,7 +436,7 @@ The scripts depend on local `/data/wafi-work`; raw traffic and model weights are
 - **The teacher's false positives will also transfer.** Keep ground-truth labels authoritative on labeled samples.
 - **Use a strict control: the exact same Student on the exact same data without teacher scores.** Otherwise you cannot separate teacher value from data value.
 
-The next path is distillation, which stopped after 5 trials failed to beat the champion; retraining the DeBERTa teacher with the new feeding recipe delivered major gains instead — see [Doc 11](11-distillation-and-teacher.md). Trial-by-trial notes live in [wafi-models#5](https://github.com/huangyingting/wafi-models/issues/5).
+The next path is distillation, which stopped after 5 trials failed to beat the champion; retraining the DeBERTa teacher with the new feeding recipe delivered major gains instead — see [Doc 07](07-distillation-and-teacher.md). Trial-by-trial notes live in [wafi-models#5](https://github.com/huangyingting/wafi-models/issues/5).
 
 ---
 
@@ -576,7 +576,7 @@ All live under `experiments/transformer/`:
 | `cpu.py` | Single-thread CPU latency benchmark |
 | `report.py`, `figures.py` | Compile official results and generate the figures in this doc |
 | `every_run.py`, `every_run_tables.py` | Aggregate all metrics from every run to build the tables under [`data/`](data/README.md) |
-| `overview_figures.py` | Generate cross-model figures for Docs [11](11-distillation-and-teacher.md), [12](12-training-playbook.md), [13](13-how-we-got-here.md), [14](14-data-journey.md), and Section 8.1 here. **Reads only committed reports, so anyone can redraw them** |
+| `overview_figures.py` | Generate cross-model figures for Docs [07](07-distillation-and-teacher.md), [01](01-training-playbook.md), [02](02-how-we-got-here.md), [03](03-data-journey.md), and Section 8.1 here. **Reads only committed reports, so anyone can redraw them** |
 
 Spliced and padded samples are generated by `experiments/cnn/splice.py`.
 

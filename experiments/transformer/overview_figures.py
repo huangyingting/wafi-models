@@ -1,4 +1,4 @@
-"""Overview and cross-path SVG charts for `docs/10` through `docs/14` (English & Chinese).
+"""Overview and cross-path SVG charts for `docs/01` through `docs/07` (English & Chinese).
 
     uv run --no-sync --with matplotlib python experiments/transformer/overview_figures.py
 

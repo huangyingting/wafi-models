@@ -1,4 +1,4 @@
-"""Modern SVG charts for `docs/08-student-path.md` (English & Chinese).
+"""Modern SVG charts for `docs/04-student-path.md` (English & Chinese).
 
     uv run --no-sync --with matplotlib python experiments/student/figures.py
 

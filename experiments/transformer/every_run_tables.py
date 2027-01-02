@@ -243,10 +243,10 @@ VALUES_ZH = dict(max="取最可疑字段", pool="整请求简单汇总", all="�
 VALUES_EN = dict(max="Max-scoring field", pool="Simple request pool", all="All", single="Single-window only", multi="Multi-window only")
 
 PAGES = dict(
-    student=("student", "Student", "08-student-path.md", "08 篇", "Doc 08"),
-    cnn=("cnn", "CNN", "09-cnn-path.md", "09 篇", "Doc 09"),
-    transformer=("transformer", "Transformer", "10-transformer-path.md", "10 篇", "Doc 10"),
-    distill=("distillation", "蒸馏和 DeBERTa 老师", "11-distillation-and-teacher.md", "11 篇", "Doc 11"),
+    student=("student", "Student", "04-student-path.md", "04 篇", "Doc 04"),
+    cnn=("cnn", "CNN", "05-cnn-path.md", "05 篇", "Doc 05"),
+    transformer=("transformer", "Transformer", "06-transformer-path.md", "06 篇", "Doc 06"),
+    distill=("distillation", "蒸馏和 DeBERTa 老师", "07-distillation-and-teacher.md", "07 篇", "Doc 07"),
 )
 PAGE_LABELS_EN = dict(student="Student", cnn="CNN", transformer="Transformer", distill="Distillation & DeBERTa Teachers")
 
@@ -752,7 +752,7 @@ def shell_page(doc: Runs, lang: str):
             "# 数据：正式比较之前的小规模探索\n",
             lang_bar("shell", lang),
             gen_note(lang),
-            f"时间：2026-12-31 晚到 2027-01-01 凌晨。先用全部类别比较了 512 字节窗口的几种输入，再**只拿 Shell 这一类**快速试模型和训练方法，因为规模小，一轮只要几分钟。为什么这么做、得出了什么，见 [13 篇第 1、2 节](../13-how-we-got-here.md{anchor13})。\n",
+            f"时间：2026-12-31 晚到 2027-01-01 凌晨。先用全部类别比较了 512 字节窗口的几种输入，再**只拿 Shell 这一类**快速试模型和训练方法，因为规模小，一轮只要几分钟。为什么这么做、得出了什么，见 [02 篇第 1、2 节](../02-how-we-got-here.md{anchor13})。\n",
             "**这里的数字不能和四条路径的表直接比**：考卷、正常流量、计分方法都不同，Shell 部分还只有 1 个种子。\n",
             "“同误报”是事后把各模型调到完全相同的误报率再比，只用来比较模型，不能当上线成绩。CPU 含请求切窗口和模型，不含 HTTP 解析；不同小节的计时方法不同，只在同一张表里比。\n",
             "## 1. 全部类别，512 字节窗口：换输入，还是换模型\n\n训练 222,079 个字段，其中攻击 53,034 个。考卷 21,066 条攻击、13,251 条正常请求；另外 7,083 条正常请求定阈值。长攻击 213 条。每格是各个种子的成绩。\n",
@@ -763,7 +763,7 @@ def shell_page(doc: Runs, lang: str):
             "# Data: Early Pilots Before the Formal Benchmark\n",
             lang_bar("shell", lang),
             gen_note(lang),
-            f"Dates: night of 2026-12-31 through early 2027-01-01. First we tested 512-byte input variants across all classes, then switched to **Shell-only** experiments so each training run took only a few minutes. Context and takeaways live in [Doc 13 §§1–2](../13-how-we-got-here.md{anchor13}).\n",
+            f"Dates: night of 2026-12-31 through early 2027-01-01. First we tested 512-byte input variants across all classes, then switched to **Shell-only** experiments so each training run took only a few minutes. Context and takeaways live in [Doc 02 §§1–2](../02-how-we-got-here.md{anchor13}).\n",
             "**Numbers here are not directly comparable to the four-path tables**: the exam, benign set, and scoring formula all differ, and the Shell pilots used a single seed.\n",
             "\"Matched\" adjusts every model post-hoc to the exact same observed FPR so architectures can be compared fairly (not a deployment metric). CPU times include windowing + model inference (excluding HTTP parsing) and should only be compared within each table.\n",
             "## 1. All classes, 512B window: better inputs vs different models\n\nTraining set: 222,079 fields (53,034 attacks). Test set: 21,066 attacks and 13,251 benign requests, plus 7,083 benign requests for calibration (213 long attacks). Cells show individual seeds.\n",
@@ -776,9 +776,9 @@ def shell_page(doc: Runs, lang: str):
     text.append(f"{p_intro}\n\n" + table(["谁减谁" if zh else "Pair", *[parts[k] for k in ("attacks", "new_source", "novel", "benign")]], [[f"`{k}`", *[f"{signed(v[m]['mean_pp'])} {span(v[m]['ci95_pp'])}" for m in ("attacks", "new_source", "novel", "benign")]] for k, v in x["paired_at_0_5"].items()]))
 
     a_intro = (
-        f"把误报都对齐到 0.5% 再比，每格是各个种子的成绩，括号里是平均。对应的图在 [13 篇第 1 节](../13-how-we-got-here.md{anchor13})。"
+        f"把误报都对齐到 0.5% 再比，每格是各个种子的成绩，括号里是平均。对应的图在 [02 篇第 1 节](../02-how-we-got-here.md{anchor13})。"
         if zh
-        else f"Aligned post-hoc to exactly 0.5% FPR (per-seed values with mean in parentheses). Chart in [Doc 13 §1](../13-how-we-got-here.md{anchor13})."
+        else f"Aligned post-hoc to exactly 0.5% FPR (per-seed values with mean in parentheses). Chart in [Doc 02 §1](../02-how-we-got-here.md{anchor13})."
     )
     parens = lambda v, k: f"{each(v[k])}（{num(sum(v[k]) / len(v[k]))}）" if zh else f"{each(v[k])} ({num(sum(v[k]) / len(v[k]))})"
     text.append(f"{a_intro}\n\n" + table(["做法" if zh else "Recipe", "种子" if zh else "Seeds", *[parts[k] for k in ("attacks", "new_source", "novel")]], [[f"`{r['name']}`", " ".join(map(str, r["seeds"])), *[parens(v, k) for k in ("attacks", "new_source", "novel")]] for r in x["rows"] if float(r["budget"]) == 0.005 for v in [x["aligned_at_0_5"][r["name"]]]], 2))
@@ -886,15 +886,15 @@ def readme(doc: Runs, lang: str):
             "# 每次测试的全部数据\n",
             lang_bar("README", lang),
             "> 本目录由 `experiments/transformer/every_run_tables.py` 生成，**不要手改**。原始数字在 `reports/waf_attack_every_run_v1.json`。\n",
-            f"四条路径一共 {n_recipes} 个做法、{total} 次训练。`r1_request_b` 是 `r1_request` 的原样重跑，算同一个做法，所以 JSON 里有 161 个名字。**这里只有数据；怎么想的、得出了什么，在 08–13 篇和逐轮记录。**\n",
+            f"四条路径一共 {n_recipes} 个做法、{total} 次训练。`r1_request_b` 是 `r1_request` 的原样重跑，算同一个做法，所以 JSON 里有 161 个名字。**这里只有数据；怎么想的、得出了什么，在 01–07 篇和逐轮记录。**\n",
             table(
                 ["数据", "内容", "分析过程"],
                 [
-                    ["[Student](student.md)", "每个做法改了什么、逐个种子的成绩、13 类检出、填充、CPU、训练损失、确认集、外部套件", "[08 篇](../08-student-path.md)、[逐轮记录](../rounds/student.md)"],
-                    ["[CNN](cnn.md)", "同上，另有和 WAF 合用", "[09 篇](../09-cnn-path.md)、[逐轮记录](../rounds/cnn.md)"],
-                    ["[Transformer](transformer.md)", "同上，另有逐项去掉、加层加头、三条路径最终对比", "[10 篇](../10-transformer-path.md)、[逐轮记录](../rounds/transformer.md)"],
-                    ["[蒸馏和老师](distillation.md)", "6 个学生、DeBERTa xsmall 和 base", "[11 篇](../11-distillation-and-teacher.md)、[逐轮记录](../rounds/distillation.md)"],
-                    ["[小规模探索](shell.md)", "正式比较之前，512 字节窗口和 Shell 单类的 5 组试验", f"[13 篇第 1、2 节](../13-how-we-got-here.md{anchor13})"],
+                    ["[Student](student.md)", "每个做法改了什么、逐个种子的成绩、13 类检出、填充、CPU、训练损失、确认集、外部套件", "[04 篇](../04-student-path.md)、[逐轮记录](../rounds/student.md)"],
+                    ["[CNN](cnn.md)", "同上，另有和 WAF 合用", "[05 篇](../05-cnn-path.md)、[逐轮记录](../rounds/cnn.md)"],
+                    ["[Transformer](transformer.md)", "同上，另有逐项去掉、加层加头、三条路径最终对比", "[06 篇](../06-transformer-path.md)、[逐轮记录](../rounds/transformer.md)"],
+                    ["[蒸馏和老师](distillation.md)", "6 个学生、DeBERTa xsmall 和 base", "[07 篇](../07-distillation-and-teacher.md)、[逐轮记录](../rounds/distillation.md)"],
+                    ["[小规模探索](shell.md)", "正式比较之前，512 字节窗口和 Shell 单类的 5 组试验", f"[02 篇第 1、2 节](../02-how-we-got-here.md{anchor13})"],
                 ],
                 3,
             ),
@@ -932,22 +932,22 @@ def readme(doc: Runs, lang: str):
             "“参数”一列写的是训练代码里的名字，方便照着重跑：\n",
             table(["参数", "意思"], [[f"`{k}`", v] for k, v in options.items()], 2),
             "## 5. 没有留下的数据\n",
-            f"- **Student 早期的训练日志**没有保存，所以没有每轮损失和耗时；成绩是完整的。CNN 有几个做法也是这样，在各页注明。\n- **CPU 只测了擂主、起点和少数候选。**\n- **抗填充测试是后来才有的**，更早的做法大多没有补测。\n- 中途停掉的 4 个训练没有成绩，只有损失：CNN `s7_pad3plain4`，Transformer `t4_byte`、`t5_lag`（太慢）、`h2_premixboth`。\n- 更早的 `v1`–`v6` 用的是另一套数据和考卷，成绩在 [04 篇](../04-iterations-and-lessons.md)和 [`reports/`]({reports_link})。\n",
+            f"- **Student 早期的训练日志**没有保存，所以没有每轮损失和耗时；成绩是完整的。CNN 有几个做法也是这样，在各页注明。\n- **CPU 只测了擂主、起点和少数候选。**\n- **抗填充测试是后来才有的**，更早的做法大多没有补测。\n- 中途停掉的 4 个训练没有成绩，只有损失：CNN `s7_pad3plain4`，Transformer `t4_byte`、`t5_lag`（太慢）、`h2_premixboth`。\n- 更早的 `v1`–`v6` 用的是另一套数据和考卷，成绩在 [11 篇](../11-iterations-and-lessons.md)和 [`reports/`]({reports_link})。\n",
         ]
     else:
         text = [
             "# Complete Test Data Across Every Run\n",
             lang_bar("README", lang),
             "> Generated by `experiments/transformer/every_run_tables.py` — **do not edit by hand**. Raw source: `reports/waf_attack_every_run_v1.json`.\n",
-            f"All four paths together cover {n_recipes} distinct recipes and {total} training runs. `r1_request_b` is an exact rerun of `r1_request` counted once, so the JSON lists 161 names. **This directory holds numbers only; reasoning and takeaways live in Docs 08–13 and the round logs.**\n",
+            f"All four paths together cover {n_recipes} distinct recipes and {total} training runs. `r1_request_b` is an exact rerun of `r1_request` counted once, so the JSON lists 161 names. **This directory holds numbers only; reasoning and takeaways live in Docs 01–07 and the round logs.**\n",
             table(
                 ["Data file", "Contents", "Analysis & context"],
                 [
-                    ["[Student](student.md)", "Changes, per-seed scores, 13-class recall, padding, CPU, training loss, confirmation, external suites", "[Doc 08](../08-student-path.md), [Round log](../rounds/student.md)"],
-                    ["[CNN](cnn.md)", "Same as above, plus combined-with-WAF evaluation", "[Doc 09](../09-cnn-path.md), [Round log](../rounds/cnn.md)"],
-                    ["[Transformer](transformer.md)", "Same as above, plus ablations, layer/head scaling, and final three-path comparison", "[Doc 10](../10-transformer-path.md), [Round log](../rounds/transformer.md)"],
-                    ["[Distillation & teachers](distillation.md)", "6 distilled students, DeBERTa xsmall & base", "[Doc 11](../11-distillation-and-teacher.md), [Round log](../rounds/distillation.md)"],
-                    ["[Early pilots](shell.md)", "5 pre-benchmark pilot studies (512B inputs & Shell-only)", f"[Doc 13 §§1–2](../13-how-we-got-here.md{anchor13})"],
+                    ["[Student](student.md)", "Changes, per-seed scores, 13-class recall, padding, CPU, training loss, confirmation, external suites", "[Doc 04](../04-student-path.md), [Round log](../rounds/student.md)"],
+                    ["[CNN](cnn.md)", "Same as above, plus combined-with-WAF evaluation", "[Doc 05](../05-cnn-path.md), [Round log](../rounds/cnn.md)"],
+                    ["[Transformer](transformer.md)", "Same as above, plus ablations, layer/head scaling, and final three-path comparison", "[Doc 06](../06-transformer-path.md), [Round log](../rounds/transformer.md)"],
+                    ["[Distillation & teachers](distillation.md)", "6 distilled students, DeBERTa xsmall & base", "[Doc 07](../07-distillation-and-teacher.md), [Round log](../rounds/distillation.md)"],
+                    ["[Early pilots](shell.md)", "5 pre-benchmark pilot studies (512B inputs & Shell-only)", f"[Doc 02 §§1–2](../02-how-we-got-here.md{anchor13})"],
                 ],
                 3,
             ),
@@ -985,7 +985,7 @@ def readme(doc: Runs, lang: str):
             "Names in the `Params` column match the training script keys for reproducibility:\n",
             table(["Parameter", "Meaning"], [[f"`{k}`", v] for k, v in options.items()], 2),
             "## 5. Missing records\n",
-            f"- **Early Student training logs** were not saved, so per-epoch loss and wall time are omitted (final scores are intact); a few CNN runs are noted the same way.\n- **CPU latency** was timed only on baselines, champions, and key candidates.\n- **Padding resilience tests** were introduced later, so most earlier recipes were not backfilled.\n- 4 aborted runs have loss curves only (no scores): CNN `s7_pad3plain4`, Transformer `t4_byte`, `t5_lag` (too slow), and `h2_premixboth`.\n- Earlier `v1`–`v6` iterations used an older dataset and exam; see [Doc 04](../04-iterations-and-lessons.md) and [`reports/`]({reports_link}).\n",
+            f"- **Early Student training logs** were not saved, so per-epoch loss and wall time are omitted (final scores are intact); a few CNN runs are noted the same way.\n- **CPU latency** was timed only on baselines, champions, and key candidates.\n- **Padding resilience tests** were introduced later, so most earlier recipes were not backfilled.\n- 4 aborted runs have loss curves only (no scores): CNN `s7_pad3plain4`, Transformer `t4_byte`, `t5_lag` (too slow), and `h2_premixboth`.\n- Earlier `v1`–`v6` iterations used an older dataset and exam; see [Doc 11](../11-iterations-and-lessons.md) and [`reports/`]({reports_link}).\n",
         ]
     return "\n".join(text)
 

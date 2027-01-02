@@ -1,6 +1,6 @@
-# 05. 行业启发（Harness JEV）、统一评测框架与 P0–P3 路线图
+# 12. 行业启发（Harness JEV）、统一评测框架与 P0–P3 路线图
 
-[English](../05-industry-insights-and-roadmap.md) · **中文**
+[English](../12-industry-insights-and-roadmap.md) · **中文**
 
 > **阅读前提**：本章把前 4 篇放进更广阔的行业坐标——逐条对照 Harness 2026 年 12 月的 **JEV 10 场景安全实测**（标明哪些已在 `v2/v3` 解决、哪些是下一波蓝海），讲清如何将 **安全红队 + 性能压测** 统一到一套工程框架，并给出清晰的 **P0 → P3 落地路线图**。
 
@@ -49,7 +49,7 @@ flowchart TB
 ## 三、下一步行动计划（P0 → P3 落地路线图）
 
 ### ✅ 已完成：修评测、修标签、扩数据、训练到 `Student v6`
-统一评测、`eval_fresh`、`eval_2026` 和 `eval_formats` 三份新考卷、`v3.2` 数据和 `Student v6` 都已完成，结果见 [04 篇](./04-iterations-and-lessons.md)。
+统一评测、`eval_fresh`、`eval_2026` 和 `eval_formats` 三份新考卷、`v3.2` 数据和 `Student v6` 都已完成，结果见 [11 篇](./11-iterations-and-lessons.md)。
 
 ### P0：接入网关
 1. 在主仓写 Student 的 Rust 内核，与 Python 侧逐值对齐，并实测端到端延迟。
@@ -75,4 +75,4 @@ flowchart TB
 
 ---
 
-> **上一篇**：[04. 迭代复盘](./04-iterations-and-lessons.md) · **下一篇**：[06. 训练排错实录](./06-troubleshooting-casebook.md)
+> **上一篇**：[11. 迭代复盘](./11-iterations-and-lessons.md) · **下一篇**：[13. 训练排错实录](./13-troubleshooting-casebook.md)

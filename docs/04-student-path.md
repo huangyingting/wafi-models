@@ -1,8 +1,8 @@
-# 08. Student Path Retrospective: Same Model, Only Benign Feeding Changed
+# 04. Student Path Retrospective: Same Model, Only Benign Feeding Changed
 
-**English** · [中文](zh/08-student-path.md)
+**English** · [中文](zh/04-student-path.md)
 
-> [Docs Home](README.md) · [Playbook & Conclusions](12-training-playbook.md) · [Full Model Journey](13-how-we-got-here.md) · [Full Data Journey](14-data-journey.md) · [Terms & Scoring](00-terms-and-scoring.md)
+> [Docs Home](README.md) · [Playbook & Conclusions](01-training-playbook.md) · [Full Model Journey](02-how-we-got-here.md) · [Full Data Journey](03-data-journey.md) · [Terms & Scoring](00-terms-and-scoring.md)
 >
 > For this path: [**Round-by-Round Log**](rounds/student.md) (what we hypothesized and changed each round) · [**Full Data Tables**](data/student.md) (per-seed numbers, both FPR budgets, 13-class recall, padding, CPU, training loss)
 
@@ -23,7 +23,7 @@ A larger network, longer training, and whole-request aggregation brought no reli
 | Short attack hidden in long content, worst recall of 6 styles | Not tested | 1.6% | **76.5%** |
 | Single-threaded CPU, P50 / P95 | 0.47 / 2.35 ms | Same | Same |
 
-**Among the three small models, Student is the fastest but detects the least**; our final choice is Transformer `k2`, see [Doc 12, Section 1](12-training-playbook.md#1-final-conclusions). Use Student only when CPU is a hard constraint—and even then, not for direct blocking: it misses half of long attacks from unseen sources, and the strictest 0.1% FPR budget overflows when moved to new traffic.
+**Among the three small models, Student is the fastest but detects the least**; our final choice is Transformer `k2`, see [Doc 01, Section 1](01-training-playbook.md#1-final-conclusions). Use Student only when CPU is a hard constraint—and even then, not for direct blocking: it misses half of long attacks from unseen sources, and the strictest 0.1% FPR budget overflows when moved to new traffic.
 
 **How to read this document: Sections 1–14 were written when `a3_freq` became champion and report its numbers; `t2_pad3` is covered in [Section 15](#15-follow-up-retraining-with-padding-data-new-champion-t2_pad3).** For the overall track see [wafi-models#1](https://github.com/huangyingting/wafi-models/issues/1); for the contemporaneous log see [wafi-models#2](https://github.com/huangyingting/wafi-models/issues/2).
 
@@ -498,7 +498,7 @@ The next path is CNN: [wafi-models#3](https://github.com/huangyingting/wafi-mode
 - Results trade blows, matching the selection-half conclusion: **standalone recall barely changed; the switch is for padding resilience.**
 - **The 33.36% FPR on HttpParams reveals a real operational risk.** The harness attaches the same `Host: bench.test` header to every request. Seed 1 scored that hostname just 0.037 above the 0.5% threshold, causing every single request to fire; the other two seeds had 0.04% FPR. In production, if a site's own domain happens to cross the threshold, **the entire site will false-alarm**. Pre-score each site's domain before rollout, or prevent `Host` from triggering alerts on its own.
 
-**We also tried retraining Student on Transformer champion `k2`'s data (`u1_k2data`, 1 seed) with no gain**: capped score 91.31 and 73.5% recall across the 4 trained padding styles—both below `t2_pad3`. That same data did produce a new CNN champion; see [Doc 09, Section 15](09-cnn-path.md#15-follow-up-switching-to-transformers-data-new-champion-u1_k2data). Distillation also failed to improve Student; see [Doc 11](11-distillation-and-teacher.md).
+**We also tried retraining Student on Transformer champion `k2`'s data (`u1_k2data`, 1 seed) with no gain**: capped score 91.31 and 73.5% recall across the 4 trained padding styles—both below `t2_pad3`. That same data did produce a new CNN champion; see [Doc 05, Section 15](05-cnn-path.md#15-follow-up-switching-to-transformers-data-new-champion-u1_k2data). Distillation also failed to improve Student; see [Doc 07](07-distillation-and-teacher.md).
 
 The recipe adds `copies=padded augment=0.3 even_copies=true` to `a3_freq`. Scripts: `experiments/cnn/splice.py` (generates padded samples) and `experiments/transformer/hide.py` (padding evasion test).
 

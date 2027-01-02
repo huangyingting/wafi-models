@@ -1,12 +1,12 @@
-# 10. Transformer 路径复盘：单独检出最好，但提升主要来自数据
+# 06. Transformer 路径复盘：单独检出最好，但提升主要来自数据
 
-[English](../10-transformer-path.md) · **中文**
+[English](../06-transformer-path.md) · **中文**
 
-> [文档首页](README.md) · [结论和指南](12-training-playbook.md) · [模型训练全程](13-how-we-got-here.md) · [数据处理全程](14-data-journey.md) · [用词和评分](00-terms-and-scoring.md)
+> [文档首页](README.md) · [结论和指南](01-training-playbook.md) · [模型训练全程](02-how-we-got-here.md) · [数据处理全程](03-data-journey.md) · [用词和评分](00-terms-and-scoring.md)
 >
 > 这条路径的[**逐轮记录**](rounds/transformer.md)（每一轮怎么想的、为什么这么改）· [**全部数字**](data/transformer.md)（逐个种子、两档误报、13 类检出、填充、CPU、训练损失）
 
-**Transformer 最好的做法是 `k2_splicehard`，封顶分 94.23，也是四条路径的最终选择。** 在没参与挑选的确认集上，它比 CNN 高 5.1 分 [0.4, 11.1]，比 Student 高 4.5 分 [2.1, 7.2]，见 [12 篇第 1 节](12-training-playbook.md#1-最终结论)。分四步走到：
+**Transformer 最好的做法是 `k2_splicehard`，封顶分 94.23，也是四条路径的最终选择。** 在没参与挑选的确认集上，它比 CNN 高 5.1 分 [0.4, 11.1]，比 Student 高 4.5 分 [2.1, 7.2]，见 [01 篇第 1 节](01-training-playbook.md#1-最终结论)。分四步走到：
 
 1. **照搬喂法，再加折叠和错开**（`t3`）：68.36 → 92.19，最大的一步。
 2. **训练 6 轮，不是 3 轮**（`d1`）：93.36。
@@ -39,7 +39,7 @@
 
 Student 的 CPU 用的是 `a3_freq` 的数字，`t2_pad3` 结构相同，只换了训练数据。
 
-**怎么读：正文里的 CNN 擂主指当时的 `j2`。** 后来把 `k2` 的训练数据原样给了另外两条路径：CNN 抗填充大涨，擂主换成 `u1_k2data`；Student 没有提高，见 [09 篇第 15 节](09-cnn-path.md#15-后续换成-transformer-的数据擂主换成-u1_k2data)。
+**怎么读：正文里的 CNN 擂主指当时的 `j2`。** 后来把 `k2` 的训练数据原样给了另外两条路径：CNN 抗填充大涨，擂主换成 `u1_k2data`；Student 没有提高，见 [05 篇第 15 节](05-cnn-path.md#15-后续换成-transformer-的数据擂主换成-u1_k2data)。
 
 总览见 [wafi-models#1](https://github.com/huangyingting/wafi-models/issues/1)，当时的记录见 [wafi-models#4](https://github.com/huangyingting/wafi-models/issues/4)。
 
@@ -47,7 +47,7 @@ Student 的 CPU 用的是 `a3_freq` 的数字，`t2_pad3` 结构相同，只换�
 
 ## 1. 数据：同一份，改的是怎么喂
 
-攻击值、正常值、选拔集、确认集和 18 个留出来源，都和前两条路径一样（快照 `20261231_v3.4`），整理方法见 [08 篇第 2 节](08-student-path.md#2-数据怎么整理为什么这样做)。变的是喂法：
+攻击值、正常值、选拔集、确认集和 18 个留出来源，都和前两条路径一样（快照 `20261231_v3.4`），整理方法见 [04 篇第 2 节](04-student-path.md#2-数据怎么整理为什么这样做)。变的是喂法：
 
 | 做法 | 为什么试 | 结果 |
 |---|---|---|
@@ -95,7 +95,7 @@ flowchart TD
 
 ## 3. 怎么评估
 
-沿用前两条路径的规则，解释见 [00 篇](00-terms-and-scoring.md#3-成绩怎么算)和 [09 篇第 3 节](09-cnn-path.md#3-怎么评估)。简单说：
+沿用前两条路径的规则，解释见 [00 篇](00-terms-and-scoring.md#3-成绩怎么算)和 [05 篇第 3 节](05-cnn-path.md#3-怎么评估)。简单说：
 
 - **综合分**：选拔集和留出来源，各在误报预算 0.1% 和 0.5% 下算 13 类平均检出率，4 个数取平均。
 - **封顶分**：同一个值最多计 10 次误报。换擂主看它。
@@ -203,7 +203,7 @@ flowchart TD
 | **Transformer `k2`** | **9.1%** | **5.2%** | **5.3%** | **10.0%** | **18.4%** | **30.8%** |
 
 - **每个长度都最好**，越长差距越大。
-- **注意力看得更远，但没有带来长字段优势**：`g1` 和 CNN 几乎一样。09 篇原来期待它在 128 字节以上赢，这个期待没有实现，是填充训练补上的。
+- **注意力看得更远，但没有带来长字段优势**：`g1` 和 CNN 几乎一样。05 篇原来期待它在 128 字节以上赢，这个期待没有实现，是填充训练补上的。
 - 剩下的大头仍是没见过的攻击写法。271 条里 `k2` 平均漏 83 条，其中 49 条是上面说的沙箱逃逸代码。
 
 **长字段误报是 `k2` 的主要代价。** 选拔集 0.082%，接近上限；确认集 0.107%，略微超过。另外，一整段重复的同一个字符，14% 会被误报，Student `t2` 是 0.1%。
@@ -296,7 +296,7 @@ flowchart TD
 | 确认集，减 CNN `j2` | +3.5 [−0.2, 16.8] | +6.9 [−0.2, 32.2] | +0.2 [−0.5, 4.0] |
 
 - **对 Student 的优势，换一批站点仍然成立，而且更大。**
-- **对 CNN，0.5% 档没有差别。** 0.1% 档平均高 6.9 分，但区间很宽：这一档只允许约 65 条误报，一个站点出现几次就能改变结果，原因见 [09 篇 9.1 节](09-cnn-path.md#91-确认集)。
+- **对 CNN，0.5% 档没有差别。** 0.1% 档平均高 6.9 分，但区间很宽：这一档只允许约 65 条误报，一个站点出现几次就能改变结果，原因见 [05 篇 9.1 节](05-cnn-path.md#91-确认集)。
 
 ### 9.2 阈值能不能照搬
 
@@ -340,7 +340,7 @@ flowchart TD
 
 - **HttpParams 上 `k2` 最好**，单独用的检出率就超过了 WAF。
 - **BlazeHTTP 上 `k2` 没有赢，误报还最高。** 逐条看过，多是带 `passwd`、`union`、`select` 的搜索链接，以及 51 条 `1920*1080*1` 这样的尺寸参数。
-- Student `t2` 的 33.36% 是一个种子造成的，原因见 [08 篇第 15 节](08-student-path.md#15-后续用填充数据重训擂主换成-t2_pad3)。
+- Student `t2` 的 33.36% 是一个种子造成的，原因见 [04 篇第 15 节](04-student-path.md#15-后续用填充数据重训擂主换成-t2_pad3)。
 
 ### 9.6 CPU
 
@@ -393,7 +393,7 @@ flowchart TD
 
 完整配方在 `experiments/transformer/champion.json`。一个种子要训练 4 个模型，几组同时跑时约 15–25 分钟。训练不能逐位复现，同一个种子重跑，封顶分能差约 1 分。
 
-先按 [08 篇第 13 节](08-student-path.md#13-最终配方和重跑方法)生成训练集和考卷，然后：
+先按 [04 篇第 13 节](04-student-path.md#13-最终配方和重跑方法)生成训练集和考卷，然后：
 
 ```bash
 cd experiments/transformer
@@ -436,7 +436,7 @@ uv run --no-sync --with matplotlib python experiments/transformer/figures.py
 - **老师的误报也会被学走。** 有标签的样本以标签为准。
 - **对照组是同一个 Student、同样的数据、不看老师的分数。** 否则分不清提升来自老师还是数据。
 
-下一条路径是蒸馏，试了 5 次没有更好，已经停止；老师 DeBERTa 换喂法后提高很多，见 [11 篇](11-distillation-and-teacher.md)。逐次记录见 [wafi-models#5](https://github.com/huangyingting/wafi-models/issues/5)。
+下一条路径是蒸馏，试了 5 次没有更好，已经停止；老师 DeBERTa 换喂法后提高很多，见 [07 篇](07-distillation-and-teacher.md)。逐次记录见 [wafi-models#5](https://github.com/huangyingting/wafi-models/issues/5)。
 
 ---
 
@@ -576,7 +576,7 @@ uv run --no-sync --with matplotlib python experiments/transformer/figures.py
 | `cpu.py` | 单线程 CPU 耗时 |
 | `report.py`、`figures.py` | 汇总正式结果，画本文的图 |
 | `every_run.py`、`every_run_tables.py` | 汇总每次测试的全部数字，生成 [`data/`](data/README.md) 下的表 |
-| `overview_figures.py` | 画跨模型的图：[11](11-distillation-and-teacher.md)、[12](12-training-playbook.md)、[13](13-how-we-got-here.md)、[14](14-data-journey.md) 篇和本文第 8.1 节。**只读仓库里的报告，谁都能重画** |
+| `overview_figures.py` | 画跨模型的图：[07](07-distillation-and-teacher.md)、[01](01-training-playbook.md)、[02](02-how-we-got-here.md)、[03](03-data-journey.md) 篇和本文第 8.1 节。**只读仓库里的报告，谁都能重画** |
 
 生成嵌入版和填充版样本的是 `experiments/cnn/splice.py`。
 

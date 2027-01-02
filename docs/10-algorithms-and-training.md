@@ -1,6 +1,6 @@
-# 03. Algorithms & Training Principles: 7 Core Techniques Without Formulas
+# 10. Algorithms & Training Principles: 7 Core Techniques Without Formulas
 
-**English** · [中文](zh/03-algorithms-and-training.md)
+**English** · [中文](zh/10-algorithms-and-training.md)
 
 > **Prerequisites**: No calculus or PyTorch knowledge required. This chapter breaks down the **7 core algorithms and inference techniques** used in `wafi-models` into intuitive engineering principles and Mermaid diagrams—so you understand both what they do and why.
 
@@ -78,7 +78,7 @@ flowchart LR
     R2 --> EXP["Export Teacher"]
 ```
 
-- **Intent of residual complementarity**: Online AI supplements `wafi-semantic` rather than replacing it. Scanning the training set through the real `wafi-gateway` ahead of time focuses capacity on the `5.89%` of attacks `wafi-semantic` misses and the `0.514%` of benign values it false-positives on. **Measured result:** single-seed ablation showed no clear benefit; see [Document 04](./04-iterations-and-lessons.md#5-changing-one-thing-at-a-time-which-techniques-actually-help).
+- **Intent of residual complementarity**: Online AI supplements `wafi-semantic` rather than replacing it. Scanning the training set through the real `wafi-gateway` ahead of time focuses capacity on the `5.89%` of attacks `wafi-semantic` misses and the `0.514%` of benign values it false-positives on. **Measured result:** single-seed ablation showed no clear benefit; see [Document 11](./11-iterations-and-lessons.md#5-changing-one-thing-at-a-time-which-techniques-actually-help).
 - **Intent of super-hard negative mining**: After 3 epochs, scanning 100,000 unseen benign traffic values pulls out the **97 most attack-like benign strings** for 1 low-learning-rate refinement epoch.
 
 ---
@@ -160,4 +160,4 @@ Therefore `wafi-ml evaluate` calibrates thresholds on **whole benign requests** 
 
 ---
 
-> **Previous**: [02. Data Engineering](./02-data-engineering.md) · **Next**: [04. Iteration Retrospective (`v1 → v6`): Real Scores, Corrections, and Lessons](./04-iterations-and-lessons.md)
+> **Previous**: [09. Data Engineering](./09-data-engineering.md) · **Next**: [11. Iteration Retrospective (`v1 → v6`): Real Scores, Corrections, and Lessons](./11-iterations-and-lessons.md)

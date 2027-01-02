@@ -1,6 +1,6 @@
-# 04. Iteration Retrospective (`v1 → v6`): Real Scores, Corrections, and Lessons
+# 11. Iteration Retrospective (`v1 → v6`): Real Scores, Corrections, and Lessons
 
-**English** · [中文](zh/04-iterations-and-lessons.md)
+**English** · [中文](zh/11-iterations-and-lessons.md)
 
 > **Prerequisites**: No ML training background required. This chapter answers three questions: what changed in each training iteration, whether it actually improved, and what we learned from it. If you want the bottom line right away, jump to [Section 8](#8-v6-getting-data-and-evaluation-right-before-training).
 >
@@ -109,7 +109,7 @@ Starting from the Student `v3` config and retraining one change at a time (avera
 
 ## 6. v4: the first genuine gain after fixing the exam
 
-`v4` was trained on `v3.0` data with the architectural fixes documented in [Document 03](./03-algorithms-and-training.md). Evaluation moved to the brand-new `eval_fresh` exam: live honeypot attacks, exploit samples written by independent authors, and unseen chat and technical docs—sources that never enter training.
+`v4` was trained on `v3.0` data with the architectural fixes documented in [Document 10](./10-algorithms-and-training.md). Evaluation moved to the brand-new `eval_fresh` exam: live honeypot attacks, exploit samples written by independent authors, and unseen chat and technical docs—sources that never enter training.
 
 Thresholds are calibrated on whole benign **requests**, making these numbers stricter than Section 3; the two tables are not directly comparable. `v4` results are 3-seed averages.
 
@@ -170,7 +170,7 @@ The final two steps did not raise static recall, but cut the combined-rewrite by
 
 ## 7. v5: fixing labels, then adding data
 
-`v5` used the **exact same** model architecture and training recipe as `v4`, changing only the data (`v3.1`): first fixing the labeling pipeline, then adding ~10,000 new attacks and ~14,000 benign samples. See [Document 06](./06-troubleshooting-casebook.md#8-a-complete-investigation-how-v5-overturned-its-own-conclusion) for the full investigation.
+`v5` used the **exact same** model architecture and training recipe as `v4`, changing only the data (`v3.1`): first fixing the labeling pipeline, then adding ~10,000 new attacks and ~14,000 benign samples. See [Document 13](./13-troubleshooting-casebook.md#8-a-complete-investigation-how-v5-overturned-its-own-conclusion) for the full investigation.
 
 The primary exam here was `eval_2026`: honeypot attacks first seen after October 2026, AI-agent penetration tests, attack suites from newly created repos, GoTestWAF, and benign requests from 48 web applications. All models took the same exam; numbers are 3-seed averages with seed ranges in parentheses.
 
@@ -205,13 +205,13 @@ Engine version: `dev` branch commit `198bd70`. HTTP 400, 403, and 413 are counte
 
 ### Note: this exam was opened twice
 
-The first run was invalid: ~1,500 SQL injection requests mislabeled as benign had leaked into the benign threshold-calibration split, pushing `v5`'s threshold to the maximum score and yielding 0% recall at 0.1% FPR. After fixing labels, rebuilding data, and retraining, we ran the exam again without changing the model, recipe, or test questions. See [Document 06, Issue 20](./06-troubleshooting-casebook.md#issue-20-scoring-0-because-the-answer-key-was-wrong).
+The first run was invalid: ~1,500 SQL injection requests mislabeled as benign had leaked into the benign threshold-calibration split, pushing `v5`'s threshold to the maximum score and yielding 0% recall at 0.1% FPR. After fixing labels, rebuilding data, and retraining, we ran the exam again without changing the model, recipe, or test questions. See [Document 06, Issue 20](./13-troubleshooting-casebook.md#issue-20-scoring-0-because-the-answer-key-was-wrong).
 
 ---
 
 ## 8. v6: getting data and evaluation right before training
 
-`v6` used the **exact same** model architecture and training recipe as `v5`, changing only the data (`v3.2`). Before training, we audited the pipeline end to end: how many rare attacks actually made it into `train`, and which ordinary benign formats were completely missing. See [Document 06](./06-troubleshooting-casebook.md#11-pre-v6-data-health-check-8-new-issues) for all 8 issues discovered.
+`v6` used the **exact same** model architecture and training recipe as `v5`, changing only the data (`v3.2`). Before training, we audited the pipeline end to end: how many rare attacks actually made it into `train`, and which ordinary benign formats were completely missing. See [Document 13](./13-troubleshooting-casebook.md#11-pre-v6-data-health-check-8-new-issues) for all 8 issues discovered.
 
 All models took the same exam; numbers are 3-seed averages with seed ranges in parentheses. "Significant" means the gap exceeds the 95% confidence margin accounting for both seeds and sites.
 
@@ -298,4 +298,4 @@ Nothing was changed based on the 2026 exam questions between the two runs, yet t
 
 ---
 
-> **Previous**: [03. Algorithms & Training Principles](./03-algorithms-and-training.md) · **Next**: [05. Industry Insights, Unified Evaluation Framework, and Roadmap](./05-industry-insights-and-roadmap.md)
+> **Previous**: [10. Algorithms & Training Principles](./10-algorithms-and-training.md) · **Next**: [12. Industry Insights, Unified Evaluation Framework, and Roadmap](./12-industry-insights-and-roadmap.md)

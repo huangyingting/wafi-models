@@ -1,6 +1,6 @@
-# 02. Data Engineering: How 1.44M Raw HTTP Requests Were Denoised and Hardened Against Shortcuts
+# 09. Data Engineering: How 1.44M Raw HTTP Requests Were Denoised and Hardened Against Shortcuts
 
-**English** · [中文](zh/02-data-engineering.md)
+**English** · [中文](zh/09-data-engineering.md)
 
 > **Prerequisites**: No ML background required. This chapter distills the most valuable asset from five rounds of data curation across `wafi-datasets v1.0 → v3.0`: **why data cleaning must come first, the 8 types of "toxic noise" we uncovered, and how each one was fixed.**
 
@@ -130,15 +130,15 @@ The eight items above were all "dirty samples." After `v2.1`, a broader health c
 
 ### `v3.2`: Auditing what our own pipeline dropped
 
-`v3.2` did not hunt for external data; instead, it audited our own pipeline accounting. That revealed rare attacks being dropped by filter rules, benign formats appearing almost exclusively in attacks, and zero plain short integers in benign training data. After fixing these bugs, every check became an automated pipeline gate. See [Document 06, Section 11](./06-troubleshooting-casebook.md#11-pre-v6-data-health-check-8-new-issues) for the full story.
+`v3.2` did not hunt for external data; instead, it audited our own pipeline accounting. That revealed rare attacks being dropped by filter rules, benign formats appearing almost exclusively in attacks, and zero plain short integers in benign training data. After fixing these bugs, every check became an automated pipeline gate. See [Document 13, Section 11](./13-troubleshooting-casebook.md#11-pre-v6-data-health-check-8-new-issues) for the full story.
 
 ### Unresolved issues
 
-- **Labeling rules can over-filter.** Before training `v5`, we discovered an exclusion rule that dropped 88% of command-injection requests from `train`. See [Document 06](./06-troubleshooting-casebook.md#issue-6-dropping-88-of-command-injection-to-remove-5-dirty-data).
+- **Labeling rules can over-filter.** Before training `v5`, we discovered an exclusion rule that dropped 88% of command-injection requests from `train`. See [Document 13](./13-troubleshooting-casebook.md#issue-6-dropping-88-of-command-injection-to-remove-5-dirty-data).
 - **No real production traffic.** Cleanly licensed multi-site production HTTP logs are almost nonexistent publicly. The best source is anonymized traffic logged by the gateway running in detect-only mode.
 - **Honeypot labeling blind spots.** Flypaper and VPS captures arrive unlabeled; we identify injections with strict rules, so attacks missed by those rules never enter the exam.
 - **Field attribution still relies mostly on regexes.** Attacks that escape regex attribution may be under-labeled.
 
 ---
 
-> **Previous**: [01. Overall Architecture](./01-architecture.md) · **Next**: [03. Algorithms & Training Principles: 7 Core Techniques Without Formulas](./03-algorithms-and-training.md)
+> **Previous**: [08. Overall Architecture](./08-architecture.md) · **Next**: [10. Algorithms & Training Principles: 7 Core Techniques Without Formulas](./10-algorithms-and-training.md)

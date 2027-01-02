@@ -1,18 +1,18 @@
-# 13. 模型训练全程：从四种模型比不清楚，到选定 Transformer
+# 02. 模型训练全程：从四种模型比不清楚，到选定 Transformer
 
-[English](../13-how-we-got-here.md) · **中文**
+[English](../02-how-we-got-here.md) · **中文**
 
-> [文档首页](README.md) · [结论和指南](12-training-playbook.md) · [模型训练全程](13-how-we-got-here.md) · [数据处理全程](14-data-journey.md) · [用词和评分](00-terms-and-scoring.md)
+> [文档首页](README.md) · [结论和指南](01-training-playbook.md) · [模型训练全程](02-how-we-got-here.md) · [数据处理全程](03-data-journey.md) · [用词和评分](00-terms-and-scoring.md)
 
-本文按时间讲**结论是怎么来的**：每一步看到了什么、怎么想的、做了什么、下一步为什么那样走。只要结论，看 [12 篇](12-training-playbook.md)。
+本文按时间讲**结论是怎么来的**：每一步看到了什么、怎么想的、做了什么、下一步为什么那样走。只要结论，看 [01 篇](01-training-playbook.md)。
 
 2026-12-31 晚上先做了四种模型的对比和 Shell 小规模探索；2027-01-01 定下规矩后，到 01-02 早上正式比较了 **160 个做法、268 次训练**，另外还训练了两档 DeBERTa。
 
-- 数据这条线单独写在 [14 篇](14-data-journey.md)：训练数据怎么一版版改出来，为什么。
+- 数据这条线单独写在 [03 篇](03-data-journey.md)：训练数据怎么一版版改出来，为什么。
 - 单个做法的思路和对比表，在逐轮记录里：[Student](rounds/student.md)、[CNN](rounds/cnn.md)、[Transformer](rounds/transformer.md)、[蒸馏和老师](rounds/distillation.md)。
 - 每次测试的全部数字（逐个种子、两档误报、13 类检出、填充、CPU、训练损失），在 [`data/`](data/README.md)。
-- 更早的 `v1`–`v6` 见 [04 篇](04-iterations-and-lessons.md)和 [06 篇](06-troubleshooting-casebook.md)。
-- 本文的图都由 `experiments/transformer/overview_figures.py` 画出，只读仓库里的报告，命令见 [10 篇附录 D](10-transformer-path.md#附录-d脚本和结果文件)。
+- 更早的 `v1`–`v6` 见 [11 篇](11-iterations-and-lessons.md)和 [13 篇](13-troubleshooting-casebook.md)。
+- 本文的图都由 `experiments/transformer/overview_figures.py` 画出，只读仓库里的报告，命令见 [06 篇附录 D](06-transformer-path.md#附录-d脚本和结果文件)。
 
 ```mermaid
 flowchart TD
@@ -202,7 +202,7 @@ flowchart TD
 
 **为什么又试了一次。** 之前的 Transformer 一直是两层、4 个头，没有证明更大没用。先写好 4 组做法和规则，跑完就停。
 
-**结果。** 3 层注意力、8 个头最好，+0.63，但 CPU 是起点的 1.86 倍（P50）、2.12 倍（P95），超过 1.5 倍的上限，长字段误报也超了。两个普通的 `k2` 取平均，也能涨 0.80。**所以更像是“多算一点就好一点”，不是层数多了学到新东西。** 擂主不换，训练结束。见 [10 篇第 8.1 节](10-transformer-path.md#81-加注意力层加头最大的一组更好但太慢)。
+**结果。** 3 层注意力、8 个头最好，+0.63，但 CPU 是起点的 1.86 倍（P50）、2.12 倍（P95），超过 1.5 倍的上限，长字段误报也超了。两个普通的 `k2` 取平均，也能涨 0.80。**所以更像是“多算一点就好一点”，不是层数多了学到新东西。** 擂主不换，训练结束。见 [06 篇第 8.1 节](06-transformer-path.md#81-加注意力层加头最大的一组更好但太慢)。
 
 ## 12. 四种模型放在一起看
 
@@ -223,7 +223,7 @@ flowchart TD
 
 ![三个最终模型在没见过的来源上，13 类攻击各认出多少](../assets/zh/overview/08-classes.svg)
 
-**怎么看：** 从左到右由难到易，颜色越浅漏得越多。**反序列化和 NoSQL 在三个模型上都排在最后两名**，但原因可能不一样。同一组来源上，反序列化连 DeBERTa 老师也只认出 73.3%（`k2` 71.3%），更像是数据的问题；NoSQL 老师能认出 91.1%（`k2` 78.4%），说明小模型还有提高的空间，见 [11 篇 5.3](11-distillation-and-teacher.md#53-它弱在哪)。Transformer 在 12 类上最好，只有 XPath 和 Student 打平。
+**怎么看：** 从左到右由难到易，颜色越浅漏得越多。**反序列化和 NoSQL 在三个模型上都排在最后两名**，但原因可能不一样。同一组来源上，反序列化连 DeBERTa 老师也只认出 73.3%（`k2` 71.3%），更像是数据的问题；NoSQL 老师能认出 91.1%（`k2` 78.4%），说明小模型还有提高的空间，见 [07 篇 5.3](07-distillation-and-teacher.md#53-它弱在哪)。Transformer 在 12 类上最好，只有 XPath 和 Student 打平。
 
 ## 13. 回头看，哪几步最值
 

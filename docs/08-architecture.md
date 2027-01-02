@@ -1,6 +1,6 @@
-# 01. Overall Architecture: Why WaFi Uses a "Three-Stage Security Checkpoint"
+# 08. Overall Architecture: Why WaFi Uses a "Three-Stage Security Checkpoint"
 
-**English** · [中文](zh/01-architecture.md)
+**English** · [中文](zh/08-architecture.md)
 
 > **Prerequisites**: No AI or deep-learning background required. This chapter explains in plain engineering terms why traditional WAFs need AI, why you cannot put an LLM directly on the request path, how a three-stage funnel balances high accuracy with microsecond throughput, and how the three repositories divide responsibilities.
 
@@ -64,7 +64,7 @@ flowchart TB
 | --- | --- | --- | --- |
 | **Layer 0 `ApiContract`** | `< 5 µs` | Boarding pass & ID check | Business authorization bypasses (a regular user smuggling `paid=true` or reading another user's order)—**authorization is never guessed by AI** |
 | **Layer 1 `wafi-semantic`** | `~10 µs` | Metal detector | Deterministic syntax-level attacks (very low FPR, fully explainable) |
-| **Layer 2a `Student` (4.2 MiB `int8`)** | ~4–8 µs on short fields (C reference implementation; Rust kernel not written yet) | X-ray quick scan | Catches part of the attacks missed by the semantic engine. **Easily bypassed standalone; cannot serve as the primary defense** (see [Document 04](./04-iterations-and-lessons.md#6-v4-the-first-genuine-gain-after-fixing-the-exam)) |
+| **Layer 2a `Student` (4.2 MiB `int8`)** | ~4–8 µs on short fields (C reference implementation; Rust kernel not written yet) | X-ray quick scan | Catches part of the attacks missed by the semantic engine. **Easily bypassed standalone; cannot serve as the primary defense** (see [Document 11](./11-iterations-and-lessons.md#6-v4-the-first-genuine-gain-after-fixing-the-exam)) |
 | **Layer 2b `Teacher` (`wafi-classifier`)** | `5–9 ms` | Security specialist | Reviews only the **~1.0% uncertain gray zone** (such as a support ticket pasting `<script>alert(1)</script>` from a bug report) |
 
 In offline simulation on `blazehttp`, the strict operating point escalates only `1.02%` of fields to the Teacher; however, the balanced tier escalates `22.9%` of fields on `httpparams`, so compute cost varies widely with traffic mix. The full cascade has not yet been benchmarked end to end inside the Rust gateway.
@@ -102,4 +102,4 @@ flowchart LR
 
 ---
 
-> **Next**: [02. Data Engineering: How 1.44M Raw HTTP Requests Were Denoised and Hardened Against Shortcuts](./02-data-engineering.md)
+> **Next**: [09. Data Engineering: How 1.44M Raw HTTP Requests Were Denoised and Hardened Against Shortcuts](./09-data-engineering.md)

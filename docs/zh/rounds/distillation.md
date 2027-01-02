@@ -2,9 +2,9 @@
 
 [English](../../rounds/distillation.md) · **中文**
 
-> [文档首页](../README.md) · [结论和指南](../12-training-playbook.md) · [模型训练全程](../13-how-we-got-here.md) · [数据处理全程](../14-data-journey.md) · [用词和评分](../00-terms-and-scoring.md)
+> [文档首页](../README.md) · [结论和指南](../01-training-playbook.md) · [模型训练全程](../02-how-we-got-here.md) · [数据处理全程](../03-data-journey.md) · [用词和评分](../00-terms-and-scoring.md)
 
-[11 篇](../11-distillation-and-teacher.md)按主题讲，这里按时间讲，从 2027-01-01 22:30 定计划，到次日 04:00 定下老师。全部数字（两档误报、13 类检出、每种填充、训练损失）在[数据表](../data/distillation.md)。
+[07 篇](../07-distillation-and-teacher.md)按主题讲，这里按时间讲，从 2027-01-01 22:30 定计划，到次日 04:00 定下老师。全部数字（两档误报、13 类检出、每种填充、训练损失）在[数据表](../data/distillation.md)。
 
 - “比当时的擂主”是和 `t2_pad3` 的种子 1 比封顶分，方括号是 95% 置信区间，**区间含 0 就不能说更好**。六次训练都只有 1 个种子，**只能用来筛选**。
 - 擂主 `t2_pad3` 三个种子平均：封顶分 92.00，长字段误报 0.041%，最差填充的检出 76.5%。

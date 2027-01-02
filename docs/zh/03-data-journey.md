@@ -1,8 +1,8 @@
-# 14. 数据处理全程：看到什么、为什么改、改完怎样
+# 03. 数据处理全程：看到什么、为什么改、改完怎样
 
-[English](../14-data-journey.md) · **中文**
+[English](../03-data-journey.md) · **中文**
 
-> [文档首页](README.md) · [结论和指南](12-training-playbook.md) · [模型训练全程](13-how-we-got-here.md) · [数据处理全程](14-data-journey.md) · [用词和评分](00-terms-and-scoring.md)
+> [文档首页](README.md) · [结论和指南](01-training-playbook.md) · [模型训练全程](02-how-we-got-here.md) · [数据处理全程](03-data-journey.md) · [用词和评分](00-terms-and-scoring.md)
 
 **成绩大头来自数据，不是模型。** 定版以后，只改“正常样本怎么喂”，封顶分就涨了 14 到 23 分；换网络结构只值零点几到两分。
 
@@ -12,7 +12,7 @@
 - 前半段（第 1–4 节）改的是**数据本身**：`v1.0` 到 `v3.4`，共 10 个版本，2026-12-30 到 12-31。
 - 后半段（第 6 节）数据不再变，改的是**训练时怎么用它**，2027-01-01 起。
 
-更细的单个问题见 [06 篇](06-troubleshooting-casebook.md)，模型那条线见 [13 篇](13-how-we-got-here.md)，用词见 [00 篇](00-terms-and-scoring.md)。
+更细的单个问题见 [13 篇](13-troubleshooting-casebook.md)，模型那条线见 [02 篇](02-how-we-got-here.md)，用词见 [00 篇](00-terms-and-scoring.md)。
 
 ```mermaid
 flowchart TD
@@ -198,7 +198,7 @@ flowchart TD
 - **两处仍然没解决**，后来都变成了模型的短板：两个来源占了七成攻击；超过 512 字节的攻击始终只有几百条。
 - **最后一行解释了为什么默认不给模型看参数名。** 只凭参数名就能猜到 0.9，那是在认来源，不是认攻击。
 
-数字来自 `reports/waf_attack_data_versions_v1.json`，由 `experiments/dataset/versions.py` 统计。格式的条数和 06 篇略有出入，因为统计规则后来更严了。`v3.0` 之前的版本没有留下文件，只有提交记录里的数字。
+数字来自 `reports/waf_attack_data_versions_v1.json`，由 `experiments/dataset/versions.py` 统计。格式的条数和 13 篇略有出入，因为统计规则后来更严了。`v3.0` 之前的版本没有留下文件，只有提交记录里的数字。
 
 ---
 
@@ -230,7 +230,7 @@ flowchart TD
 - **试了没用的。** 完全按真实次数抽、难例加到 40%、给样本加大小写等改写，都没有更好。
 - **换个模型还成立吗？** 同样的喂法给 CNN、Transformer，分别 +14.3、+22.8；给 DeBERTa，选拔集检出也涨了约 14 和 9 个百分点。**所以这是数据的规律，不是某个模型的脾气。**
 
-细节见 [08 篇第 5、6 节](08-student-path.md#5-起点到底差在哪)。
+细节见 [04 篇第 5、6 节](04-student-path.md#5-起点到底差在哪)。
 
 ### 6.3 填充样本：考题没问到，就看不见
 
@@ -243,7 +243,7 @@ flowchart TD
 
 > **回头看，这个办法其实早就碰到过。** Student 第一轮的 `a6` 里就有“藏进长文本”的改写，最差的填充也能认出 80.2%。但当时没有填充考题，只看总分，就把它放弃了。**没有对应的考题，做对了也看不见。**
 
-细节见 [10 篇第 6 节](10-transformer-path.md#6-填充短攻击藏进长内容原来几乎都能绕过)。
+细节见 [06 篇第 6 节](06-transformer-path.md#6-填充短攻击藏进长内容原来几乎都能绕过)。
 
 ### 6.4 自己造没标签的内容：停止
 
@@ -253,7 +253,7 @@ flowchart TD
 - **结果。** 同样的内容不用老师，**低 3.39 分**；用老师，再高 3.95 分。一来一回打平，抗填充还变差。
 - **下一步怎么定。** 手里这批数据再怎么拆、拼，也没有新信息了。**再往上走，只能靠新来源。**
 
-细节见 [11 篇](11-distillation-and-teacher.md)。
+细节见 [07 篇](07-distillation-and-teacher.md)。
 
 ---
 
@@ -319,4 +319,4 @@ flowchart TD
 
 ---
 
-[00 用词和评分](00-terms-and-scoring.md) · [12 结论和指南](12-training-playbook.md) · [13 模型全程](13-how-we-got-here.md) · [文档首页](README.md)
+[00 用词和评分](00-terms-and-scoring.md) · [01 结论和指南](01-training-playbook.md) · [02 模型全程](02-how-we-got-here.md) · [文档首页](README.md)

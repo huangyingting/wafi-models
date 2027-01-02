@@ -118,4 +118,4 @@ Full numbers: [`reports/waf_attack_short_values_v6.json`](reports/waf_attack_sho
 ## Earlier versions
 
 `v1`–`v5` reports remain in [`reports/`](reports/README.md). Several claims published for `v3` were wrong; the
-corrections are listed in [docs/04](docs/04-iterations-and-lessons.md).
+corrections are listed in [docs/11](docs/11-iterations-and-lessons.md).

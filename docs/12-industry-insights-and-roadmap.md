@@ -1,6 +1,6 @@
-# 05. Industry Insights (Harness JEV), Unified Evaluation Framework, and P0–P3 Roadmap
+# 12. Industry Insights (Harness JEV), Unified Evaluation Framework, and P0–P3 Roadmap
 
-**English** · [中文](zh/05-industry-insights-and-roadmap.md)
+**English** · [中文](zh/12-industry-insights-and-roadmap.md)
 
 > **Prerequisites**: This chapter places the first four chapters in broader industry context—mapping each takeaway from Harness's December 2026 **JEV 10-scenario security benchmark** (marking what was already solved in `v2/v3` versus upcoming greenfield opportunities), explaining how **security red-teaming and performance benchmarking** converge into one engineering framework, and laying out a concrete **P0 → P3 roadmap**.
 
@@ -49,7 +49,7 @@ flowchart TB
 ## 3. Next Action Plan (P0 → P3 Roadmap)
 
 ### ✅ Completed: Fix evaluation, fix labels, expand data, and train through `Student v6`
-Unified evaluation, the three new exams (`eval_fresh`, `eval_2026`, `eval_formats`), `v3.2` data, and `Student v6` are all complete; see [Document 04](./04-iterations-and-lessons.md) for results.
+Unified evaluation, the three new exams (`eval_fresh`, `eval_2026`, `eval_formats`), `v3.2` data, and `Student v6` are all complete; see [Document 11](./11-iterations-and-lessons.md) for results.
 
 ### P0: Integrate into the Gateway
 1. Implement Student's Rust kernel in the main gateway repo, verify bit-accurate parity against Python, and measure real end-to-end latency.
@@ -75,4 +75,4 @@ Unified evaluation, the three new exams (`eval_fresh`, `eval_2026`, `eval_format
 
 ---
 
-> **Previous**: [04. Iteration Retrospective](./04-iterations-and-lessons.md) · **Next**: [06. Troubleshooting Casebook](./06-troubleshooting-casebook.md)
+> **Previous**: [11. Iteration Retrospective](./11-iterations-and-lessons.md) · **Next**: [13. Troubleshooting Casebook](./13-troubleshooting-casebook.md)

@@ -2,9 +2,9 @@
 
 **English** · [中文](../zh/rounds/transformer.md)
 
-> [Docs Home](../README.md) · [Training Playbook](../12-training-playbook.md) · [Model Training Journey](../13-how-we-got-here.md) · [Data Journey](../14-data-journey.md) · [Terms & Scoring](../00-terms-and-scoring.md)
+> [Docs Home](../README.md) · [Training Playbook](../01-training-playbook.md) · [Model Training Journey](../02-how-we-got-here.md) · [Data Journey](../03-data-journey.md) · [Terms & Scoring](../00-terms-and-scoring.md)
 
-[Doc 10](../10-transformer-path.md) is organized by theme; this log runs chronologically: **what we saw each round, what we hypothesized, what we tried, what the numbers showed, and why we took the next step.** Running from 2027-01-01 11:51 until the final results were recorded at 05:13 the next morning, interleaved with the padding follow-ups on CNN and Student.
+[Doc 06](../06-transformer-path.md) is organized by theme; this log runs chronologically: **what we saw each round, what we hypothesized, what we tried, what the numbers showed, and why we took the next step.** Running from 2027-01-01 11:51 until the final results were recorded at 05:13 the next morning, interleaved with the padding follow-ups on CNN and Student.
 
 - "vs. champion then" in the tables is the capped-score delta across shared seeds only; brackets show 95% confidence intervals — **if the interval includes 0, we cannot call it better.** Bold rows are recipes that served as champion.
 - **1-seed runs are for screening only.** Several recipes were checked on seed 1 first and later expanded to 3 seeds; tables show the completed 3-seed numbers.
@@ -210,7 +210,7 @@ None brought long-field FPR under 0.03%, so under the existing rules none could 
 | `n3_h8` | `k2`, 4 → 8 heads | 3 | 92.98 | 93.98 | −0.25 [−0.71, 0.13] | 2.3 / 31.6% | 0.104% | 94.5% |
 | `n4_l4h8` | `k2`, 3 attention layers, 8 heads | 3 | 94.10 | 94.86 | +0.63 [0.13, 1.10] | 0.0 / 28.4% | 0.168% | 95.7% |
 
-**The highest-scoring variant `n4` gained** +0.63 [0.13, 1.10] (Doc 10 Section 8.1 used 2,000 bootstrap resamples whereas this table uses 200 uniformly, causing a minor last-digit difference), but its CPU hit 1.86 / 2.12× baseline (cap 1.5×) and long-field FPR reached 0.168% (cap 0.1%) — not promoted. Deeper attention barely reduced long-attack misses either, and averaging two seeds of `k2` achieves a comparable gain. Full analysis is in [Doc 10, Section 8.1](../10-transformer-path.md#81-more-attention-layers-and-heads-the-largest-variant-wins-slightly-too-slowly) (which uses 2,000 resamples vs. 200 here, hence the slight difference in CI endpoints).
+**The highest-scoring variant `n4` gained** +0.63 [0.13, 1.10] (Doc 06 Section 8.1 used 2,000 bootstrap resamples whereas this table uses 200 uniformly, causing a minor last-digit difference), but its CPU hit 1.86 / 2.12× baseline (cap 1.5×) and long-field FPR reached 0.168% (cap 0.1%) — not promoted. Deeper attention barely reduced long-attack misses either, and averaging two seeds of `k2` achieves a comparable gain. Full analysis is in [Doc 06, Section 8.1](../06-transformer-path.md#81-more-attention-layers-and-heads-the-largest-variant-wins-slightly-too-slowly) (which uses 2,000 resamples vs. 200 here, hence the slight difference in CI endpoints).
 
 ## 11. Diagnostic methods: how we investigated each question
 

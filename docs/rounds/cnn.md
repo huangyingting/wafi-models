@@ -2,9 +2,9 @@
 
 **English** · [中文](../zh/rounds/cnn.md)
 
-> [Docs Home](../README.md) · [Training Playbook](../12-training-playbook.md) · [Model Training Journey](../13-how-we-got-here.md) · [Data Journey](../14-data-journey.md) · [Terms & Scoring](../00-terms-and-scoring.md)
+> [Docs Home](../README.md) · [Training Playbook](../01-training-playbook.md) · [Model Training Journey](../02-how-we-got-here.md) · [Data Journey](../03-data-journey.md) · [Terms & Scoring](../00-terms-and-scoring.md)
 
-[Doc 09](../09-cnn-path.md) is organized by theme; this log runs chronologically: **what we saw each round, what we hypothesized, what we tried, what the numbers showed, and why we took the next step.**
+[Doc 05](../05-cnn-path.md) is organized by theme; this log runs chronologically: **what we saw each round, what we hypothesized, what we tried, what the numbers showed, and why we took the next step.**
 
 - "vs. champion then" in the tables is the capped-score delta across shared seeds only; brackets show 95% confidence intervals — **if the interval includes 0, we cannot call it better.** Bold rows are recipes that served as champion.
 - **1-seed runs are for screening only.** Several recipes were inspected on seed 1 first and later completed to 3 seeds; tables show the completed 3-seed numbers, while the seed-1 figures seen at decision time are noted in the text.
@@ -73,7 +73,7 @@ flowchart TD
 |---|---|
 | `h1`, `i4`, `i5` Shifted patch grid, drop positions | CNN reads 8-byte patches; randomly shifting the start offset prevents memorizing "attacks start at position X" |
 | `h5` Shape folding | `user=839201` and `user=17` should look identical |
-| `h3`, `i1`, `i2` Splicing | Lead from Doc 08: too few long attack examples in training |
+| `h3`, `i1`, `i2` Splicing | Lead from Doc 04: too few long attack examples in training |
 | `h2` Add byte inputs | Keep the n-gram table and use raw bytes as a supplement |
 | `h4` Upsample small sources, `h6` longer window, `i3` span masking, `i6` longer training, `i7` higher n-gram dropout | Standard techniques, tried once each |
 

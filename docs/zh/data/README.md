@@ -4,15 +4,15 @@
 
 > 本目录由 `experiments/transformer/every_run_tables.py` 生成，**不要手改**。原始数字在 `reports/waf_attack_every_run_v1.json`。
 
-四条路径一共 160 个做法、268 次训练。`r1_request_b` 是 `r1_request` 的原样重跑，算同一个做法，所以 JSON 里有 161 个名字。**这里只有数据；怎么想的、得出了什么，在 08–13 篇和逐轮记录。**
+四条路径一共 160 个做法、268 次训练。`r1_request_b` 是 `r1_request` 的原样重跑，算同一个做法，所以 JSON 里有 161 个名字。**这里只有数据；怎么想的、得出了什么，在 01–07 篇和逐轮记录。**
 
 | 数据 | 内容 | 分析过程 |
 |---|---|---|
-| [Student](student.md) | 每个做法改了什么、逐个种子的成绩、13 类检出、填充、CPU、训练损失、确认集、外部套件 | [08 篇](../08-student-path.md)、[逐轮记录](../rounds/student.md) |
-| [CNN](cnn.md) | 同上，另有和 WAF 合用 | [09 篇](../09-cnn-path.md)、[逐轮记录](../rounds/cnn.md) |
-| [Transformer](transformer.md) | 同上，另有逐项去掉、加层加头、三条路径最终对比 | [10 篇](../10-transformer-path.md)、[逐轮记录](../rounds/transformer.md) |
-| [蒸馏和老师](distillation.md) | 6 个学生、DeBERTa xsmall 和 base | [11 篇](../11-distillation-and-teacher.md)、[逐轮记录](../rounds/distillation.md) |
-| [小规模探索](shell.md) | 正式比较之前，512 字节窗口和 Shell 单类的 5 组试验 | [13 篇第 1、2 节](../13-how-we-got-here.md#1-起点四种模型一起比却比不清楚) |
+| [Student](student.md) | 每个做法改了什么、逐个种子的成绩、13 类检出、填充、CPU、训练损失、确认集、外部套件 | [04 篇](../04-student-path.md)、[逐轮记录](../rounds/student.md) |
+| [CNN](cnn.md) | 同上，另有和 WAF 合用 | [05 篇](../05-cnn-path.md)、[逐轮记录](../rounds/cnn.md) |
+| [Transformer](transformer.md) | 同上，另有逐项去掉、加层加头、三条路径最终对比 | [06 篇](../06-transformer-path.md)、[逐轮记录](../rounds/transformer.md) |
+| [蒸馏和老师](distillation.md) | 6 个学生、DeBERTa xsmall 和 base | [07 篇](../07-distillation-and-teacher.md)、[逐轮记录](../rounds/distillation.md) |
+| [小规模探索](shell.md) | 正式比较之前，512 字节窗口和 Shell 单类的 5 组试验 | [02 篇第 1、2 节](../02-how-we-got-here.md#1-起点四种模型一起比却比不清楚) |
 
 ## 1. 这些数字怎么来的
 
@@ -173,4 +173,4 @@
 - **CPU 只测了擂主、起点和少数候选。**
 - **抗填充测试是后来才有的**，更早的做法大多没有补测。
 - 中途停掉的 4 个训练没有成绩，只有损失：CNN `s7_pad3plain4`，Transformer `t4_byte`、`t5_lag`（太慢）、`h2_premixboth`。
-- 更早的 `v1`–`v6` 用的是另一套数据和考卷，成绩在 [04 篇](../04-iterations-and-lessons.md)和 [`reports/`](../../../reports/README.md)。
+- 更早的 `v1`–`v6` 用的是另一套数据和考卷，成绩在 [11 篇](../11-iterations-and-lessons.md)和 [`reports/`](../../../reports/README.md)。

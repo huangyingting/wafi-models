@@ -6,7 +6,7 @@
  "metric": "Same as the path reports: percent, mean of 3 seeds. Goal: attacks recognised by the model alone. pairs: capped composite score, first minus second.",
  "rule": "Fixed before the confirmation half was opened for cnn:u1_k2data: k2_splicehard unless the CNN is better there with an interval above zero.",
  "best": "k2_splicehard",
- "distillation": "no student better than student:t2_pad3; see docs/11",
+ "distillation": "no student better than student:t2_pad3; see docs/07",
  "selection_half": {
   "k2_splicehard": {
    "score": 93.299,

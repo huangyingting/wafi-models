@@ -1,18 +1,18 @@
-# 13. The Model Training Journey: From an Inconclusive Four-Way Comparison to Choosing Transformer
+# 02. The Model Training Journey: From an Inconclusive Four-Way Comparison to Choosing Transformer
 
-**English** · [中文](zh/13-how-we-got-here.md)
+**English** · [中文](zh/02-how-we-got-here.md)
 
-> [Docs home](README.md) · [Playbook & conclusions](12-training-playbook.md) · [Model journey](13-how-we-got-here.md) · [Data journey](14-data-journey.md) · [Terms & scoring](00-terms-and-scoring.md)
+> [Docs home](README.md) · [Playbook & conclusions](01-training-playbook.md) · [Model journey](02-how-we-got-here.md) · [Data journey](03-data-journey.md) · [Terms & scoring](00-terms-and-scoring.md)
 
-This document tells the chronological story of **how our conclusions were reached**: what we saw at each step, how we reasoned about it, what we changed, and why that dictated the next move. If you want only the final takeaways, read [Doc 12](12-training-playbook.md).
+This document tells the chronological story of **how our conclusions were reached**: what we saw at each step, how we reasoned about it, what we changed, and why that dictated the next move. If you want only the final takeaways, read [Doc 01](01-training-playbook.md).
 
 On the night of 2026-12-31 we ran an initial four-family comparison and fast Shell-only pilots; after locking formal rules on 2027-01-01, by the morning of 2027-01-02 we had formally compared **160 recipes across 268 training runs**, plus two sizes of DeBERTa.
 
-- The data thread lives in [Doc 14](14-data-journey.md): how the dataset evolved version by version and why.
+- The data thread lives in [Doc 03](03-data-journey.md): how the dataset evolved version by version and why.
 - Round-by-round reasoning and comparison tables live in the round logs: [Student](rounds/student.md), [CNN](rounds/cnn.md), [Transformer](rounds/transformer.md), and [Distillation & teachers](rounds/distillation.md).
 - Complete test numbers (every seed, both FPR tiers, 13-class recall, padding, CPU, training loss) live under [`data/`](data/README.md).
-- Earlier `v1`–`v6` history lives in [Doc 04](04-iterations-and-lessons.md) and [Doc 06](06-troubleshooting-casebook.md).
-- Every chart below is rendered by `experiments/transformer/overview_figures.py` strictly from committed JSON reports; see [Doc 10 Appendix D](10-transformer-path.md#appendix-d-scripts-and-result-files) for commands.
+- Earlier `v1`–`v6` history lives in [Doc 11](11-iterations-and-lessons.md) and [Doc 13](13-troubleshooting-casebook.md).
+- Every chart below is rendered by `experiments/transformer/overview_figures.py` strictly from committed JSON reports; see [Doc 06 Appendix D](06-transformer-path.md#appendix-d-scripts-and-result-files) for commands.
 
 ```mermaid
 flowchart TD
@@ -202,7 +202,7 @@ Then we changed only model size: `base` (2.6× parameters) gained just +0.73 [�
 
 **Why run one more test.** Our Transformer had stayed fixed at 2 layers and 4 heads — we had not proved that deeper or wider variants fail to help. We wrote down 4 candidates and stopping rules beforehand, ran them, and stopped.
 
-**Results.** 3 attention layers with 8 heads scored highest (+0.63), yet CPU latency hit 1.86× baseline (P50) and 2.12× (P95) — breaching the 1.5× ceiling — and long-field FPR breached its cap too. Simply averaging two ordinary `k2` checkpoints already adds +0.80. **That points to "more compute buys a tiny bump" rather than depth unlocking new representations.** Champion unchanged; training concluded. See [Doc 10 §8.1](10-transformer-path.md#81-more-attention-layers-and-heads-the-largest-variant-wins-slightly-too-slowly).
+**Results.** 3 attention layers with 8 heads scored highest (+0.63), yet CPU latency hit 1.86× baseline (P50) and 2.12× (P95) — breaching the 1.5× ceiling — and long-field FPR breached its cap too. Simply averaging two ordinary `k2` checkpoints already adds +0.80. **That points to "more compute buys a tiny bump" rather than depth unlocking new representations.** Champion unchanged; training concluded. See [Doc 06 §8.1](06-transformer-path.md#81-more-attention-layers-and-heads-the-largest-variant-wins-slightly-too-slowly).
 
 ## 12. All four model families side by side
 
@@ -223,7 +223,7 @@ Then we changed only model size: `base` (2.6× parameters) gained just +0.73 [�
 
 ![Per-class recall of the three final models across all 13 attack classes on unseen sources](assets/overview/08-classes.svg)
 
-**How to read it:** Ordered left to right from hardest to easiest; lighter shading means more misses. **Deserialization and NoSQL rank bottom two across all three models**, likely for different reasons. On the same unseen-source group, even the DeBERTa teacher catches only 73.3% of deserialization (`k2` 71.3%), pointing toward a data limitation; on NoSQL the teacher reaches 91.1% (`k2` 78.4%), meaning small models still have headroom (see [Doc 11 §5.3](11-distillation-and-teacher.md#53-where-it-stays-weak)). Transformer leads on 12 of 13 classes and ties Student on XPath.
+**How to read it:** Ordered left to right from hardest to easiest; lighter shading means more misses. **Deserialization and NoSQL rank bottom two across all three models**, likely for different reasons. On the same unseen-source group, even the DeBERTa teacher catches only 73.3% of deserialization (`k2` 71.3%), pointing toward a data limitation; on NoSQL the teacher reaches 91.1% (`k2` 78.4%), meaning small models still have headroom (see [Doc 07 §5.3](07-distillation-and-teacher.md#53-where-it-stays-weak)). Transformer leads on 12 of 13 classes and ties Student on XPath.
 
 ## 13. Looking back: which steps mattered most
 

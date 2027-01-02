@@ -1,8 +1,8 @@
-# 11. Distillation and Teacher Retrospective: Small Models Learned No More, While Better Feeding Transformed the Teacher
+# 07. Distillation and Teacher Retrospective: Small Models Learned No More, While Better Feeding Transformed the Teacher
 
-**English** · [中文](zh/11-distillation-and-teacher.md)
+**English** · [中文](zh/07-distillation-and-teacher.md)
 
-> [Docs home](README.md) · [Playbook & conclusions](12-training-playbook.md) · [Model journey](13-how-we-got-here.md) · [Data journey](14-data-journey.md) · [Terms & scoring](00-terms-and-scoring.md)
+> [Docs home](README.md) · [Playbook & conclusions](01-training-playbook.md) · [Model journey](02-how-we-got-here.md) · [Data journey](03-data-journey.md) · [Terms & scoring](00-terms-and-scoring.md)
 >
 > For this path: [**round-by-round log**](rounds/distillation.md) (reasoning and decisions per round) · [**complete metrics**](data/distillation.md) (per seed, both FPR tiers, 13-class recall, padding, CPU, training loss)
 
@@ -106,7 +106,7 @@ How to read the table:
 **Spliced inputs carried real signal, but Student could not use it well.** Two clues point here:
 
 1. Student only checks *which* byte n-grams appear, ignoring order. An attack's first half and second half mostly contain n-grams that also occur in real attacks, making boundary cases hard for a bag-of-ngrams model to separate.
-2. Handing the Transformer champion's training data verbatim to Student did not help Student either, whereas it did help CNN (see [Doc 09 §15](09-cnn-path.md#15-follow-up-switching-to-transformers-data-new-champion-u1_k2data)).
+2. Handing the Transformer champion's training data verbatim to Student did not help Student either, whereas it did help CNN (see [Doc 05 §15](05-cnn-path.md#15-follow-up-switching-to-transformers-data-new-champion-u1_k2data)).
 
 Doubling training in `b4` raised capped score by 0.8 over `b3`, hinting at mild underfitting, yet it still fell short of no distillation.
 
@@ -255,7 +255,7 @@ Hardware: H100 94 GB, batch size 256, ~350k rows per epoch.
 
 ## 9. How to reproduce
 
-First generate the training pool and exams per [Doc 08 §13](08-student-path.md#13-final-recipe-and-how-to-reproduce), then train the small-model teachers per [Doc 09](09-cnn-path.md) and [Doc 10](10-transformer-path.md), and run:
+First generate the training pool and exams per [Doc 04 §13](04-student-path.md#13-final-recipe-and-how-to-reproduce), then train the small-model teachers per [Doc 05](05-cnn-path.md) and [Doc 06](06-transformer-path.md), and run:
 
 ```bash
 cd experiments/distill
@@ -281,7 +281,7 @@ Checkpoints and teacher scores are stored locally under `/data/wafi-work/distill
 | `run.py`, `champion.json` | Training and comparison harness; champion remains `t2_pad3` |
 | `deberta.py`, `teacher.py` | DeBERTa teacher model wrapper and training CLI |
 
-Both charts in this document are rendered by `experiments/transformer/overview_figures.py` strictly from committed JSON reports; see [Doc 10 Appendix D](10-transformer-path.md#appendix-d-scripts-and-result-files) for commands.
+Both charts in this document are rendered by `experiments/transformer/overview_figures.py` strictly from committed JSON reports; see [Doc 06 Appendix D](06-transformer-path.md#appendix-d-scripts-and-result-files) for commands.
 
 ---
 

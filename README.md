@@ -19,13 +19,13 @@ Zero ML/LLM background required. The documentation is organized in four layers f
 
 | I want… | Read |
 | --- | --- |
-| The conclusions, what works, and the checklist for the next training | [**12. Training Playbook**](docs/12-training-playbook.md) |
-| How the **model** was chosen, step by step | [**13. How We Got Here**](docs/13-how-we-got-here.md) |
-| How the **data** was cleaned, why, and what each change brought | [**14. Data Journey**](docs/14-data-journey.md) |
-| One model in depth: data, architecture, recipe, how to rerun | [08 Student](docs/08-student-path.md) · [09 CNN](docs/09-cnn-path.md) · [10 Transformer](docs/10-transformer-path.md) · [11 Distillation & teacher](docs/11-distillation-and-teacher.md) |
+| The conclusions, what works, and the checklist for the next training | [**01. Training Playbook**](docs/01-training-playbook.md) |
+| How the **model** was chosen, step by step | [**02. How We Got Here**](docs/02-how-we-got-here.md) |
+| How the **data** was cleaned, why, and what each change brought | [**03. Data Journey**](docs/03-data-journey.md) |
+| One model in depth: data, architecture, recipe, how to rerun | [04 Student](docs/04-student-path.md) · [05 CNN](docs/05-cnn-path.md) · [06 Transformer](docs/06-transformer-path.md) · [07 Distillation & teacher](docs/07-distillation-and-teacher.md) |
 | The reasoning of every round, and every number | [`docs/rounds/`](docs/rounds/student.md) · [`docs/data/`](docs/data/README.md) |
 | Terms, exams and scoring rules | [**00. Terms, Exams, and Scoring Rules**](docs/00-terms-and-scoring.md) |
-| Architecture and the released `v1`–`v6` models | [01 Architecture](docs/01-architecture.md) · [02 Data](docs/02-data-engineering.md) · [03 Algorithms](docs/03-algorithms-and-training.md) · [04 Iterations](docs/04-iterations-and-lessons.md) · [05 Roadmap](docs/05-industry-insights-and-roadmap.md) · [06 Troubleshooting](docs/06-troubleshooting-casebook.md) |
+| Architecture and the released `v1`–`v6` models | [08 Architecture](docs/08-architecture.md) · [09 Data](docs/09-data-engineering.md) · [10 Algorithms](docs/10-algorithms-and-training.md) · [11 Iterations](docs/11-iterations-and-lessons.md) · [12 Roadmap](docs/12-industry-insights-and-roadmap.md) · [13 Troubleshooting](docs/13-troubleshooting-casebook.md) |
 
 See also: [MODEL_CARD.md](MODEL_CARD.md) · [CONVENTIONS.md](CONVENTIONS.md) · [reports/README.md](reports/README.md)
 

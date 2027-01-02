@@ -1,6 +1,6 @@
-# 06. Troubleshooting Casebook: Problems, Root Causes, and Fixes
+# 13. Troubleshooting Casebook: Problems, Root Causes, and Fixes
 
-**English** · [中文](zh/06-troubleshooting-casebook.md)
+**English** · [中文](zh/13-troubleshooting-casebook.md)
 
 > **Prerequisites**: No model-training background required. Read this chapter like a clinical casebook: every issue spells out **what we saw, how we traced it, why it happened, how we fixed it, and how much it improved afterward**.
 >
@@ -442,7 +442,7 @@ xychart-beta
     bar [85.3, 89.3, 93.0]
 ```
 
-> **These numbers are optimistic**: some exam items shared provenance with the newly added training sources. On the completely fresh 2026 exam, 0.1% FPR recall rose only from 59.0% to 60.9%, and 0.5% FPR recall rose from 69.7% to 73.8%. See [Doc 04](04-iterations-and-lessons.md#7-v5-fixing-labels-then-adding-data) for the official results.
+> **These numbers are optimistic**: some exam items shared provenance with the newly added training sources. On the completely fresh 2026 exam, 0.1% FPR recall rose only from 59.0% to 60.9%, and 0.5% FPR recall rose from 69.7% to 73.8%. See [Doc 11](11-iterations-and-lessons.md#7-v5-fixing-labels-then-adding-data) for the official results.
 
 **Order matters.** Had we collected new data first, the same exclusion rule would have discarded the new command-injection samples too, and every labeling bug would have propagated straight into the new data.
 
@@ -487,7 +487,7 @@ Negative results are just as valuable — at least they keep you from repeating 
 | Stronger weight decay | 98.1% | 83.0% | Within noise |
 | N-gram dropout 0 / 0.2 / 0.4 | 97.9 / 98.0 / 98.2% | 83.5 / 83.2 / 83.3% | Negligible difference; picked 0.4 |
 | Double network width | 97.8% | 81.7% | Compared against 98.0% / 81.2%; no gain |
-| Distill Teacher into Student | See [Doc 04](04-iterations-and-lessons.md#5-changing-one-thing-at-a-time-which-techniques-actually-help) | | No consistent benefit, far more complexity |
+| Distill Teacher into Student | See [Doc 11](11-iterations-and-lessons.md#5-changing-one-thing-at-a-time-which-techniques-actually-help) | | No consistent benefit, far more complexity |
 
 ### Trade-offs
 
@@ -636,4 +636,4 @@ flowchart LR
 
 ---
 
-> **Previous**: [05. Industry Insights, Unified Evaluation Framework, and Roadmap](./05-industry-insights-and-roadmap.md) · **Back**: [Docs home](./README.md)
+> **Previous**: [12. Industry Insights, Unified Evaluation Framework, and Roadmap](./12-industry-insights-and-roadmap.md) · **Back**: [Docs home](./README.md)

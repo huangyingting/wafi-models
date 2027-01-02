@@ -1,8 +1,8 @@
-# 11. 蒸馏与老师复盘：小模型没学到更多，老师换了喂法后提高很多
+# 07. 蒸馏与老师复盘：小模型没学到更多，老师换了喂法后提高很多
 
-[English](../11-distillation-and-teacher.md) · **中文**
+[English](../07-distillation-and-teacher.md) · **中文**
 
-> [文档首页](README.md) · [结论和指南](12-training-playbook.md) · [模型训练全程](13-how-we-got-here.md) · [数据处理全程](14-data-journey.md) · [用词和评分](00-terms-and-scoring.md)
+> [文档首页](README.md) · [结论和指南](01-training-playbook.md) · [模型训练全程](02-how-we-got-here.md) · [数据处理全程](03-data-journey.md) · [用词和评分](00-terms-and-scoring.md)
 >
 > 这条路径的[**逐轮记录**](rounds/distillation.md)（每一轮怎么想的、为什么这么改）· [**全部数字**](data/distillation.md)（逐个种子、两档误报、13 类检出、填充、CPU、训练损失）
 
@@ -106,7 +106,7 @@ DeBERTa 是什么、怎么接进来的，看[附录 A](#附录-adeberta-是什�
 **混合内容上有信息，但学生用不好。** 两个线索：
 
 1. Student 只看“出现了哪些片段”，不知道先后顺序。“攻击的前一半”和“后一半”里的片段大多是真攻击也有的，它很难学会区分。
-2. 把 Transformer 擂主的训练数据原样给 Student，也没有提高；给 CNN 就有用，见 [09 篇第 15 节](09-cnn-path.md#15-后续换成-transformer-的数据擂主换成-u1_k2data)。
+2. 把 Transformer 擂主的训练数据原样给 Student，也没有提高；给 CNN 就有用，见 [05 篇第 15 节](05-cnn-path.md#15-后续换成-transformer-的数据擂主换成-u1_k2data)。
 
 `b4` 训练加倍后，封顶分比 `b3` 高 0.8，说明有一点没学够，但仍不如不蒸馏。
 
@@ -255,7 +255,7 @@ H100 94 GB，批大小 256，每轮约 35 万行。
 
 ## 9. 重跑方法
 
-先按 [08 篇第 13 节](08-student-path.md#13-最终配方和重跑方法)生成训练集和考卷，再按 [09 篇](09-cnn-path.md)、[10 篇](10-transformer-path.md)训练出老师用的小模型，然后：
+先按 [04 篇第 13 节](04-student-path.md#13-最终配方和重跑方法)生成训练集和考卷，再按 [05 篇](05-cnn-path.md)、[06 篇](06-transformer-path.md)训练出老师用的小模型，然后：
 
 ```bash
 cd experiments/distill
@@ -281,7 +281,7 @@ py teacher.py deberta_base base=microsoft/deberta-v3-base lr=3e-5 \
 | `run.py`、`champion.json` | 训练、比较；没有换过擂主，仍是 `t2_pad3` |
 | `deberta.py`、`teacher.py` | DeBERTa 老师的模型和训练入口 |
 
-本文的两张图由 `experiments/transformer/overview_figures.py` 画出，只读仓库里的报告，命令见 [10 篇附录 D](10-transformer-path.md#附录-d脚本和结果文件)。
+本文的两张图由 `experiments/transformer/overview_figures.py` 画出，只读仓库里的报告，命令见 [06 篇附录 D](06-transformer-path.md#附录-d脚本和结果文件)。
 
 ---
 

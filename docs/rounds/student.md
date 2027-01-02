@@ -2,9 +2,9 @@
 
 **English** · [中文](../zh/rounds/student.md)
 
-> [Docs Home](../README.md) · [Training Playbook](../12-training-playbook.md) · [Model Training Journey](../13-how-we-got-here.md) · [Data Journey](../14-data-journey.md) · [Terms & Scoring](../00-terms-and-scoring.md)
+> [Docs Home](../README.md) · [Training Playbook](../01-training-playbook.md) · [Model Training Journey](../02-how-we-got-here.md) · [Data Journey](../03-data-journey.md) · [Terms & Scoring](../00-terms-and-scoring.md)
 
-[Doc 08](../08-student-path.md) is organized by theme; this log runs chronologically: **what we saw each round, what we hypothesized, what we tried, what the numbers showed, and why we took the next step.**
+[Doc 04](../04-student-path.md) is organized by theme; this log runs chronologically: **what we saw each round, what we hypothesized, what we tried, what the numbers showed, and why we took the next step.**
 
 - "vs. champion then" in the tables is the capped-score delta across shared seeds only; brackets show 95% confidence intervals — **if the interval includes 0, we cannot call it better.** Bold rows are recipes that served as champion.
 - **1-seed runs are for screening only**; their apparent gains tend to be inflated.
@@ -66,7 +66,7 @@ flowchart TD
 - Why square root instead of linear counts? `a7` tested raw request counts and performed no better — likely because a few values crowded out the tail of benign traffic (not verified separately).
 - Neither `a6` (augmented samples) nor `a8` (preserving case) improved scores, and `a6` pushed long-field FPR from 0.026% to 0.134%.
 
-**Conclusion: `a3` promoted**, beating the baseline by +15.64 [11.83, 19.07]. At promotion, long benign requests showed more false positives than the baseline. Inspecting them line by line showed nearly all were triggered by short fields sitting alongside a long field — e.g., a single 23-byte config path accounted for 136 requests. We therefore refined the metric to count only false positives triggered by the long field itself before finalizing promotion; see [Doc 08, Section 4](../08-student-path.md#4-how-we-evaluated).
+**Conclusion: `a3` promoted**, beating the baseline by +15.64 [11.83, 19.07]. At promotion, long benign requests showed more false positives than the baseline. Inspecting them line by line showed nearly all were triggered by short fields sitting alongside a long field — e.g., a single 23-byte config path accounted for 136 requests. We therefore refined the metric to count only false positives triggered by the long field itself before finalizing promotion; see [Doc 04, Section 4](../04-student-path.md#4-how-we-evaluated).
 
 > In hindsight: one of `a6`'s augmentations hid attacks inside long benign text. Its padding resilience was actually strong (80.2% worst case vs. 1.6% for `a3`). **Because we had no padding test at the time, we never saw that benefit** until Round T. Without a test for a property, you cannot see what you are throwing away.
 

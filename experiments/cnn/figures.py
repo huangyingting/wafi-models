@@ -1,4 +1,4 @@
-"""Modern SVG charts for `docs/09-cnn-path.md` (English & Chinese).
+"""Modern SVG charts for `docs/05-cnn-path.md` (English & Chinese).
 
     uv run --no-sync --with matplotlib python experiments/cnn/figures.py
 

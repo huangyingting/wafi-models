@@ -4,7 +4,7 @@
 
 > 本文由 `experiments/transformer/every_run_tables.py` 生成，**不要手改**。每一列的意思见[数据表说明](README.md)。
 
-这里有 6 个做法、6 次训练（每个种子算一次）的全部成绩，按实际先后排列。**每一轮为什么这么试，见[逐轮记录](../rounds/distillation.md)；从数据里看出了什么，见 [11 篇](../11-distillation-and-teacher.md)。**用词和算分见 [00 篇](../00-terms-and-scoring.md)。
+这里有 6 个做法、6 次训练（每个种子算一次）的全部成绩，按实际先后排列。**每一轮为什么这么试，见[逐轮记录](../rounds/distillation.md)；从数据里看出了什么，见 [07 篇](../07-distillation-and-teacher.md)。**用词和算分见 [00 篇](../00-terms-and-scoring.md)。
 
 ## 1. 改了什么，比擂主好多少
 
