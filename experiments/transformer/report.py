@@ -24,6 +24,7 @@ TOP, CNN, STUDENT = CHAMPION["name"], "cnn:j2_shape_slide", "student:t2_pad3"
 START, BEFORE = "t0_start", "g1_mix"
 SHOWN = START, STUDENT, CNN, BEFORE, TOP
 ABLATION = "x1_noinit", "x2_nosplice", "x3_nohard"
+SHAPES = "n1_l3", "n2_l4", "n3_h8", "n4_l4h8"  # more layers, more heads
 HIDDEN = "attack/alone/0", "trained", "new", "worst", "benign", "padding/every byte/0"
 
 spec = importlib.util.spec_from_file_location("cnn_report", HERE.parent / "cnn/report.py")
@@ -73,6 +74,27 @@ def gaps(referee, names, root=None):
     return out
 
 
+def shapes(referee, reps=2000):
+    """More layers or heads. Two champions averaged cost about as much CPU as the largest shape, so they show what that CPU buys anyway."""
+    rng = np.random.default_rng(11)
+    draw = lambda n: rng.multinomial(n, np.full(n, 1 / n), reps).astype(np.float32)
+    draws = draw(referee.bg.max() + 1), draw(referee.ag[0].max() + 1), draw(referee.ag[1].max() + 1)
+    runs = {n: list(runs_of(n).values()) for n in (TOP, *SHAPES)}
+    a, b, c = runs[TOP]
+    runs["two champions averaged"] = [{k: (x[k] + y[k]) / 2 for k in x} for x, y in ((a, b), (b, c), (a, c))]
+    pairs = [(n, TOP) for n in runs if n != TOP] + [("n4_l4h8", "n2_l4"), ("n4_l4h8", "n3_h8"), ("n4_l4h8", "two champions averaged")]
+    parts = {n: np.array([referee.parts(x, draws, 10) for x in v]) for n, v in runs.items()}
+    score = {n: np.array([referee.figures(x, 10)["score"] for x in v]) for n, v in runs.items()}
+    seeds, out = rng.integers(0, 3, (reps, 3)), {}
+    for new, old in pairs:
+        gap, point = parts[new] - parts[old], score[new] - score[old]
+        between = lambda v, level: np.percentile(v, [50 - level / 2, 50 + level / 2]).round(2).tolist()
+        out[f"{new} minus {old}"] = dict(
+            delta=round(float(point.mean()), 2), per_seed=point.round(2).tolist(), ci95=between(gap.mean(0), 95), ci98_75=between(gap.mean(0), 98.75),
+            ci95_seeds_drawn_too=between(gap[seeds, np.arange(reps)[:, None]].mean(1), 95))
+    return out
+
+
 def main():
     half, final, strict = Referee(), Referee(confirm=True), WORK / "strict"
     confirm = json.loads((OUT / "confirm.json").read_text())
@@ -90,6 +112,9 @@ def main():
     doc["without_benign_values_shared_with_validation"] = dict(
         note="Trained again without them, pretraining included.", selection=table(half, strict_names, strict), confirmation=table(final, strict_names, strict))
     doc["ablation"] = dict(note="The champion with one of its three changes to g1_mix taken back, three seeds each.", **gaps(half, ABLATION))
+    doc["more_layers_or_heads"] = dict(
+        note="Capped at 10. ci98_75 corrects for comparing four shapes at once. n2 and n4 were over the CPU limit before training and were run to see the trend.",
+        **shapes(half))
     doc["hidden_in_padding"] = dict(note="See hide.py. trained and new: mean detection inside paddings that training uses and does not use. benign: harmless values alarmed once padded.",
                                     **hidden())
     doc["harmless_fields_do_not_count"] = {

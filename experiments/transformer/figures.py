@@ -40,6 +40,7 @@ GROUPS = [
     ("填充训练", ["i3_splice", "k1_splicelong", "k3_splicelonghard", "l1_pad1", "l2_pad3", "l3_pad6", "l4_pad3plain", "m1_pad1plain2", "m2_pad1plain1",
               "m3_pad1longplain2"]),
     ("从擂主去掉一项", ["x1_noinit", "x2_nosplice", "x3_nohard"]),
+    ("擂主加层、加头", ["n1_l3", "n2_l4", "n3_h8", "n4_l4h8"]),
 ]
 
 

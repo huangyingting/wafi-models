@@ -1972,6 +1972,169 @@
    }
   }
  },
+ "more_layers_or_heads": {
+  "note": "Capped at 10. ci98_75 corrects for comparing four shapes at once. n2 and n4 were over the CPU limit before training and were run to see the trend.",
+  "n1_l3 minus k2_splicehard": {
+   "delta": -0.13,
+   "per_seed": [
+    -0.08,
+    -0.45,
+    0.13
+   ],
+   "ci95": [
+    -0.6,
+    0.22
+   ],
+   "ci98_75": [
+    -0.7,
+    0.34
+   ],
+   "ci95_seeds_drawn_too": [
+    -0.74,
+    0.37
+   ]
+  },
+  "n2_l4 minus k2_splicehard": {
+   "delta": 0.24,
+   "per_seed": [
+    0.09,
+    -0.07,
+    0.71
+   ],
+   "ci95": [
+    -0.28,
+    0.71
+   ],
+   "ci98_75": [
+    -0.42,
+    0.91
+   ],
+   "ci95_seeds_drawn_too": [
+    -0.49,
+    1.01
+   ]
+  },
+  "n3_h8 minus k2_splicehard": {
+   "delta": -0.25,
+   "per_seed": [
+    0.21,
+    -0.43,
+    -0.53
+   ],
+   "ci95": [
+    -0.71,
+    0.11
+   ],
+   "ci98_75": [
+    -0.87,
+    0.2
+   ],
+   "ci95_seeds_drawn_too": [
+    -0.92,
+    0.31
+   ]
+  },
+  "n4_l4h8 minus k2_splicehard": {
+   "delta": 0.63,
+   "per_seed": [
+    0.26,
+    0.83,
+    0.8
+   ],
+   "ci95": [
+    0.15,
+    1.11
+   ],
+   "ci98_75": [
+    0.01,
+    1.27
+   ],
+   "ci95_seeds_drawn_too": [
+    -0.04,
+    1.34
+   ]
+  },
+  "two champions averaged minus k2_splicehard": {
+   "delta": 0.8,
+   "per_seed": [
+    0.83,
+    0.5,
+    1.06
+   ],
+   "ci95": [
+    0.46,
+    1.05
+   ],
+   "ci98_75": [
+    0.4,
+    1.14
+   ],
+   "ci95_seeds_drawn_too": [
+    0.31,
+    1.23
+   ]
+  },
+  "n4_l4h8 minus n2_l4": {
+   "delta": 0.39,
+   "per_seed": [
+    0.17,
+    0.9,
+    0.1
+   ],
+   "ci95": [
+    0.05,
+    0.79
+   ],
+   "ci98_75": [
+    -0.05,
+    0.92
+   ],
+   "ci95_seeds_drawn_too": [
+    -0.2,
+    1.07
+   ]
+  },
+  "n4_l4h8 minus n3_h8": {
+   "delta": 0.88,
+   "per_seed": [
+    0.05,
+    1.25,
+    1.33
+   ],
+   "ci95": [
+    0.42,
+    1.38
+   ],
+   "ci98_75": [
+    0.31,
+    1.57
+   ],
+   "ci95_seeds_drawn_too": [
+    0.05,
+    1.75
+   ]
+  },
+  "n4_l4h8 minus two champions averaged": {
+   "delta": -0.17,
+   "per_seed": [
+    -0.57,
+    0.33,
+    -0.26
+   ],
+   "ci95": [
+    -0.52,
+    0.22
+   ],
+   "ci98_75": [
+    -0.66,
+    0.33
+   ],
+   "ci95_seeds_drawn_too": [
+    -0.76,
+    0.52
+   ]
+  }
+ },
  "hidden_in_padding": {
   "note": "See hide.py. trained and new: mean detection inside paddings that training uses and does not use. benign: harmless values alarmed once padded.",
   "cnn:h3_splice": {
@@ -2202,6 +2365,139 @@
     "padding/every byte/0": 1.77
    }
   },
+  "cnn:u1_k2data": {
+   "seeds": 3,
+   "0.001": {
+    "attack/alone/0": 97.12,
+    "trained": 88.36,
+    "new": 95.03,
+    "worst": 83.32,
+    "benign": 1.23,
+    "padding/every byte/0": 12.06
+   },
+   "0.005": {
+    "attack/alone/0": 97.77,
+    "trained": 93.36,
+    "new": 96.15,
+    "worst": 91.43,
+    "benign": 1.67,
+    "padding/every byte/0": 15.84
+   }
+  },
+  "distill:b0_rule": {
+   "seeds": 1,
+   "0.001": {
+    "attack/alone/0": 95.35,
+    "trained": 49.43,
+    "new": 64.76,
+    "worst": 28.6,
+    "benign": 0.0,
+    "padding/every byte/0": 0.0
+   },
+   "0.005": {
+    "attack/alone/0": 96.3,
+    "trained": 57.04,
+    "new": 68.4,
+    "worst": 38.9,
+    "benign": 0.0,
+    "padding/every byte/0": 0.0
+   }
+  },
+  "distill:b1_mixed": {
+   "seeds": 1,
+   "0.001": {
+    "attack/alone/0": 96.75,
+    "trained": 61.19,
+    "new": 77.16,
+    "worst": 27.65,
+    "benign": 0.0,
+    "padding/every byte/0": 0.0
+   },
+   "0.005": {
+    "attack/alone/0": 97.45,
+    "trained": 72.5,
+    "new": 80.74,
+    "worst": 50.7,
+    "benign": 0.1,
+    "padding/every byte/0": 0.0
+   }
+  },
+  "distill:b2_split": {
+   "seeds": 1,
+   "0.001": {
+    "attack/alone/0": 96.45,
+    "trained": 64.09,
+    "new": 75.56,
+    "worst": 45.35,
+    "benign": 0.0,
+    "padding/every byte/0": 0.0
+   },
+   "0.005": {
+    "attack/alone/0": 97.15,
+    "trained": 75.77,
+    "new": 81.29,
+    "worst": 62.3,
+    "benign": 0.05,
+    "padding/every byte/0": 0.0
+   }
+  },
+  "distill:b3_padded": {
+   "seeds": 1,
+   "0.001": {
+    "attack/alone/0": 96.65,
+    "trained": 83.94,
+    "new": 85.86,
+    "worst": 73.45,
+    "benign": 0.07,
+    "padding/every byte/0": 0.0
+   },
+   "0.005": {
+    "attack/alone/0": 97.3,
+    "trained": 88.46,
+    "new": 88.1,
+    "worst": 82.85,
+    "benign": 0.27,
+    "padding/every byte/0": 0.0
+   }
+  },
+  "distill:b4_patient": {
+   "seeds": 1,
+   "0.001": {
+    "attack/alone/0": 96.7,
+    "trained": 84.09,
+    "new": 86.72,
+    "worst": 74.6,
+    "benign": 0.04,
+    "padding/every byte/0": 0.0
+   },
+   "0.005": {
+    "attack/alone/0": 97.6,
+    "trained": 89.8,
+    "new": 89.17,
+    "worst": 86.85,
+    "benign": 0.21,
+    "padding/every byte/0": 0.0
+   }
+  },
+  "distill:t2_pad3": {
+   "seeds": 3,
+   "0.001": {
+    "attack/alone/0": 96.78,
+    "trained": 81.09,
+    "new": 72.94,
+    "worst": 69.77,
+    "benign": 0.03,
+    "padding/every byte/0": 0.12
+   },
+   "0.005": {
+    "attack/alone/0": 97.42,
+    "trained": 86.27,
+    "new": 79.23,
+    "worst": 76.48,
+    "benign": 0.1,
+    "padding/every byte/0": 0.12
+   }
+  },
   "student:a3_freq": {
    "seeds": 3,
    "0.001": {
@@ -2295,6 +2591,25 @@
     "worst": 75.15,
     "benign": 0.05,
     "padding/every byte/0": 0.0
+   }
+  },
+  "student:u1_k2data": {
+   "seeds": 1,
+   "0.001": {
+    "attack/alone/0": 96.75,
+    "trained": 73.14,
+    "new": 72.47,
+    "worst": 67.65,
+    "benign": 10.15,
+    "padding/every byte/0": 42.55
+   },
+   "0.005": {
+    "attack/alone/0": 96.8,
+    "trained": 73.47,
+    "new": 72.71,
+    "worst": 67.95,
+    "benign": 10.15,
+    "padding/every byte/0": 42.55
    }
   },
   "transformer:g1_mix": {
@@ -2580,6 +2895,82 @@
     "worst": 94.2,
     "benign": 0.02,
     "padding/every byte/0": 4.96
+   }
+  },
+  "transformer:n1_l3": {
+   "seeds": 3,
+   "0.001": {
+    "attack/alone/0": 97.32,
+    "trained": 94.96,
+    "new": 96.17,
+    "worst": 93.52,
+    "benign": 0.85,
+    "padding/every byte/0": 8.87
+   },
+   "0.005": {
+    "attack/alone/0": 97.7,
+    "trained": 95.94,
+    "new": 96.73,
+    "worst": 95.17,
+    "benign": 2.04,
+    "padding/every byte/0": 14.3
+   }
+  },
+  "transformer:n2_l4": {
+   "seeds": 3,
+   "0.001": {
+    "attack/alone/0": 97.52,
+    "trained": 95.28,
+    "new": 96.38,
+    "worst": 93.9,
+    "benign": 1.14,
+    "padding/every byte/0": 9.46
+   },
+   "0.005": {
+    "attack/alone/0": 97.75,
+    "trained": 96.14,
+    "new": 96.82,
+    "worst": 95.35,
+    "benign": 2.35,
+    "padding/every byte/0": 14.66
+   }
+  },
+  "transformer:n3_h8": {
+   "seeds": 3,
+   "0.001": {
+    "attack/alone/0": 97.17,
+    "trained": 93.43,
+    "new": 95.43,
+    "worst": 90.87,
+    "benign": 0.68,
+    "padding/every byte/0": 7.09
+   },
+   "0.005": {
+    "attack/alone/0": 97.52,
+    "trained": 95.47,
+    "new": 96.28,
+    "worst": 94.5,
+    "benign": 1.66,
+    "padding/every byte/0": 12.65
+   }
+  },
+  "transformer:n4_l4h8": {
+   "seeds": 3,
+   "0.001": {
+    "attack/alone/0": 97.62,
+    "trained": 95.39,
+    "new": 96.43,
+    "worst": 93.97,
+    "benign": 1.15,
+    "padding/every byte/0": 11.7
+   },
+   "0.005": {
+    "attack/alone/0": 97.87,
+    "trained": 96.43,
+    "new": 96.9,
+    "worst": 95.7,
+    "benign": 2.21,
+    "padding/every byte/0": 16.08
    }
   },
   "transformer:x1_noinit": {
@@ -3004,6 +3395,30 @@
    11.86,
    1.15,
    1.17
+  ],
+  "n1_l3": [
+   3.54,
+   15.53,
+   1.44,
+   1.53
+  ],
+  "n2_l4": [
+   4.22,
+   19.15,
+   1.71,
+   1.89
+  ],
+  "n3_h8": [
+   2.95,
+   12.61,
+   1.2,
+   1.25
+  ],
+  "n4_l4h8": [
+   4.6,
+   21.49,
+   1.86,
+   2.12
   ]
  },
  "trials": [
@@ -4030,6 +4445,110 @@
     -0.895,
     -2.307,
     -0.184
+   ]
+  },
+  {
+   "name": "n1_l3",
+   "seeds": [
+    1,
+    2,
+    3
+   ],
+   "changes_to_champion": {
+    "layers": 3,
+    "init": "n1_l3",
+    "plan": "caa"
+   },
+   "score": 93.348,
+   "score_capped_10": 94.099,
+   "long_miss_at_0.001": 1.149,
+   "hold_long_miss_at_0.001": 40.836,
+   "long_benign_alarm_at_0.001": 0.022,
+   "long_miss_at_0.005": 1.149,
+   "hold_long_miss_at_0.005": 31.611,
+   "long_benign_alarm_at_0.005": 0.08,
+   "capped_gain_on_champion": [
+    -0.132,
+    -0.558,
+    0.224
+   ]
+  },
+  {
+   "name": "n2_l4",
+   "seeds": [
+    1,
+    2,
+    3
+   ],
+   "changes_to_champion": {
+    "layers": 4,
+    "init": "n2_l4",
+    "plan": "caaa"
+   },
+   "score": 93.638,
+   "score_capped_10": 94.473,
+   "long_miss_at_0.001": 1.724,
+   "hold_long_miss_at_0.001": 39.483,
+   "long_benign_alarm_at_0.001": 0.047,
+   "long_miss_at_0.005": 1.149,
+   "hold_long_miss_at_0.005": 28.536,
+   "long_benign_alarm_at_0.005": 0.166,
+   "capped_gain_on_champion": [
+    0.242,
+    -0.275,
+    0.743
+   ]
+  },
+  {
+   "name": "n3_h8",
+   "seeds": [
+    1,
+    2,
+    3
+   ],
+   "changes_to_champion": {
+    "init": "n3_h8",
+    "heads": 8
+   },
+   "score": 92.984,
+   "score_capped_10": 93.985,
+   "long_miss_at_0.001": 4.597,
+   "hold_long_miss_at_0.001": 41.574,
+   "long_benign_alarm_at_0.001": 0.009,
+   "long_miss_at_0.005": 2.299,
+   "hold_long_miss_at_0.005": 31.611,
+   "long_benign_alarm_at_0.005": 0.104,
+   "capped_gain_on_champion": [
+    -0.247,
+    -0.713,
+    0.132
+   ]
+  },
+  {
+   "name": "n4_l4h8",
+   "seeds": [
+    1,
+    2,
+    3
+   ],
+   "changes_to_champion": {
+    "layers": 4,
+    "init": "n4_l4h8",
+    "heads": 8,
+    "plan": "caaa"
+   },
+   "score": 94.1,
+   "score_capped_10": 94.861,
+   "long_miss_at_0.001": 1.149,
+   "hold_long_miss_at_0.001": 37.392,
+   "long_benign_alarm_at_0.001": 0.041,
+   "long_miss_at_0.005": 0.0,
+   "hold_long_miss_at_0.005": 28.413,
+   "long_benign_alarm_at_0.005": 0.168,
+   "capped_gain_on_champion": [
+    0.63,
+    0.126,
+    1.096
    ]
   },
   {
