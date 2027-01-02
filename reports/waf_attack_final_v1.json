@@ -1146,5 +1146,91 @@
    11.89,
    25.82
   ]
+ },
+ "teacher": {
+  "note": "Offline only. One seed, validation selection half and the first of three groups of held-out sources, a value counts at most 10 times. Not comparable with the full composite score. interval95: bootstrap over groups of requests, without the spread between seeds.",
+  "columns": [
+   "select_0.1",
+   "group1_0.1",
+   "select_0.5",
+   "group1_0.5",
+   "mean",
+   "long_benign_alarm_0.5"
+  ],
+  "deberta-v3-xsmall": [
+   98.14,
+   83.87,
+   99.33,
+   92.8,
+   93.53,
+   0.46
+  ],
+  "deberta-v3-base": [
+   98.87,
+   85.47,
+   99.62,
+   93.06,
+   94.26,
+   1.03
+  ],
+  "k2_splicehard": [
+   96.77,
+   84.78,
+   98.48,
+   89.46,
+   92.37,
+   0.25
+  ],
+  "k2+xsmall": [
+   99.07,
+   89.03,
+   99.55,
+   94.88,
+   95.63,
+   0.14
+  ],
+  "k2+base": [
+   99.45,
+   89.66,
+   99.65,
+   94.35,
+   95.78,
+   0.3
+  ],
+  "differences": {
+   "base-xsmall": {
+    "delta": 0.73,
+    "interval95": [
+     -0.82,
+     2.13
+    ]
+   },
+   "k2+base-k2+xsmall": {
+    "delta": 0.15,
+    "interval95": [
+     -0.59,
+     0.96
+    ]
+   },
+   "k2+xsmall-xsmall": {
+    "delta": 2.1,
+    "interval95": [
+     1.01,
+     3.27
+    ]
+   },
+   "xsmall-k2_seed1": {
+    "delta": 0.91,
+    "interval95": [
+     -1.12,
+     2.7
+    ]
+   }
+  },
+  "parameters": {
+   "deberta-v3-xsmall": 70835727,
+   "deberta-v3-base": 184433679
+  },
+  "best": "deberta-v3-xsmall"
  }
 }
