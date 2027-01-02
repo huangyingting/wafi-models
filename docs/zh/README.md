@@ -114,6 +114,7 @@ flowchart TD
 
 ## 配套参考文件
 
+- [**`experiments/README.md`**](../../experiments/README.md)：全部训练、数据处理、评测与早期探索脚本的分目录索引。
 - [**`MODEL_CARD.md`**](../../MODEL_CARD.md)：已发布的 `v6` 的规格、成绩、适用范围与局限。
 - [**`CONVENTIONS.md`**](../../CONVENTIONS.md)：模型目录、YAML 配方、Checkpoint 与评测报告命名规范（由 CI 自动校验）。
 - [**`reports/README.md`**](../../reports/README.md)：评测原始报告（JSON）的索引。

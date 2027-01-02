@@ -258,16 +258,13 @@ H100 94 GB，批大小 256，每轮约 35 万行。
 先按 [04 篇第 13 节](04-student-path.md#13-最终配方和重跑方法)生成训练集和考卷，再按 [05 篇](05-cnn-path.md)、[06 篇](06-transformer-path.md)训练出老师用的小模型，然后：
 
 ```bash
-cd experiments/distill
-alias py=../../.venv/bin/python
-
-py mix.py                # 混合内容；mix.py padded 生成带填充的版本
-py score.py k2_j2 mixed transformer:k2_splicehard cnn:j2_shape_slide
-py run.py try b2_split teacher=k2_j2 copies=../distill/mixed free=300000
+uv run --no-sync python experiments/data/build_unlabeled_mixtures.py    # 混合内容；加 padded 参数生成带填充的版本
+uv run --no-sync python experiments/distillation/score_teacher_targets.py k2_j2 mixed transformer:k2_splicehard cnn:j2_shape_slide
+uv run --no-sync python experiments/distillation/train_student_distill.py try b2_split teacher=k2_j2 copies=../distill/mixed free=300000
 
 # 老师
-py teacher.py deberta_pad hard_share=0.2 augment=0.3 copies=padded even_copies=true
-py teacher.py deberta_base base=microsoft/deberta-v3-base lr=3e-5 \
+uv run --no-sync python experiments/distillation/train_deberta_teacher.py deberta_pad hard_share=0.2 augment=0.3 copies=padded even_copies=true
+uv run --no-sync python experiments/distillation/train_deberta_teacher.py deberta_base base=microsoft/deberta-v3-base lr=3e-5 \
    hard_share=0.2 augment=0.3 copies=padded even_copies=true
 ```
 
@@ -275,13 +272,13 @@ py teacher.py deberta_base base=microsoft/deberta-v3-base lr=3e-5 \
 
 | 文件 | 做什么 |
 |---|---|
-| `mix.py` | 生成混合内容 |
-| `score.py` | 让老师给训练集、填充版、混合内容打分 |
-| `distill.py` | 学生的损失和抽样 |
-| `run.py`、`champion.json` | 训练、比较；没有换过擂主，仍是 `t2_pad3` |
-| `deberta.py`、`teacher.py` | DeBERTa 老师的模型和训练入口 |
+| `experiments/data/build_unlabeled_mixtures.py` | 生成混合内容 |
+| `experiments/distillation/score_teacher_targets.py` | 让老师给训练集、填充版、混合内容打分 |
+| `experiments/distillation/student_distill_model.py` | 学生的损失和抽样 |
+| `experiments/distillation/train_student_distill.py`、`champion.json` | 训练、比较；没有换过擂主，仍是 `t2_pad3` |
+| `experiments/distillation/deberta_teacher_model.py`、`train_deberta_teacher.py` | DeBERTa 老师的模型和训练入口 |
 
-本文的两张图由 `experiments/transformer/overview_figures.py` 画出，只读仓库里的报告，命令见 [06 篇附录 D](06-transformer-path.md#附录-d脚本和结果文件)。
+本文的两张图由 `experiments/eval/plot_overview_figures.py` 画出，只读仓库里的报告，命令见 [06 篇附录 D](06-transformer-path.md#附录-d脚本和结果文件)。
 
 ---
 
@@ -319,6 +316,6 @@ flowchart LR
 | 词表以外的网络 | 约 2,165 万 | 约 8,605 万，**4 倍** |
 | 三轮的训练损失，全部数据的模型 | 0.0705 → 0.0117 → 0.0075 | 0.0602 → 0.0098 → 0.0057 |
 
-**它和三个小模型的训练代码是同一份**：抽样、难例、填充样本、损失函数、裁判都共用，`experiments/distill/deberta.py` 里只有模型和切词。轮数、学习率这些按大模型另外定，见 [5.1 节](#51-旧的为什么不行)。
+**它和三个小模型的训练代码是同一份**：抽样、难例、填充样本、损失函数、裁判都共用，`experiments/distillation/deberta_teacher_model.py` 里只有模型和切词。轮数、学习率这些按大模型另外定，见 [5.1 节](#51-旧的为什么不行)。
 
 **为什么不能上线。** 早先用同一种方法量过一次：处理一条请求，DeBERTa xsmall 的 P50 是 235 ms、P95 是 1,302 ms；同一张表里 Student 的 P50 是 0.48 ms，见[小规模探索的数据](data/shell.md#1-全部类别512-字节窗口换输入还是换模型)。所以它只适合离线当老师。

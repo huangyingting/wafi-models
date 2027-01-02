@@ -27,7 +27,7 @@ Zero ML/LLM background required. The documents are in Chinese, in four layers fr
 | Terms, exams and scoring rules | [**00. 用词、考卷和评分规则**](docs/zh/00-terms-and-scoring.md) |
 | Architecture and the released `v1`–`v6` models | [08 Architecture](docs/zh/08-architecture.md) · [09 Data](docs/zh/09-data-engineering.md) · [10 Algorithms](docs/zh/10-algorithms-and-training.md) · [11 Iterations](docs/zh/11-iterations-and-lessons.md) · [12 Roadmap](docs/zh/12-industry-insights-and-roadmap.md) · [13 Troubleshooting](docs/zh/13-troubleshooting-casebook.md) |
 
-See also: [MODEL_CARD.md](MODEL_CARD.md) · [CONVENTIONS.md](CONVENTIONS.md) · [reports/README.md](reports/README.md)
+See also: [experiments/README.md](experiments/README.md) · [MODEL_CARD.md](MODEL_CARD.md) · [CONVENTIONS.md](CONVENTIONS.md) · [reports/README.md](reports/README.md)
 
 ---
 

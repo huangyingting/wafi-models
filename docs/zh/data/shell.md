@@ -2,7 +2,7 @@
 
 [English](../../data/shell.md) · **中文**
 
-> 本文由 `experiments/transformer/every_run_tables.py` 生成，**不要手改**。每一列的意思见[数据表说明](README.md)。
+> 本文由 `experiments/eval/build_bilingual_tables.py` 生成，**不要手改**。每一列的意思见[数据表说明](README.md)。
 
 时间：2026-12-31 晚到 2027-01-01 凌晨。先用全部类别比较了 512 字节窗口的几种输入，再**只拿 Shell 这一类**快速试模型和训练方法，因为规模小，一轮只要几分钟。为什么这么做、得出了什么，见 [02 篇第 1、2 节](../02-how-we-got-here.md#1-起点四种模型一起比却比不清楚)。
 

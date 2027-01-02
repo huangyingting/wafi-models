@@ -114,6 +114,7 @@ These documents were written before the four-path exploration and explain the ov
 
 ## Companion Reference Files
 
+- [**`experiments/README.md`**](../experiments/README.md): Index of all training, data-processing, evaluation, and early pilot scripts organized by subfolder.
 - [**`MODEL_CARD.md`**](../MODEL_CARD.md): Specifications, benchmark results, intended scope, and limitations of the released `v6` model.
 - [**`CONVENTIONS.md`**](../CONVENTIONS.md): Naming conventions for model directories, YAML recipes, checkpoints, and evaluation reports (enforced by CI).
 - [**`reports/README.md`**](../reports/README.md): Index of raw JSON evaluation reports.

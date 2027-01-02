@@ -414,26 +414,23 @@ a3 在两种规则下都明显更好。但遇到用词完全陌生的站点，�
 完整配方在 `experiments/student/champion.json`。一个种子要训练 4 个模型，实测用了 46–230 秒，取决于 GPU 上同时跑几组。
 
 ```bash
-cd experiments/student
-alias py=../../.venv/bin/python
-
-py export_pool.py              # 拆字段
-py prepare.py                  # 生成训练集和考卷
-py run.py champion             # 重训擂主，种子 1 2 3
-py run.py try NAME key=value   # 试一个新做法，种子 1；加 --seeds 1 2 3 跑满 3 个种子
-py run.py promote NAME         # 满足条件才会换擂主；CPU 要另外量
-py cpu.py a3_freq              # 量 CPU，运行前把 CUDA_VISIBLE_DEVICES 设为空
+uv run --no-sync python experiments/data/export_gateway_fields.py           # 拆字段
+uv run --no-sync python experiments/data/build_train_eval_sets.py           # 生成训练集和考卷
+uv run --no-sync python experiments/student/train_student.py champion       # 重训擂主，种子 1 2 3
+uv run --no-sync python experiments/student/train_student.py try NAME key=value  # 试一个新做法，种子 1；加 --seeds 1 2 3 跑满 3 个种子
+uv run --no-sync python experiments/student/train_student.py promote NAME   # 满足条件才会换擂主；CPU 要另外量
+CUDA_VISIBLE_DEVICES="" uv run --no-sync python experiments/student/bench_student_cpu.py a3_freq  # 量 CPU
 ```
 
 重画本文的图，在仓库根目录运行：
 
 ```bash
-uv run --no-sync --with matplotlib python experiments/student/figures.py
+uv run --no-sync --with matplotlib python experiments/student/plot_student_figures.py
 ```
 
 脚本依赖本机的 `/data/wafi-work` 和 `/data/wafi-datasets`（可用环境变量 `WAFI_WORK`、`WAFI_DATASETS` 改）。原始流量和权重不进仓库。训练有随机性，重跑的综合分会有约 ±1 的差别。
 
-`confirm.py` 会打开确认集。**这份确认集已经看过一次，不能再用来挑 Student 的做法。**
+`eval_student_confirm.py` 会打开确认集。**这份确认集已经看过一次，不能再用来挑 Student 的做法。**
 
 ---
 
@@ -500,7 +497,7 @@ uv run --no-sync --with matplotlib python experiments/student/figures.py
 
 **后来还用 Transformer 擂主 `k2` 的数据重训过一次（`u1_k2data`，1 个种子），没有提高**：封顶分 91.31，练过的四种填充下检出 73.5%，都低于 `t2_pad3`。同样的数据让 CNN 换了擂主，见 [05 篇第 15 节](05-cnn-path.md#15-后续换成-transformer-的数据擂主换成-u1_k2data)。蒸馏也没能让 Student 更好，见 [07 篇](07-distillation-and-teacher.md)。
 
-配方是在 `a3_freq` 上加 `copies=padded augment=0.3 even_copies=true`。脚本是 `experiments/cnn/splice.py`（生成填充版）和 `experiments/transformer/hide.py`（抗填充测试）。
+配方是在 `a3_freq` 上加 `copies=padded augment=0.3 even_copies=true`。脚本是 `experiments/data/build_padded_spliced.py`（生成填充版）和 `experiments/eval/eval_padding_evasion.py`（抗填充测试）。
 
 ---
 
@@ -599,16 +596,16 @@ uv run --no-sync --with matplotlib python experiments/student/figures.py
 
 | 文件 | 作用 |
 |---|---|
-| `experiments/student/export_pool.py` | 把整条请求拆成字段 |
-| `experiments/student/prepare.py` | 去重、防泄题，生成训练集和考卷 |
-| `experiments/student/lib.py` | 模型、训练、打分和比较规则 |
-| `experiments/student/run.py` | 训练、比较、换擂主，写账本 |
-| `experiments/student/augment.py` | 生成改写版本（`a4`、`a6` 用） |
-| `experiments/student/request.py`、`judge_request.py` | 整请求汇总和它的换背景对照 |
-| `experiments/student/confirm.py` | 确认集，只看一次 |
-| `experiments/student/external.py` | 外部套件 |
-| `experiments/student/cpu.py` | 单线程 CPU 耗时 |
-| `experiments/student/parity.py` | 检查新代码和旧权重的分数一致 |
-| `experiments/student/figures.py` | 本文的图 |
+| `experiments/data/export_gateway_fields.py` | 把整条请求拆成字段 |
+| `experiments/data/build_train_eval_sets.py` | 去重、防泄题，生成训练集和考卷 |
+| `experiments/data/augment_rewritten.py` | 生成改写版本（`a4`、`a6` 用） |
+| `experiments/student/student_model.py` | 模型、训练、打分和比较规则 |
+| `experiments/student/train_student.py` | 训练、比较、换擂主，写账本 |
+| `experiments/student/train_student_request_stage.py`、`eval_student_request_stage.py` | 整请求汇总和它的换背景对照 |
+| `experiments/student/eval_student_confirm.py` | 确认集，只看一次 |
+| `experiments/student/eval_student_external.py` | 外部套件 |
+| `experiments/student/bench_student_cpu.py` | 单线程 CPU 耗时 |
+| `experiments/student/check_student_parity.py` | 检查新代码和旧权重的分数一致 |
+| `experiments/student/plot_student_figures.py` | 本文的图 |
 | `reports/waf_attack_student_path_v1.json` | 正式结果 |
 | `reports/waf_attack_student_figures_v1.json` | 图里用到的数字 |

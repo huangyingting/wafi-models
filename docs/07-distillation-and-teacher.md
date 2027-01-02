@@ -258,16 +258,13 @@ Hardware: H100 94 GB, batch size 256, ~350k rows per epoch.
 First generate the training pool and exams per [Doc 04 §13](04-student-path.md#13-final-recipe-and-how-to-reproduce), then train the small-model teachers per [Doc 05](05-cnn-path.md) and [Doc 06](06-transformer-path.md), and run:
 
 ```bash
-cd experiments/distill
-alias py=../../.venv/bin/python
-
-py mix.py                # spliced inputs; `mix.py padded` generates padded versions
-py score.py k2_j2 mixed transformer:k2_splicehard cnn:j2_shape_slide
-py run.py try b2_split teacher=k2_j2 copies=../distill/mixed free=300000
+uv run --no-sync python experiments/data/build_unlabeled_mixtures.py    # spliced inputs; pass `padded` for padded versions
+uv run --no-sync python experiments/distillation/score_teacher_targets.py k2_j2 mixed transformer:k2_splicehard cnn:j2_shape_slide
+uv run --no-sync python experiments/distillation/train_student_distill.py try b2_split teacher=k2_j2 copies=../distill/mixed free=300000
 
 # Teachers
-py teacher.py deberta_pad hard_share=0.2 augment=0.3 copies=padded even_copies=true
-py teacher.py deberta_base base=microsoft/deberta-v3-base lr=3e-5 \
+uv run --no-sync python experiments/distillation/train_deberta_teacher.py deberta_pad hard_share=0.2 augment=0.3 copies=padded even_copies=true
+uv run --no-sync python experiments/distillation/train_deberta_teacher.py deberta_base base=microsoft/deberta-v3-base lr=3e-5 \
    hard_share=0.2 augment=0.3 copies=padded even_copies=true
 ```
 
@@ -275,13 +272,13 @@ Checkpoints and teacher scores are stored locally under `/data/wafi-work/distill
 
 | File | Role |
 | --- | --- |
-| `mix.py` | Generates spliced mixtures |
-| `score.py` | Scores training, padded, and spliced data with the teacher |
-| `distill.py` | Student distillation loss and sampling |
-| `run.py`, `champion.json` | Training and comparison harness; champion remains `t2_pad3` |
-| `deberta.py`, `teacher.py` | DeBERTa teacher model wrapper and training CLI |
+| `experiments/data/build_unlabeled_mixtures.py` | Generates spliced mixtures |
+| `experiments/distillation/score_teacher_targets.py` | Scores training, padded, and spliced data with the teacher |
+| `experiments/distillation/student_distill_model.py` | Student distillation loss and sampling |
+| `experiments/distillation/train_student_distill.py`, `champion.json` | Training and comparison harness; champion remains `t2_pad3` |
+| `experiments/distillation/deberta_teacher_model.py`, `train_deberta_teacher.py` | DeBERTa teacher model wrapper and training CLI |
 
-Both charts in this document are rendered by `experiments/transformer/overview_figures.py` strictly from committed JSON reports; see [Doc 06 Appendix D](06-transformer-path.md#appendix-d-scripts-and-result-files) for commands.
+Both charts in this document are rendered by `experiments/eval/plot_overview_figures.py` strictly from committed JSON reports; see [Doc 06 Appendix D](06-transformer-path.md#appendix-d-scripts-and-result-files) for commands.
 
 ---
 
@@ -319,6 +316,6 @@ flowchart LR
 | Non-embedding network | ~21.65M | ~86.05M (**4×**) |
 | Training loss across 3 epochs (full-data model) | 0.0705 → 0.0117 → 0.0075 | 0.0602 → 0.0098 → 0.0057 |
 
-**It shares the exact same training harness as the three small models**: sampling, hard benign mining, padded copies, loss function, and evaluator are all shared; `experiments/distill/deberta.py` contains only the model definition and tokenization. Epoch count and learning rate are adjusted for a large pretrained model (see [Section 5.1](#51-why-the-old-setup-failed)).
+**It shares the exact same training harness as the three small models**: sampling, hard benign mining, padded copies, loss function, and evaluator are all shared; `experiments/distillation/deberta_teacher_model.py` contains only the model definition and tokenization. Epoch count and learning rate are adjusted for a large pretrained model (see [Section 5.1](#51-why-the-old-setup-failed)).
 
 **Why it cannot run inline in production.** Measured earlier under the same benchmark harness, DeBERTa xsmall took 235 ms P50 and 1,302 ms P95 per request — versus 0.48 ms P50 for Student in the same table (see [Data: Early Pilots §1](data/shell.md#1-all-classes-512b-window-better-inputs-vs-different-models)). It is strictly an offline teacher.

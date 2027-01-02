@@ -433,23 +433,22 @@ The full recipe lives in `experiments/cnn/champion.json`. Training one seed (4 m
 First build the training and eval sets following [Doc 04, Section 13](04-student-path.md#13-final-recipe-and-how-to-reproduce), then:
 
 ```bash
-cd experiments/cnn
-alias py=../../.venv/bin/python
-
-py run.py champion                          # champion, seeds 1 2 3; reads archive if present (move matching dir out of runs/ to retrain)
-py run.py try NAME key=value                # try a new recipe (seed 1); add --seeds 1 2 3 for all 3 seeds
-py run.py promote NAME                      # promote only if all gates pass; measure CPU separately
-CUDA_VISIBLE_DEVICES= py cpu.py j2_shape_slide
-py credit.py train && py credit.py score && py credit.py judge   # stricter credit rule from Section 9.4
+uv run --no-sync python experiments/cnn/train_cnn.py champion                   # champion, seeds 1 2 3; reads archive if present (move matching dir out of runs/ to retrain)
+uv run --no-sync python experiments/cnn/train_cnn.py try NAME key=value         # try a new recipe (seed 1); add --seeds 1 2 3 for all 3 seeds
+uv run --no-sync python experiments/cnn/train_cnn.py promote NAME               # promote only if all gates pass; measure CPU separately
+CUDA_VISIBLE_DEVICES="" uv run --no-sync python experiments/cnn/bench_cnn_cpu.py j2_shape_slide
+uv run --no-sync python experiments/cnn/eval_cnn_strict_credit.py train \
+  && uv run --no-sync python experiments/cnn/eval_cnn_strict_credit.py score \
+  && uv run --no-sync python experiments/cnn/eval_cnn_strict_credit.py judge    # stricter credit rule from Section 9.4
 ```
 
 To regenerate the figures in this document, run from the repository root:
 
 ```bash
-uv run --no-sync --with matplotlib python experiments/cnn/figures.py
+uv run --no-sync --with matplotlib python experiments/cnn/plot_cnn_figures.py
 ```
 
-Scripts depend on local `/data/wafi-work`; raw traffic and weights are not committed to the repo. `close.py confirm` opens the confirmation half. **The confirmation half has already been opened once each for Student and CNN and must not be reused to select trials on either path.**
+Scripts depend on local `/data/wafi-work`; raw traffic and weights are not committed to the repo. `eval_cnn_close.py confirm` opens the confirmation half. **The confirmation half has already been opened once each for Student and CNN and must not be reused to select trials on either path.**
 
 ---
 
@@ -647,23 +646,23 @@ Separately, `w1_request` (`j2` + whole-request aggregation, seed 1) scored 94.97
 
 ## Appendix D: Scripts and result files
 
-All scripts live under `experiments/cnn/`:
+CNN training and evaluation scripts live under `experiments/cnn/` (shared data-prep scripts under `experiments/data/`):
 
 | File | Purpose |
 |---|---|
-| `cnn.py` | N-gram CNN model and training recipe |
-| `native.py` | Direct raw-byte variant |
-| `pretrain.py` | Benign-traffic pretraining |
-| `splice.py` | Splice attacks into long benign content |
-| `whole.py` | Whole-request aggregation |
-| `syntax/` | Offline syntax labeling via the semantic engine (Rust) |
-| `run.py`, `champion.json` | Train, compare, promote champion; current champion's full recipe |
-| `close.py` | Confirmation half and external benchmark suites |
-| `strict.py` | Stricter no-overlap benign data rule |
-| `credit.py` | Stricter detection credit rule (Section 9.4) |
-| `waf.py`, `extra.py` | Replay eval sets through gateway; WAF-paired metrics and held-out long attacks |
-| `cpu.py` | Single-threaded CPU latency benchmark |
-| `report.py`, `figures.py` | Aggregate formal results and generate figures |
+| `experiments/cnn/cnn_model.py` | N-gram CNN model and training recipe |
+| `experiments/cnn/cnn_raw_bytes_model.py` | Direct raw-byte variant |
+| `experiments/cnn/pretrain_cnn_benign.py` | Benign-traffic pretraining |
+| `experiments/cnn/train_cnn_request_stage.py` | Whole-request aggregation |
+| `experiments/cnn/train_cnn.py`, `champion.json` | Train, compare, promote champion; current champion's full recipe |
+| `experiments/cnn/eval_cnn_close.py` | Confirmation half and external benchmark suites |
+| `experiments/cnn/eval_cnn_strict_credit.py` | Stricter detection credit rule (Section 9.4) |
+| `experiments/cnn/eval_cnn_waf_replay.py`, `eval_cnn_extra.py` | Replay eval sets through gateway; WAF-paired metrics and held-out long attacks |
+| `experiments/cnn/bench_cnn_cpu.py` | Single-threaded CPU latency benchmark |
+| `experiments/cnn/report_cnn.py`, `plot_cnn_figures.py` | Aggregate formal results and generate figures |
+| `experiments/data/build_padded_spliced.py` | Splice attacks into long benign content / generate padded copies |
+| `experiments/data/build_strict_no_overlap.py` | Stricter no-overlap benign data rule |
+| `experiments/data/syntax_labels/` | Offline syntax labeling via the semantic engine (Rust) |
 
 Formal results:
 

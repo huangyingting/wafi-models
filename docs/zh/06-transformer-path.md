@@ -396,26 +396,23 @@ flowchart TD
 先按 [04 篇第 13 节](04-student-path.md#13-最终配方和重跑方法)生成训练集和考卷，然后：
 
 ```bash
-cd experiments/transformer
-alias py=../../.venv/bin/python
-
-py run.py champion                       # 擂主，种子 1 2 3；已有存档就直接读
-py run.py try NAME key=value             # 试一个新做法，种子 1；加 --seeds 1 2 3 跑满
-py run.py promote NAME                   # 满足条件才会换擂主；CPU 要另外量
-py pretrain.py NAME key=value init=      # 改了层数、头数或宽度，要先重新预训练，再在 try 里写 init=NAME
-py hide.py transformer:k2_splicehard     # 抗填充
-py close.py credit k2_splicehard cnn:j2_shape_slide student:t2_pad3   # 9.4 节的更严算法
-CUDA_VISIBLE_DEVICES= py cpu.py k2_splicehard
-py report.py                             # 汇总正式结果
+uv run --no-sync python experiments/transformer/train_transformer.py champion               # 擂主，种子 1 2 3；已有存档就直接读
+uv run --no-sync python experiments/transformer/train_transformer.py try NAME key=value     # 试一个新做法，种子 1；加 --seeds 1 2 3 跑满
+uv run --no-sync python experiments/transformer/train_transformer.py promote NAME           # 满足条件才会换擂主；CPU 要另外量
+uv run --no-sync python experiments/transformer/pretrain_transformer_benign.py NAME key=value init=  # 改了层数、头数或宽度，要先重新预训练，再在 try 里写 init=NAME
+uv run --no-sync python experiments/eval/eval_padding_evasion.py transformer:k2_splicehard  # 抗填充
+uv run --no-sync python experiments/transformer/eval_transformer_close.py credit k2_splicehard cnn:j2_shape_slide student:t2_pad3  # 9.4 节的更严算法
+CUDA_VISIBLE_DEVICES="" uv run --no-sync python experiments/transformer/bench_transformer_cpu.py k2_splicehard
+uv run --no-sync python experiments/transformer/report_transformer.py                       # 汇总正式结果
 ```
 
 在仓库根目录重画本文的图（第 8.1 节那张见[附录 D](#附录-d脚本和结果文件)）：
 
 ```bash
-uv run --no-sync --with matplotlib python experiments/transformer/figures.py
+uv run --no-sync --with matplotlib python experiments/transformer/plot_transformer_figures.py
 ```
 
-脚本依赖本机的 `/data/wafi-work`，原始流量和权重不进仓库。`close.py confirm` 会打开确认集，**这份确认集三条路径都已经看过，不能再用来挑做法。**
+脚本依赖本机的 `/data/wafi-work`，原始流量和权重不进仓库。`eval_transformer_close.py confirm` 会打开确认集，**这份确认集三条路径都已经看过，不能再用来挑做法。**
 
 ---
 
@@ -564,26 +561,27 @@ uv run --no-sync --with matplotlib python experiments/transformer/figures.py
 
 ## 附录 D：脚本和结果文件
 
-都在 `experiments/transformer/`：
+Transformer 脚本在 `experiments/transformer/`（共用评测与画图脚本在 `experiments/eval/`）：
 
 | 文件 | 做什么 |
 |---|---|
-| `transformer.py` | 模型和训练配方 |
-| `pretrain.py` | 用正常流量预训练 |
-| `run.py`、`champion.json` | 训练、比较、换擂主；当前擂主的完整配方 |
-| `hide.py` | 抗填充测试，三条路径共用 |
-| `close.py` | 确认集、外部套件、更严的检出算法 |
-| `cpu.py` | 单线程 CPU 耗时 |
-| `report.py`、`figures.py` | 汇总正式结果，画本文的图 |
-| `every_run.py`、`every_run_tables.py` | 汇总每次测试的全部数字，生成 [`data/`](data/README.md) 下的表 |
-| `overview_figures.py` | 画跨模型的图：[07](07-distillation-and-teacher.md)、[01](01-training-playbook.md)、[02](02-how-we-got-here.md)、[03](03-data-journey.md) 篇和本文第 8.1 节。**只读仓库里的报告，谁都能重画** |
+| `experiments/transformer/transformer_model.py` | 模型和训练配方 |
+| `experiments/transformer/pretrain_transformer_benign.py` | 用正常流量预训练 |
+| `experiments/transformer/train_transformer.py`、`champion.json` | 训练、比较、换擂主；当前擂主的完整配方 |
+| `experiments/transformer/eval_transformer_close.py` | 确认集、外部套件、更严的检出算法 |
+| `experiments/transformer/bench_transformer_cpu.py` | 单线程 CPU 耗时 |
+| `experiments/transformer/report_transformer.py`、`plot_transformer_figures.py` | 汇总正式结果，画本文的图 |
+| `experiments/eval/eval_padding_evasion.py` | 抗填充测试，三条路径共用 |
+| `experiments/eval/eval_all_champions.py` | 三条路径最终擂主同场对照 |
+| `experiments/eval/collect_every_run.py`、`build_bilingual_tables.py` | 汇总每次测试的全部数字，生成 [`data/`](data/README.md) 下的表 |
+| `experiments/eval/plot_overview_figures.py` | 画跨模型的图：[07](07-distillation-and-teacher.md)、[01](01-training-playbook.md)、[02](02-how-we-got-here.md)、[03](03-data-journey.md) 篇和本文第 8.1 节。**只读仓库里的报告，谁都能重画** |
 
-生成嵌入版和填充版样本的是 `experiments/cnn/splice.py`。
+生成嵌入版和填充版样本的是 `experiments/data/build_padded_spliced.py`。
 
 重画跨模型的图，在仓库根目录：
 
 ```bash
-uv run --no-sync --with matplotlib python experiments/transformer/overview_figures.py
+uv run --no-sync --with matplotlib python experiments/eval/plot_overview_figures.py
 ```
 
 正式结果：

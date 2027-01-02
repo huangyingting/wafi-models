@@ -433,23 +433,22 @@ PyTorch 的带孔卷积在 CPU 上很慢，推理时改成了等价的一次矩�
 先按 [04 篇第 13 节](04-student-path.md#13-最终配方和重跑方法)生成训练集和考卷，然后：
 
 ```bash
-cd experiments/cnn
-alias py=../../.venv/bin/python
-
-py run.py champion                          # 擂主，种子 1 2 3；已有存档就直接读，要重训先移走 runs/ 里的同名目录
-py run.py try NAME key=value                # 试一个新做法，种子 1；加 --seeds 1 2 3 跑满
-py run.py promote NAME                      # 满足条件才会换擂主；CPU 要另外量
-CUDA_VISIBLE_DEVICES= py cpu.py j2_shape_slide
-py credit.py train && py credit.py score && py credit.py judge   # 9.4 节的更严算法
+uv run --no-sync python experiments/cnn/train_cnn.py champion                   # 擂主，种子 1 2 3；已有存档就直接读，要重训先移走 runs/ 里的同名目录
+uv run --no-sync python experiments/cnn/train_cnn.py try NAME key=value         # 试一个新做法，种子 1；加 --seeds 1 2 3 跑满
+uv run --no-sync python experiments/cnn/train_cnn.py promote NAME               # 满足条件才会换擂主；CPU 要另外量
+CUDA_VISIBLE_DEVICES="" uv run --no-sync python experiments/cnn/bench_cnn_cpu.py j2_shape_slide
+uv run --no-sync python experiments/cnn/eval_cnn_strict_credit.py train \
+  && uv run --no-sync python experiments/cnn/eval_cnn_strict_credit.py score \
+  && uv run --no-sync python experiments/cnn/eval_cnn_strict_credit.py judge    # 9.4 节的更严算法
 ```
 
 重画本文的图，在仓库根目录运行：
 
 ```bash
-uv run --no-sync --with matplotlib python experiments/cnn/figures.py
+uv run --no-sync --with matplotlib python experiments/cnn/plot_cnn_figures.py
 ```
 
-脚本依赖本机的 `/data/wafi-work`，原始流量和权重不进仓库。`close.py confirm` 会打开确认集。**确认集已经被 Student 和 CNN 各看过一次，不能再用来挑这两条路径的做法。**
+脚本依赖本机的 `/data/wafi-work`，原始流量和权重不进仓库。`eval_cnn_close.py confirm` 会打开确认集。**确认集已经被 Student 和 CNN 各看过一次，不能再用来挑这两条路径的做法。**
 
 ---
 
@@ -648,23 +647,23 @@ Transformer 路径发现，三条路径的模型都能被填充绕过（测法�
 
 ## 附录 D：脚本和结果文件
 
-都在 `experiments/cnn/`：
+CNN 训练与评测脚本在 `experiments/cnn/`（共用数据处理脚本在 `experiments/data/`）：
 
 | 文件 | 做什么 |
 |---|---|
-| `cnn.py` | 片段版 CNN 的模型和训练配方 |
-| `native.py` | 直接读字节的版本 |
-| `pretrain.py` | 用正常流量预训练 |
-| `splice.py` | 把攻击嵌进长的正常内容 |
-| `whole.py` | 整条请求一起判断 |
-| `syntax/` | 用语义引擎离线打语法标签（Rust） |
-| `run.py`、`champion.json` | 训练、比较、换擂主；当前擂主的完整配方 |
-| `close.py` | 确认集和外部套件 |
-| `strict.py` | 更严的数据规则 |
-| `credit.py` | 更严的检出算法，见 9.4 节 |
-| `waf.py`、`extra.py` | 把考卷发给网关记录拦截；合用成绩和留出来源的长攻击 |
-| `cpu.py` | 单线程 CPU 耗时 |
-| `report.py`、`figures.py` | 汇总正式结果，画图 |
+| `experiments/cnn/cnn_model.py` | 片段版 CNN 的模型和训练配方 |
+| `experiments/cnn/cnn_raw_bytes_model.py` | 直接读字节的版本 |
+| `experiments/cnn/pretrain_cnn_benign.py` | 用正常流量预训练 |
+| `experiments/cnn/train_cnn_request_stage.py` | 整条请求一起判断 |
+| `experiments/cnn/train_cnn.py`、`champion.json` | 训练、比较、换擂主；当前擂主的完整配方 |
+| `experiments/cnn/eval_cnn_close.py` | 确认集和外部套件 |
+| `experiments/cnn/eval_cnn_strict_credit.py` | 更严的检出算法，见 9.4 节 |
+| `experiments/cnn/eval_cnn_waf_replay.py`、`eval_cnn_extra.py` | 把考卷发给网关记录拦截；合用成绩和留出来源的长攻击 |
+| `experiments/cnn/bench_cnn_cpu.py` | 单线程 CPU 耗时 |
+| `experiments/cnn/report_cnn.py`、`plot_cnn_figures.py` | 汇总正式结果，画图 |
+| `experiments/data/build_padded_spliced.py` | 把攻击嵌进长的正常内容 / 生成填充版样本 |
+| `experiments/data/build_strict_no_overlap.py` | 更严的数据规则 |
+| `experiments/data/syntax_labels/` | 用语义引擎离线打语法标签（Rust） |
 
 正式结果：
 

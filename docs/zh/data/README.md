@@ -2,7 +2,7 @@
 
 [English](../../data/README.md) · **中文**
 
-> 本目录由 `experiments/transformer/every_run_tables.py` 生成，**不要手改**。原始数字在 `reports/waf_attack_every_run_v1.json`。
+> 本目录由 `experiments/eval/build_bilingual_tables.py` 生成，**不要手改**。原始数字在 `reports/waf_attack_every_run_v1.json`。
 
 四条路径一共 160 个做法、268 次训练。`r1_request_b` 是 `r1_request` 的原样重跑，算同一个做法，所以 JSON 里有 161 个名字。**这里只有数据；怎么想的、得出了什么，在 01–07 篇和逐轮记录。**
 

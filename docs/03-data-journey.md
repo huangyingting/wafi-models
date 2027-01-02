@@ -198,7 +198,7 @@ The sections above describe what we *intended* to change; this table reports **m
 - **Two structural gaps remained** and later showed up as model weaknesses: two sources still supply 70% of all attacks, and attacks over 512 bytes remain in the low hundreds.
 - **The bottom row explains why parameter names stay hidden by default.** Reaching 0.92 AUC from parameter names alone means identifying data sources, not attacks.
 
-Numbers come from `reports/waf_attack_data_versions_v1.json`, computed by `experiments/dataset/versions.py`. Format counts differ slightly from Doc 13 due to stricter matching rules adopted later. Snapshots prior to `v3.0` were not archived on disk; only commit-log figures survive.
+Numbers come from `reports/waf_attack_data_versions_v1.json`, computed by `experiments/data/count_dataset_versions.py`. Format counts differ slightly from Doc 13 due to stricter matching rules adopted later. Snapshots prior to `v3.0` were not archived on disk; only commit-log figures survive.
 
 ---
 

@@ -198,7 +198,7 @@ flowchart TD
 - **两处仍然没解决**，后来都变成了模型的短板：两个来源占了七成攻击；超过 512 字节的攻击始终只有几百条。
 - **最后一行解释了为什么默认不给模型看参数名。** 只凭参数名就能猜到 0.9，那是在认来源，不是认攻击。
 
-数字来自 `reports/waf_attack_data_versions_v1.json`，由 `experiments/dataset/versions.py` 统计。格式的条数和 13 篇略有出入，因为统计规则后来更严了。`v3.0` 之前的版本没有留下文件，只有提交记录里的数字。
+数字来自 `reports/waf_attack_data_versions_v1.json`，由 `experiments/data/count_dataset_versions.py` 统计。格式的条数和 13 篇略有出入，因为统计规则后来更严了。`v3.0` 之前的版本没有留下文件，只有提交记录里的数字。
 
 ---
 

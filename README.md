@@ -27,7 +27,7 @@ Zero ML/LLM background required. The documentation is organized in four layers f
 | Terms, exams and scoring rules | [**00. Terms, Exams, and Scoring Rules**](docs/00-terms-and-scoring.md) |
 | Architecture and the released `v1`–`v6` models | [08 Architecture](docs/08-architecture.md) · [09 Data](docs/09-data-engineering.md) · [10 Algorithms](docs/10-algorithms-and-training.md) · [11 Iterations](docs/11-iterations-and-lessons.md) · [12 Roadmap](docs/12-industry-insights-and-roadmap.md) · [13 Troubleshooting](docs/13-troubleshooting-casebook.md) |
 
-See also: [MODEL_CARD.md](MODEL_CARD.md) · [CONVENTIONS.md](CONVENTIONS.md) · [reports/README.md](reports/README.md)
+See also: [experiments/README.md](experiments/README.md) · [MODEL_CARD.md](MODEL_CARD.md) · [CONVENTIONS.md](CONVENTIONS.md) · [reports/README.md](reports/README.md)
 
 ---
 

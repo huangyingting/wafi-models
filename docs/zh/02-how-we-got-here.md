@@ -12,7 +12,7 @@
 - 单个做法的思路和对比表，在逐轮记录里：[Student](rounds/student.md)、[CNN](rounds/cnn.md)、[Transformer](rounds/transformer.md)、[蒸馏和老师](rounds/distillation.md)。
 - 每次测试的全部数字（逐个种子、两档误报、13 类检出、填充、CPU、训练损失），在 [`data/`](data/README.md)。
 - 更早的 `v1`–`v6` 见 [11 篇](11-iterations-and-lessons.md)和 [13 篇](13-troubleshooting-casebook.md)。
-- 本文的图都由 `experiments/transformer/overview_figures.py` 画出，只读仓库里的报告，命令见 [06 篇附录 D](06-transformer-path.md#附录-d脚本和结果文件)。
+- 本文的图都由 `experiments/eval/plot_overview_figures.py` 画出，只读仓库里的报告，命令见 [06 篇附录 D](06-transformer-path.md#附录-d脚本和结果文件)。
 
 ```mermaid
 flowchart TD

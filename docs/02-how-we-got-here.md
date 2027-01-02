@@ -12,7 +12,7 @@ On the night of 2026-12-31 we ran an initial four-family comparison and fast She
 - Round-by-round reasoning and comparison tables live in the round logs: [Student](rounds/student.md), [CNN](rounds/cnn.md), [Transformer](rounds/transformer.md), and [Distillation & teachers](rounds/distillation.md).
 - Complete test numbers (every seed, both FPR tiers, 13-class recall, padding, CPU, training loss) live under [`data/`](data/README.md).
 - Earlier `v1`–`v6` history lives in [Doc 11](11-iterations-and-lessons.md) and [Doc 13](13-troubleshooting-casebook.md).
-- Every chart below is rendered by `experiments/transformer/overview_figures.py` strictly from committed JSON reports; see [Doc 06 Appendix D](06-transformer-path.md#appendix-d-scripts-and-result-files) for commands.
+- Every chart below is rendered by `experiments/eval/plot_overview_figures.py` strictly from committed JSON reports; see [Doc 06 Appendix D](06-transformer-path.md#appendix-d-scripts-and-result-files) for commands.
 
 ```mermaid
 flowchart TD

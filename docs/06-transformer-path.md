@@ -396,26 +396,23 @@ The full recipe lives in `experiments/transformer/champion.json`. Each seed trai
 First generate the training and evaluation sets following [Doc 04, Section 13](04-student-path.md#13-final-recipe-and-how-to-reproduce), then run:
 
 ```bash
-cd experiments/transformer
-alias py=../../.venv/bin/python
-
-py run.py champion                       # Champion, seeds 1 2 3; reads cache if already run
-py run.py try NAME key=value             # Try a new recipe, seed 1; add --seeds 1 2 3 for all seeds
-py run.py promote NAME                   # Promotes only if all bars pass; measure CPU separately
-py pretrain.py NAME key=value init=      # Re-pretrain if changing layers/heads/width, then pass init=NAME to try
-py hide.py transformer:k2_splicehard     # Padding resilience test
-py close.py credit k2_splicehard cnn:j2_shape_slide student:t2_pad3   # Strict credit check from Section 9.4
-CUDA_VISIBLE_DEVICES= py cpu.py k2_splicehard
-py report.py                             # Compile official report
+uv run --no-sync python experiments/transformer/train_transformer.py champion               # Champion, seeds 1 2 3; reads cache if already run
+uv run --no-sync python experiments/transformer/train_transformer.py try NAME key=value     # Try a new recipe, seed 1; add --seeds 1 2 3 for all seeds
+uv run --no-sync python experiments/transformer/train_transformer.py promote NAME           # Promotes only if all bars pass; measure CPU separately
+uv run --no-sync python experiments/transformer/pretrain_transformer_benign.py NAME key=value init=  # Re-pretrain if changing layers/heads/width, then pass init=NAME to try
+uv run --no-sync python experiments/eval/eval_padding_evasion.py transformer:k2_splicehard  # Padding resilience test
+uv run --no-sync python experiments/transformer/eval_transformer_close.py credit k2_splicehard cnn:j2_shape_slide student:t2_pad3  # Strict credit check from Section 9.4
+CUDA_VISIBLE_DEVICES="" uv run --no-sync python experiments/transformer/bench_transformer_cpu.py k2_splicehard
+uv run --no-sync python experiments/transformer/report_transformer.py                       # Compile official report
 ```
 
 To regenerate the figures in this doc from the repository root (for the Section 8.1 figure, see [Appendix D](#appendix-d-scripts-and-result-files)):
 
 ```bash
-uv run --no-sync --with matplotlib python experiments/transformer/figures.py
+uv run --no-sync --with matplotlib python experiments/transformer/plot_transformer_figures.py
 ```
 
-The scripts depend on local `/data/wafi-work`; raw traffic and model weights are not committed to the repository. `close.py confirm` opens the confirmation half — **all three paths have already looked at this confirmation half, so it must not be used for future model selection.**
+The scripts depend on local `/data/wafi-work`; raw traffic and model weights are not committed to the repository. `eval_transformer_close.py confirm` opens the confirmation half — **all three paths have already looked at this confirmation half, so it must not be used for future model selection.**
 
 ---
 
@@ -564,26 +561,27 @@ Three additional trials had no scores: `t4_byte` and `t5_lag` (one position per 
 
 ## Appendix D: Scripts and result files
 
-All live under `experiments/transformer/`:
+Transformer scripts live under `experiments/transformer/` (shared evaluation and chart scripts under `experiments/eval/`):
 
 | File | Purpose |
 |---|---|
-| `transformer.py` | Model architecture and training recipe |
-| `pretrain.py` | Pretraining on benign traffic |
-| `run.py`, `champion.json` | Training, comparison, promotion; full recipe of the current champion |
-| `hide.py` | Padding resilience test, shared across all three paths |
-| `close.py` | Confirmation half, external suites, strict credit scoring |
-| `cpu.py` | Single-thread CPU latency benchmark |
-| `report.py`, `figures.py` | Compile official results and generate the figures in this doc |
-| `every_run.py`, `every_run_tables.py` | Aggregate all metrics from every run to build the tables under [`data/`](data/README.md) |
-| `overview_figures.py` | Generate cross-model figures for Docs [07](07-distillation-and-teacher.md), [01](01-training-playbook.md), [02](02-how-we-got-here.md), [03](03-data-journey.md), and Section 8.1 here. **Reads only committed reports, so anyone can redraw them** |
+| `experiments/transformer/transformer_model.py` | Model architecture and training recipe |
+| `experiments/transformer/pretrain_transformer_benign.py` | Pretraining on benign traffic |
+| `experiments/transformer/train_transformer.py`, `champion.json` | Training, comparison, promotion; full recipe of the current champion |
+| `experiments/transformer/eval_transformer_close.py` | Confirmation half, external suites, strict credit scoring |
+| `experiments/transformer/bench_transformer_cpu.py` | Single-thread CPU latency benchmark |
+| `experiments/transformer/report_transformer.py`, `plot_transformer_figures.py` | Compile official results and generate the figures in this doc |
+| `experiments/eval/eval_padding_evasion.py` | Padding resilience test, shared across all three paths |
+| `experiments/eval/eval_all_champions.py` | Head-to-head final evaluation across Student, CNN, and Transformer champions |
+| `experiments/eval/collect_every_run.py`, `build_bilingual_tables.py` | Aggregate all metrics from every run to build the tables under [`data/`](data/README.md) |
+| `experiments/eval/plot_overview_figures.py` | Generate cross-model figures for Docs [07](07-distillation-and-teacher.md), [01](01-training-playbook.md), [02](02-how-we-got-here.md), [03](03-data-journey.md), and Section 8.1 here. **Reads only committed reports, so anyone can redraw them** |
 
-Spliced and padded samples are generated by `experiments/cnn/splice.py`.
+Spliced and padded samples are generated by `experiments/data/build_padded_spliced.py`.
 
 To redraw the cross-model figures from the repository root:
 
 ```bash
-uv run --no-sync --with matplotlib python experiments/transformer/overview_figures.py
+uv run --no-sync --with matplotlib python experiments/eval/plot_overview_figures.py
 ```
 
 Official result files:

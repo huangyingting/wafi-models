@@ -414,26 +414,23 @@ Only the first five rows differ from the baseline:
 The full recipe lives in `experiments/student/champion.json`. One seed trains 4 models and takes 46–230 seconds depending on GPU contention.
 
 ```bash
-cd experiments/student
-alias py=../../.venv/bin/python
-
-py export_pool.py              # extract fields
-py prepare.py                  # build training and eval sets
-py run.py champion             # retrain champion, seeds 1 2 3
-py run.py try NAME key=value   # run a new trial (seed 1); add --seeds 1 2 3 for all 3 seeds
-py run.py promote NAME         # promote only if all gates pass; measure CPU separately
-py cpu.py a3_freq              # measure CPU; set CUDA_VISIBLE_DEVICES="" first
+uv run --no-sync python experiments/data/export_gateway_fields.py           # extract fields
+uv run --no-sync python experiments/data/build_train_eval_sets.py           # build training and eval sets
+uv run --no-sync python experiments/student/train_student.py champion       # retrain champion, seeds 1 2 3
+uv run --no-sync python experiments/student/train_student.py try NAME key=value  # run a new trial (seed 1); add --seeds 1 2 3 for all 3 seeds
+uv run --no-sync python experiments/student/train_student.py promote NAME   # promote only if all gates pass; measure CPU separately
+CUDA_VISIBLE_DEVICES="" uv run --no-sync python experiments/student/bench_student_cpu.py a3_freq  # measure CPU
 ```
 
 To regenerate the charts in this document, run from the repository root:
 
 ```bash
-uv run --no-sync --with matplotlib python experiments/student/figures.py
+uv run --no-sync --with matplotlib python experiments/student/plot_student_figures.py
 ```
 
 Scripts expect local `/data/wafi-work` and `/data/wafi-datasets` (overridable via `WAFI_WORK` and `WAFI_DATASETS`). Raw traffic and weights are not committed to the repo. Training is stochastic, so reruns vary by roughly ±1 point on overall score.
 
-`confirm.py` opens the confirmation half. **This confirmation half has already been touched once and must not be reused to select Student trials.**
+`eval_student_confirm.py` opens the confirmation half. **This confirmation half has already been touched once and must not be reused to select Student trials.**
 
 ---
 
@@ -500,7 +497,7 @@ The next path is CNN: [wafi-models#3](https://github.com/huangyingting/wafi-mode
 
 **We also tried retraining Student on Transformer champion `k2`'s data (`u1_k2data`, 1 seed) with no gain**: capped score 91.31 and 73.5% recall across the 4 trained padding styles—both below `t2_pad3`. That same data did produce a new CNN champion; see [Doc 05, Section 15](05-cnn-path.md#15-follow-up-switching-to-transformers-data-new-champion-u1_k2data). Distillation also failed to improve Student; see [Doc 07](07-distillation-and-teacher.md).
 
-The recipe adds `copies=padded augment=0.3 even_copies=true` to `a3_freq`. Scripts: `experiments/cnn/splice.py` (generates padded samples) and `experiments/transformer/hide.py` (padding evasion test).
+The recipe adds `copies=padded augment=0.3 even_copies=true` to `a3_freq`. Scripts: `experiments/data/build_padded_spliced.py` (generates padded samples) and `experiments/eval/eval_padding_evasion.py` (padding evasion test).
 
 ---
 
@@ -599,16 +596,16 @@ Whole-request aggregation trials built on `a3_again` (seed 1; transplanted-backg
 
 | File | Purpose |
 |---|---|
-| `experiments/student/export_pool.py` | Split full HTTP requests into fields |
-| `experiments/student/prepare.py` | Deduplicate, prevent leakage, build training and eval sets |
-| `experiments/student/lib.py` | Model, training loop, scoring, and comparison rules |
-| `experiments/student/run.py` | Train, compare, promote champion, write ledger |
-| `experiments/student/augment.py` | Generate rewritten variants (used by `a4`, `a6`) |
-| `experiments/student/request.py`, `judge_request.py` | Whole-request aggregation and transplanted-background control |
-| `experiments/student/confirm.py` | Confirmation half evaluation (touched once) |
-| `experiments/student/external.py` | External benchmark suites |
-| `experiments/student/cpu.py` | Single-threaded CPU latency benchmark |
-| `experiments/student/parity.py` | Verify score parity between new code and legacy weights |
-| `experiments/student/figures.py` | Generate the figures in this document |
+| `experiments/data/export_gateway_fields.py` | Split full HTTP requests into fields |
+| `experiments/data/build_train_eval_sets.py` | Deduplicate, prevent leakage, build training and eval sets |
+| `experiments/data/augment_rewritten.py` | Generate rewritten variants (used by `a4`, `a6`) |
+| `experiments/student/student_model.py` | Model, training loop, scoring, and comparison rules |
+| `experiments/student/train_student.py` | Train, compare, promote champion, write ledger |
+| `experiments/student/train_student_request_stage.py`, `eval_student_request_stage.py` | Whole-request aggregation and transplanted-background control |
+| `experiments/student/eval_student_confirm.py` | Confirmation half evaluation (touched once) |
+| `experiments/student/eval_student_external.py` | External benchmark suites |
+| `experiments/student/bench_student_cpu.py` | Single-threaded CPU latency benchmark |
+| `experiments/student/check_student_parity.py` | Verify score parity between new code and legacy weights |
+| `experiments/student/plot_student_figures.py` | Generate the figures in this document |
 | `reports/waf_attack_student_path_v1.json` | Formal results |
 | `reports/waf_attack_student_figures_v1.json` | Numbers plotted in figures |
