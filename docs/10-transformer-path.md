@@ -381,7 +381,7 @@ uv run --no-sync --with matplotlib python experiments/transformer/figures.py
 - **老师的误报也会被学走。** 有标签的样本以标签为准。
 - **对照组是同一个 Student、同样的数据、不看老师的分数。** 否则分不清提升来自老师还是数据。
 
-下一条路径是蒸馏：[wafi-models#5](https://github.com/huangyingting/wafi-models/issues/5)。
+下一条路径是蒸馏，试了 5 次没有更好，已经停止；老师 DeBERTa 换喂法后提高很多，见 [11 篇](11-distillation-and-teacher.md)。逐次记录见 [wafi-models#5](https://github.com/huangyingting/wafi-models/issues/5)。
 
 ---
 

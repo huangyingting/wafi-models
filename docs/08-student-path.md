@@ -532,6 +532,8 @@ uv run --no-sync --with matplotlib python experiments/student/figures.py
 - 两者互有高低，和选拔集的结论一致：**单独检出没有明显变化，换它是为了抗填充。**
 - **HttpParams 的 33.36% 误报是一个真实风险。** 测试工具给每条请求都加了同一个 `Host: bench.test`。种子 1 给这个域名的分数，只比 0.5% 档的阈值高 0.037，于是所有请求都报警；另外两个种子的误报只有 0.04%。上线时，如果某个站点的域名碰巧越线，**整个站点都会误报**。所以上线前要先给站点自己的域名打一次分，或者不让 `Host` 单独触发告警。
 
+**后来还用 Transformer 擂主 `k2` 的数据重训过一次（`u1_k2data`，1 个种子），没有提高**：封顶分 91.31，练过的四种填充下检出 73.5%，都低于 `t2_pad3`。同样的数据让 CNN 换了擂主，见 [09 篇第 15 节](09-cnn-path.md#15-后续换成-transformer-的数据擂主换成-u1_k2data)。蒸馏也没能让 Student 更好，见 [11 篇](11-distillation-and-teacher.md)。
+
 配方是在 `a3_freq` 上加 `copies=padded augment=0.3 even_copies=true`。脚本是 `experiments/cnn/splice.py`（生成填充版）和 `experiments/transformer/hide.py`（抗填充测试）。
 
 ---
