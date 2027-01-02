@@ -13,20 +13,26 @@ Part of WaFi's 3-repository architecture:
 
 ## Published Models on Hugging Face
 
-All four top WAF attack detection models are published publicly at [**`huggingface.co/huangyingting/wafi-models`**](https://huggingface.co/huangyingting/wafi-models) (SafeTensors FP32, calibrated selection-half thresholds, `SHA256SUMS.txt`):
+All **10 representative models** — aligned **1-to-1 with each training script** (8 main experiment scripts + 2 legacy `wafi-ml` production scripts, no failed ablations or `.resume.pt` files) — are published publicly at [**`huggingface.co/huangyingting/wafi-models`**](https://huggingface.co/huangyingting/wafi-models) (SafeTensors, calibrated thresholds, `SHA256SUMS.txt`):
 
-| Hugging Face Folder | Former Experiment ID | Params | Role |
-| --- | --- | ---: | --- |
-| [`waf-attack-transformer`](https://huggingface.co/huangyingting/wafi-models/tree/main/waf-attack-transformer) | `k2_splicehard` | 2.27M | **Overall winner** (91.84 confirm cap10, 95.0% padding recall, 2.87 ms CPU P50) |
-| [`waf-attack-cnn`](https://huggingface.co/huangyingting/wafi-models/tree/main/waf-attack-cnn) | `u1_k2data` | 2.34M | 1D dilated CNN runner-up (86.79 confirm cap10, 91.4% padding recall, 2.77 ms CPU P50) |
-| [`waf-attack-student`](https://huggingface.co/huangyingting/wafi-models/tree/main/waf-attack-student) | `t2_pad3` | 4.21M | **Fastest CPU** (~3× lower latency: 0.86 ms P50; 87.31 confirm cap10) |
-| [`waf-attack-deberta-v3-xsmall`](https://huggingface.co/huangyingting/wafi-models/tree/main/waf-attack-deberta-v3-xsmall) | `deberta_pad` | 70.84M | **Offline teacher** (standard HF `DebertaV2ForSequenceClassification` + tokenizer + 13-class aux head) |
+| Hugging Face Folder | Training Script | Former ID | Params | Role |
+| --- | --- | --- | ---: | --- |
+| [`train-transformer`](https://huggingface.co/huangyingting/wafi-models/tree/main/train-transformer) | `experiments/transformer/train_transformer.py` | `k2_splicehard` | 2.27M | **Overall winner** (91.84 confirm cap10, 95.0% padding recall, 2.87 ms CPU P50, 3 seeds) |
+| [`train-cnn`](https://huggingface.co/huangyingting/wafi-models/tree/main/train-cnn) | `experiments/cnn/train_cnn.py` | `u1_k2data` | 2.34M | 1D dilated CNN champion (86.79 confirm cap10, 91.4% padding recall, 2.77 ms CPU P50, 3 seeds) |
+| [`train-student`](https://huggingface.co/huangyingting/wafi-models/tree/main/train-student) | `experiments/student/train_student.py` | `t2_pad3` | 4.21M | **Fastest CPU** (~3× lower latency: 0.86 ms P50; 87.31 confirm cap10, 3 seeds) |
+| [`train-student-distill`](https://huggingface.co/huangyingting/wafi-models/tree/main/train-student-distill) | `experiments/distillation/train_student_distill.py` | `b1_mixed` | 4.21M | Best selection-half distilled Student (92.83 sel / 82.53 cnf cap10; kept for reproducibility) |
+| [`train-deberta-teacher-xsmall`](https://huggingface.co/huangyingting/wafi-models/tree/main/train-deberta-teacher-xsmall) | `experiments/distillation/train_deberta_teacher.py` | `deberta_pad` | 70.84M | **Offline teacher (xsmall)** — HF `transformers`-native + tokenizer + 13-class aux head |
+| [`train-deberta-teacher-base`](https://huggingface.co/huangyingting/wafi-models/tree/main/train-deberta-teacher-base) | `experiments/distillation/train_deberta_teacher.py` | `deberta_base` | 184.43M | **Offline teacher (base)** — HF `transformers`-native + tokenizer, highest single-model recall |
+| [`pretrain-transformer-benign`](https://huggingface.co/huangyingting/wafi-models/tree/main/pretrain-transformer-benign) | `experiments/transformer/pretrain_transformer_benign.py` | `mix.pt` | 2.24M | Masked-byte benign pretrained Transformer backbone (`init="mix"` for `train-transformer`) |
+| [`pretrain-cnn-benign`](https://huggingface.co/huangyingting/wafi-models/tree/main/pretrain-cnn-benign) | `experiments/cnn/pretrain_cnn_benign.py` | `p2.pt` | 2.30M | Masked-byte benign pretrained 1D CNN backbone (`p2.pt`) |
+| [`student-ngram-mlp-v6`](https://huggingface.co/huangyingting/wafi-models/tree/main/student-ngram-mlp-v6) | `src/wafi_models/waf_attack/student_ngram_mlp.py` | `wafi-attack-student-v6` | 4.21M | Legacy `v6` Student (`v3.2`, 3 seeds, includes FP16 & 4.16 MiB INT8 weights) |
+| [`teacher-deberta-v3`](https://huggingface.co/huangyingting/wafi-models/tree/main/teacher-deberta-v3) | `src/wafi_models/waf_attack/teacher_deberta.py` | `wafi-attack-teacher-v3` | 70.83M | Legacy `v3` DeBERTa-v3-xsmall Teacher (`v2.1`, temperature-calibrated) |
 
 ---
 
 ## Architecture & Engineering Docs
 
-**Result so far:** training has ended and all four champion models above are published on Hugging Face ([`huangyingting/wafi-models`](https://huggingface.co/huangyingting/wafi-models)). The standalone winner is `waf-attack-transformer` (former `k2_splicehard`); the Rust gateway runtime for it is not written yet (`waf-attack-deberta-v3-xsmall` loads directly in `transformers` and `crates/wafi-classifier`). Legacy Student `v6` notes remain in [MODEL_CARD.md](MODEL_CARD.md).
+**Result so far:** training has ended and all 10 script-aligned representative models above are published on Hugging Face ([`huangyingting/wafi-models`](https://huggingface.co/huangyingting/wafi-models)). The standalone winner is `train-transformer` (former `k2_splicehard`); the Rust gateway runtime for it is not written yet (the DeBERTa teachers load directly in `transformers` and `crates/wafi-classifier`). Legacy Student `v6` notes remain in [MODEL_CARD.md](MODEL_CARD.md).
 
 Zero ML/LLM background required. The documentation is organized in four layers from conclusions to raw numbers — start at [**`docs/README.md`**](docs/README.md), or go straight to:
 

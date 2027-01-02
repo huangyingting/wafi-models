@@ -13,20 +13,26 @@ Part of WaFi's 3-repository architecture:
 
 ## Hugging Face 公开模型权重
 
-四条路线的最终优胜模型已统一重命名并公开发布至 [**`huggingface.co/huangyingting/wafi-models`**](https://huggingface.co/huangyingting/wafi-models)（FP32 SafeTensors、选择半校验阈值、`SHA256SUMS.txt`）：
+所有 **10 个代表模型**均已**与训练脚本 1 对 1 对应命名**（覆盖全部 8 条实验训练/预训练脚本 + 2 条旧 `wafi-ml` 产线脚本，不包含失败消融与 `.resume.pt` 中间文件），公开发布至 [**`huggingface.co/huangyingting/wafi-models`**](https://huggingface.co/huangyingting/wafi-models)（SafeTensors、校验阈值、`SHA256SUMS.txt`）：
 
-| Hugging Face 目录 | 原实验代号 | 参数量 | 定位 |
-| --- | --- | ---: | --- |
-| [`waf-attack-transformer`](https://huggingface.co/huangyingting/wafi-models/tree/main/waf-attack-transformer) | `k2_splicehard` | 2.27M | **总冠军**（确认半 cap10 91.84、填充最差检出 95.0%、CPU P50 2.87 ms） |
-| [`waf-attack-cnn`](https://huggingface.co/huangyingting/wafi-models/tree/main/waf-attack-cnn) | `u1_k2data` | 2.34M | 1D 空洞卷积路线优胜（确认半 cap10 86.79、填充最差 91.4%、CPU P50 2.77 ms） |
-| [`waf-attack-student`](https://huggingface.co/huangyingting/wafi-models/tree/main/waf-attack-student) | `t2_pad3` | 4.21M | **CPU 最快**（延迟低约 3 倍：P50 0.86 ms；确认半 cap10 87.31） |
-| [`waf-attack-deberta-v3-xsmall`](https://huggingface.co/huangyingting/wafi-models/tree/main/waf-attack-deberta-v3-xsmall) | `deberta_pad` | 70.84M | **离线老师**（标准 HF `DebertaV2ForSequenceClassification` 格式 + tokenizer + 13 类辅助头） |
+| Hugging Face 目录 | 对应训练脚本 | 原内部代号 | 参数量 | 定位 |
+| --- | --- | --- | ---: | --- |
+| [`train-transformer`](https://huggingface.co/huangyingting/wafi-models/tree/main/train-transformer) | `experiments/transformer/train_transformer.py` | `k2_splicehard` | 2.27M | **总冠军**（确认半 cap10 91.84、填充最差 95.0%、CPU P50 2.87 ms，含 3 种子） |
+| [`train-cnn`](https://huggingface.co/huangyingting/wafi-models/tree/main/train-cnn) | `experiments/cnn/train_cnn.py` | `u1_k2data` | 2.34M | 1D 空洞卷积路线优胜（确认半 cap10 86.79、填充最差 91.4%、CPU P50 2.77 ms，含 3 种子） |
+| [`train-student`](https://huggingface.co/huangyingting/wafi-models/tree/main/train-student) | `experiments/student/train_student.py` | `t2_pad3` | 4.21M | **CPU 最快**（延迟低约 3 倍：P50 0.86 ms；确认半 cap10 87.31，含 3 种子） |
+| [`train-student-distill`](https://huggingface.co/huangyingting/wafi-models/tree/main/train-student-distill) | `experiments/distillation/train_student_distill.py` | `b1_mixed` | 4.21M | 选择半最佳蒸馏 Student（选择半 92.83 / 确认半 82.53；保留供复现对照） |
+| [`train-deberta-teacher-xsmall`](https://huggingface.co/huangyingting/wafi-models/tree/main/train-deberta-teacher-xsmall) | `experiments/distillation/train_deberta_teacher.py` | `deberta_pad` | 70.84M | **离线老师（xsmall）** — 标准 HF `transformers` 格式 + tokenizer + 13 类辅助头 |
+| [`train-deberta-teacher-base`](https://huggingface.co/huangyingting/wafi-models/tree/main/train-deberta-teacher-base) | `experiments/distillation/train_deberta_teacher.py` | `deberta_base` | 184.43M | **离线老师（base）** — 标准 HF `transformers` 格式 + tokenizer，单模型最高召回 |
+| [`pretrain-transformer-benign`](https://huggingface.co/huangyingting/wafi-models/tree/main/pretrain-transformer-benign) | `experiments/transformer/pretrain_transformer_benign.py` | `mix.pt` | 2.24M | 正常流量掩码自监督 Transformer 预训练骨干（`train-transformer` 的 `init="mix"` 初始化权重） |
+| [`pretrain-cnn-benign`](https://huggingface.co/huangyingting/wafi-models/tree/main/pretrain-cnn-benign) | `experiments/cnn/pretrain_cnn_benign.py` | `p2.pt` | 2.30M | 正常流量掩码自监督 1D CNN 预训练骨干（`p2.pt`） |
+| [`student-ngram-mlp-v6`](https://huggingface.co/huangyingting/wafi-models/tree/main/student-ngram-mlp-v6) | `src/wafi_models/waf_attack/student_ngram_mlp.py` | `wafi-attack-student-v6` | 4.21M | 旧版 `v6` 产线 Student（`v3.2`，3 种子，含 FP16 与 4.16 MiB INT8 量化权重） |
+| [`teacher-deberta-v3`](https://huggingface.co/huangyingting/wafi-models/tree/main/teacher-deberta-v3) | `src/wafi_models/waf_attack/teacher_deberta.py` | `wafi-attack-teacher-v3` | 70.83M | 旧版 `v3` 产线 DeBERTa-v3-xsmall 老师（`v2.1`，含温度校准参数） |
 
 ---
 
 ## Architecture & Engineering Docs (深入浅出指南)
 
-**Result so far:** 训练已收官，四款最终优胜模型均已发布到公开 Hugging Face 仓库 [`huangyingting/wafi-models`](https://huggingface.co/huangyingting/wafi-models)。单独检出总冠军是 `waf-attack-transformer`（原 `k2_splicehard`），网关侧 Rust 推理代码尚未编写（`waf-attack-deberta-v3-xsmall` 可直接由 `transformers` 和 `crates/wafi-classifier` 加载）。早期 Student `v6` 说明见 [MODEL_CARD.md](MODEL_CARD.md)。
+**Result so far:** 训练已收官，全部 10 个按训练脚本对应的代表模型均已发布到公开 Hugging Face 仓库 [`huangyingting/wafi-models`](https://huggingface.co/huangyingting/wafi-models)。单独检出总冠军是 `train-transformer`（原 `k2_splicehard`），网关侧 Rust 推理代码尚未编写（DeBERTa 老师模型可直接由 `transformers` 和 `crates/wafi-classifier` 加载）。早期 Student `v6` 说明见 [MODEL_CARD.md](MODEL_CARD.md)。
 
 Zero ML/LLM background required. The documents are in Chinese, in four layers from conclusions to raw numbers — start at [**`docs/README.md`**](docs/zh/README.md), or go straight to:
 
